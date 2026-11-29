@@ -19,9 +19,12 @@
   #ctrl button.on{background:#2563eb;border-color:#2563eb}
   #ctrl select{max-width:260px}
   #play{min-width:96px}
-  .seg{display:flex;gap:3px;flex:1;min-width:220px;height:12px;cursor:pointer}
-  .seg div{flex:1;background:#1c2740;border-radius:3px;position:relative;overflow:hidden}
+  .seg{display:flex;gap:3px;flex:1;min-width:220px;height:20px;cursor:pointer}
+  .seg div{flex:1;background:#1c2740;border-radius:4px;position:relative;overflow:hidden}
   .seg div i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#22d3ee,#3b82f6)}
+  /* số thứ tự phân cảnh trên từng đoạn của thanh tiến trình */
+  .seg div b{position:absolute;inset:0;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#94a3b8;pointer-events:none}
+  .seg div.cur b,.seg div.done b{color:#fff}
   .seg div:hover{background:#2a3a5c}
   #sc{font:600 14px Inter,sans-serif;color:#94a3b8;min-width:54px;text-align:center}
   .grp{display:flex}
@@ -138,6 +141,9 @@ const SCENES = [
     { vi: 'Đặt cạnh các phần mềm trả phí, nhiều chức năng họ chưa có thì app này đã làm được.',
       viSay: 'Đặt cạnh các phần mềm trả phí, nhiều chức năng họ chưa có thì ứng dụng này đã làm được.',
       en: 'Side by side with paid software, it already does much of what they cannot.' },
+    { vi: 'Còn BIMcollab Zoom bản miễn phí, bản mà kỹ sư hai công ty MAC đang dùng, chỉ xem, đo và cắt được; hầu hết chức năng còn lại đều bị khóa.',
+      viSay: 'Còn Bim cô láp Zoom bản miễn phí, bản mà kỹ sư hai công ty MAC đang dùng, chỉ xem, đo và cắt được; hầu hết chức năng còn lại đều bị khóa.',
+      en: 'And the free BIMcollab Zoom, the version our engineers at both MAC companies use today, can only view, measure and section; almost everything else is locked.' },
     { vi: 'Chỗ họ đang hơn, như so sánh hai phiên bản IFC, đang được phát triển.', viSay: 'Chỗ họ đang hơn, như so sánh hai phiên bản I F C, đang được phát triển.',
       en: 'Where they still lead, such as comparing two IFC versions, work is in progress.' } ] },
   { id: 'team', lines: [
@@ -166,9 +172,10 @@ const T = {
     tCompare: 'IFC Rebar BIM Editor so với phần mềm trả phí', colFeature: 'Chức năng',
     rCost: 'Chi phí / người / năm', rRemove: 'Xóa đối tượng khỏi IFC', rMerge: 'Gộp nhiều IFC thành 1 file', rEdit: 'Sửa thuộc tính & lưu vào IFC',
     rMove: 'Dịch chuyển, xoay & lưu IFC', rCoupler: 'Nhận diện coupler / đầu ren', rClash: 'Kiểm tra va chạm', rDiff: 'So sánh 2 IFC', soon: 'Sắp có',
+    rView: 'Xem, đo đạc, cắt mặt', freeCol: 'FREE · MAC đang dùng',
     tTeam: 'Tự làm được, gần như không tốn gì', nLicense: 'phí license', nLicenseSub: 'cho MACZT + MACeng', nDev: 'người phát triển', nMonths: 'tháng',
     tPrices: 'Phần mềm IFC trả phí', tViewOnly: 'Trả tiền… nhưng chỉ để xem', fileSize: 'Dung lượng file: 57 MB →',
-    costRow: ['0 €', '€720', '$349–499', '€1.428–2.109'], zero: '0 €',
+    costRow: ['0 €', '0 €', '€720', '$349–499', '€1.428–2.109'], zero: '0 €',
     tagline1: 'Chúng ta không chỉ dùng phần mềm.', tagline2: 'Chúng ta có thể tự làm ra phần mềm.'
   },
   en: {
@@ -187,15 +194,16 @@ const T = {
     tCompare: 'IFC Rebar BIM Editor vs. paid software', colFeature: 'Feature',
     rCost: 'Cost / user / year', rRemove: 'Remove objects from IFC', rMerge: 'Merge IFCs into one file', rEdit: 'Edit attributes & save to IFC',
     rMove: 'Move, rotate & save IFC', rCoupler: 'Coupler / threaded-end detection', rClash: 'Clash detection', rDiff: 'Compare 2 IFCs', soon: 'Soon',
+    rView: 'View, measure, section', freeCol: 'FREE · used at MAC',
     tTeam: 'Built in-house, at almost no cost', nLicense: 'license fees', nLicenseSub: 'for MACZT + MACeng', nDev: 'developer', nMonths: 'month',
     tPrices: 'Paid IFC software', tViewOnly: 'You pay… just to look', fileSize: 'File size: 57 MB →',
-    costRow: ['€0', '€720', '$349–499', '€1,428–2,109'], zero: '€0',
+    costRow: ['€0', '€0', '€720', '$349–499', '€1,428–2,109'], zero: '€0',
     tagline1: "We don't just use software.", tagline2: 'We can build it ourselves.'
   },
-  de: {"eyeProblem": "DAS PROBLEM", "eyeSolution": "DIE LÖSUNG", "eyeViewer": "TIEFER EINBLICK", "eyeConnect": "DER UNTERSCHIED", "eyeClash": "KOLLISIONSPRÜFUNG", "eyeMeasure": "MESSEN", "eyeEdit": "MEHR ALS EIN VIEWER", "eyeCompare": "VERGLEICH", "eyeTeam": "KOSTEN", "perYear": "/ Nutzer / Jahr", "perLicense": "/ Lizenz / Jahr", "timesUsers": "× Anzahl Nutzer × jedes Jahr", "viewOnly": "NUR ANSEHEN", "noRemove": "Keine Objekte aus der IFC löschen", "noMerge": "Keine IFCs zu einer Datei zusammenführen", "noEdit": "Keine Eigenschaften bearbeiten und in IFC speichern", "tSolution": "Browser öffnen und loslegen", "noInstall": "Keine Installation", "local": "Dateien lokal verarbeitet, nie hochgeladen", "tViewer": "Mehrere Dateien · nach Pos. gruppieren · CropBox · Röntgen", "cGroup": "Nach Positionsnummer gruppieren & einfärben", "cCrop": "CropBox mit 6 Flächen", "cXray": "Röntgenansicht Bewehrung", "tConnect": "Versteht Muffen und Gewindeenden", "cCoupler": "Muffe Ø42 × 100", "cHosts": "2 Stäbe Ø28 · Achsversatz 0,0 mm", "fConn": "Erkennt Muffen, Gewindeenden ↔ Stäbe", "fDup": "Findet doppelt platzierte Stäbe / Muffen", "tClash": "Nur echte Kollisionen", "sSkip": "Paare Muffe ↔ Stab übersprungen", "sReal": "echte Kollisionen", "cLabel": "Pos.-Nr. + Ø beider Stäbe", "cList": "Sortiert nach Überschneidungsvolumen", "tMeasure": "Fang auf Kante, Ecke und Lot", "cDim1": "Stababstand 12,5 cm", "cDim2": "Stablänge 1,40 m", "cDimList": "Projektkoordinaten X, Y, Z", "tEdit": "Bearbeiten und zurück in IFC speichern", "cPset": "Pset-Wert bearbeiten → in IFC geschrieben", "cTransport": "Drehen + Verschieben pro Datei", "cSplit": "Sichtbares abtrennen", "undo": "Jede Änderung lässt sich rückgängig machen", "tCompare": "IFC Rebar BIM Editor vs. kostenpflichtige Software", "colFeature": "Funktion", "rCost": "Kosten / Nutzer / Jahr", "rRemove": "Objekte aus IFC entfernen", "rMerge": "IFCs zu einer Datei zusammenführen", "rEdit": "Attribute bearbeiten & in IFC speichern", "rMove": "Verschieben, drehen & IFC speichern", "rCoupler": "Erkennung Muffen / Gewindeenden", "rClash": "Kollisionsprüfung", "rDiff": "2 IFCs vergleichen", "soon": "Bald", "tTeam": "Selbst gebaut, fast ohne Kosten", "nLicense": "Lizenzgebühren", "nLicenseSub": "für MACZT + MACeng", "nDev": "Entwickler", "nMonths": "Monat", "tagline1": "Wir nutzen Software nicht nur.", "tagline2": "Wir können sie selbst bauen.", "tPrices": "Kostenpflichtige IFC-Software", "tViewOnly": "Bezahlen… nur zum Ansehen", "fileSize": "Dateigröße: 57 MB →", "costRow": ["0 €", "720 €", "349–499 $", "1.428–2.109 €"], "zero": "0 €"}
+  de: {"eyeProblem": "DAS PROBLEM", "eyeSolution": "DIE LÖSUNG", "eyeViewer": "TIEFER EINBLICK", "eyeConnect": "DER UNTERSCHIED", "eyeClash": "KOLLISIONSPRÜFUNG", "eyeMeasure": "MESSEN", "eyeEdit": "MEHR ALS EIN VIEWER", "eyeCompare": "VERGLEICH", "eyeTeam": "KOSTEN", "perYear": "/ Nutzer / Jahr", "perLicense": "/ Lizenz / Jahr", "timesUsers": "× Anzahl Nutzer × jedes Jahr", "viewOnly": "NUR ANSEHEN", "noRemove": "Keine Objekte aus der IFC löschen", "noMerge": "Keine IFCs zu einer Datei zusammenführen", "noEdit": "Keine Eigenschaften bearbeiten und in IFC speichern", "tSolution": "Browser öffnen und loslegen", "noInstall": "Keine Installation", "local": "Dateien lokal verarbeitet, nie hochgeladen", "tViewer": "Mehrere Dateien · nach Pos. gruppieren · CropBox · Röntgen", "cGroup": "Nach Positionsnummer gruppieren & einfärben", "cCrop": "CropBox mit 6 Flächen", "cXray": "Röntgenansicht Bewehrung", "tConnect": "Versteht Muffen und Gewindeenden", "cCoupler": "Muffe Ø42 × 100", "cHosts": "2 Stäbe Ø28 · Achsversatz 0,0 mm", "fConn": "Erkennt Muffen, Gewindeenden ↔ Stäbe", "fDup": "Findet doppelt platzierte Stäbe / Muffen", "tClash": "Nur echte Kollisionen", "sSkip": "Paare Muffe ↔ Stab übersprungen", "sReal": "echte Kollisionen", "cLabel": "Pos.-Nr. + Ø beider Stäbe", "cList": "Sortiert nach Überschneidungsvolumen", "tMeasure": "Fang auf Kante, Ecke und Lot", "cDim1": "Stababstand 12,5 cm", "cDim2": "Stablänge 1,40 m", "cDimList": "Projektkoordinaten X, Y, Z", "tEdit": "Bearbeiten und zurück in IFC speichern", "cPset": "Pset-Wert bearbeiten → in IFC geschrieben", "cTransport": "Drehen + Verschieben pro Datei", "cSplit": "Sichtbares abtrennen", "undo": "Jede Änderung lässt sich rückgängig machen", "tCompare": "IFC Rebar BIM Editor vs. kostenpflichtige Software", "colFeature": "Funktion", "rCost": "Kosten / Nutzer / Jahr", "rRemove": "Objekte aus IFC entfernen", "rMerge": "IFCs zu einer Datei zusammenführen", "rEdit": "Attribute bearbeiten & in IFC speichern", "rMove": "Verschieben, drehen & IFC speichern", "rCoupler": "Erkennung Muffen / Gewindeenden", "rClash": "Kollisionsprüfung", "rDiff": "2 IFCs vergleichen", "soon": "Bald", "rView": "Ansehen, messen, schneiden", "freeCol": "FREE · bei MAC im Einsatz", "tTeam": "Selbst gebaut, fast ohne Kosten", "nLicense": "Lizenzgebühren", "nLicenseSub": "für MACZT + MACeng", "nDev": "Entwickler", "nMonths": "Monat", "tagline1": "Wir nutzen Software nicht nur.", "tagline2": "Wir können sie selbst bauen.", "tPrices": "Kostenpflichtige IFC-Software", "tViewOnly": "Bezahlen… nur zum Ansehen", "fileSize": "Dateigröße: 57 MB →", "costRow": ["0 €", "0 €", "720 €", "349–499 $", "1.428–2.109 €"], "zero": "0 €"}
 };
 // Lời thoại + phụ đề tiếng Đức, theo đúng thứ tự cảnh / câu của SCENES
-const DE_LINES = [[{"de": "Jedes Jahr zahlen Planungsbüros Tausende Euro pro Arbeitsplatz für Software, mit der man IFC-Modelle ansieht und prüft."}], [{"de": "BIMcollab Zoom: 720 € pro Jahr.", "deSay": "BIMcollab Zoom: 720 Euro pro Jahr."}, {"de": "Trimble Connect: 349 bis 499 $.", "deSay": "Trimble Connect: 349 bis 499 Dollar."}, {"de": "Solibri: 1.428 bis 2.109 €.", "deSay": "Solibri: 1428 bis 2109 Euro."}, {"de": "Und das gilt pro Nutzer, jedes Jahr."}], [{"de": "Doch die meisten sind nur zum Ansehen gedacht."}, {"de": "Man kann keine Objekte löschen, keine Dateien zusammenführen und keine Eigenschaften bearbeiten und in die IFC zurückspeichern."}], [{"de": "Deshalb haben wir unser eigenes Werkzeug gebaut: IFC Rebar BIM Editor."}, {"de": "Es läuft direkt im Browser, ohne Installation."}, {"de": "IFC-Dateien werden auf dem eigenen Rechner verarbeitet und nie hochgeladen."}], [{"de": "Mehrere IFC-Dateien gleichzeitig öffnen, nach Positionsnummer, Name oder Bauteiltyp gruppieren und einfärben."}, {"de": "CropBox und Röntgenmodus zeigen auch das Innere dichter Bewehrungskörbe."}], [{"de": "Bei IFC-Dateien aus Allplan erkennen andere IFC-Viewer nicht, an welchen Stäben eine Muffe sitzt."}, {"de": "IFC Rebar BIM Editor erkennt Muffen, Gewindeenden und die zugehörigen Stäbe automatisch."}, {"de": "Außerdem findet er Stäbe oder Muffen, die doppelt an derselben Stelle liegen."}], [{"de": "Bei der Kollisionsprüfung werden 13.145 Paare aus Muffe und Stab automatisch übersprungen.", "deSay": "Bei der Kollisionsprüfung werden 13145 Paare aus Muffe und Stab automatisch übersprungen."}, {"de": "Übrig bleiben nur 1.445 echte Kollisionen, sortiert nach Überschneidungsvolumen.", "deSay": "Übrig bleiben nur 1445 echte Kollisionen, sortiert nach Überschneidungsvolumen."}, {"de": "Jede Kollision nennt beide Stäbe mit Positionsnummer und Durchmesser, ein Klick zoomt direkt hin."}], [{"de": "Messungen fangen Kanten, Ecken und Lotpunkte, in echten Projektkoordinaten."}], [{"de": "Und anders als kommerzielle Viewer schreibt das Werkzeug Änderungen zurück in die IFC-Datei."}, {"de": "Attribute und Property Sets bearbeiten, die Lage jeder Datei verschieben und drehen."}, {"de": "Sichtbares abtrennen: Eine 57-MB-Datei mit 15 behaltenen Wänden schrumpft auf 14 KB.", "deSay": "Sichtbares abtrennen: Eine Datei mit 57 Megabyte, von der 15 Wände behalten werden, schrumpft auf 14 Kilobyte."}, {"de": "Und jede Änderung lässt sich rückgängig machen."}], [{"de": "Im Vergleich mit kostenpflichtiger Software kann es vieles, was diese nicht kann."}, {"de": "Wo sie noch vorne liegt, etwa beim IFC-Vergleich, wird bereits entwickelt."}], [{"de": "Das Ganze wurde von einer Person in einem Monat entwickelt."}, {"de": "Keine Lizenzgebühren für MACZT und MACeng.", "deSay": "Keine Lizenzgebühren für M A C Z T und MAC eng."}], [{"de": "Wir nutzen Software nicht nur."}, {"de": "Wir können sie selbst bauen."}]];
+const DE_LINES = [[{"de": "Jedes Jahr zahlen Planungsbüros Tausende Euro pro Arbeitsplatz für Software, mit der man IFC-Modelle ansieht und prüft."}], [{"de": "BIMcollab Zoom: 720 € pro Jahr.", "deSay": "BIMcollab Zoom: 720 Euro pro Jahr."}, {"de": "Trimble Connect: 349 bis 499 $.", "deSay": "Trimble Connect: 349 bis 499 Dollar."}, {"de": "Solibri: 1.428 bis 2.109 €.", "deSay": "Solibri: 1428 bis 2109 Euro."}, {"de": "Und das gilt pro Nutzer, jedes Jahr."}], [{"de": "Doch die meisten sind nur zum Ansehen gedacht."}, {"de": "Man kann keine Objekte löschen, keine Dateien zusammenführen und keine Eigenschaften bearbeiten und in die IFC zurückspeichern."}], [{"de": "Deshalb haben wir unser eigenes Werkzeug gebaut: IFC Rebar BIM Editor."}, {"de": "Es läuft direkt im Browser, ohne Installation."}, {"de": "IFC-Dateien werden auf dem eigenen Rechner verarbeitet und nie hochgeladen."}], [{"de": "Mehrere IFC-Dateien gleichzeitig öffnen, nach Positionsnummer, Name oder Bauteiltyp gruppieren und einfärben."}, {"de": "CropBox und Röntgenmodus zeigen auch das Innere dichter Bewehrungskörbe."}], [{"de": "Bei IFC-Dateien aus Allplan erkennen andere IFC-Viewer nicht, an welchen Stäben eine Muffe sitzt."}, {"de": "IFC Rebar BIM Editor erkennt Muffen, Gewindeenden und die zugehörigen Stäbe automatisch."}, {"de": "Außerdem findet er Stäbe oder Muffen, die doppelt an derselben Stelle liegen."}], [{"de": "Bei der Kollisionsprüfung werden 13.145 Paare aus Muffe und Stab automatisch übersprungen.", "deSay": "Bei der Kollisionsprüfung werden 13145 Paare aus Muffe und Stab automatisch übersprungen."}, {"de": "Übrig bleiben nur 1.445 echte Kollisionen, sortiert nach Überschneidungsvolumen.", "deSay": "Übrig bleiben nur 1445 echte Kollisionen, sortiert nach Überschneidungsvolumen."}, {"de": "Jede Kollision nennt beide Stäbe mit Positionsnummer und Durchmesser, ein Klick zoomt direkt hin."}], [{"de": "Messungen fangen Kanten, Ecken und Lotpunkte, in echten Projektkoordinaten."}], [{"de": "Und anders als kommerzielle Viewer schreibt das Werkzeug Änderungen zurück in die IFC-Datei."}, {"de": "Attribute und Property Sets bearbeiten, die Lage jeder Datei verschieben und drehen."}, {"de": "Sichtbares abtrennen: Eine 57-MB-Datei mit 15 behaltenen Wänden schrumpft auf 14 KB.", "deSay": "Sichtbares abtrennen: Eine Datei mit 57 Megabyte, von der 15 Wände behalten werden, schrumpft auf 14 Kilobyte."}, {"de": "Und jede Änderung lässt sich rückgängig machen."}], [{"de": "Im Vergleich mit kostenpflichtiger Software kann es vieles, was diese nicht kann."}, {"de": "Und die kostenlose Version von BIMcollab Zoom, die die Ingenieure beider MAC-Firmen heute nutzen, kann nur ansehen, messen und schneiden; fast alles andere ist gesperrt."}, {"de": "Wo sie noch vorne liegt, etwa beim IFC-Vergleich, wird bereits entwickelt."}], [{"de": "Das Ganze wurde von einer Person in einem Monat entwickelt."}, {"de": "Keine Lizenzgebühren für MACZT und MACeng.", "deSay": "Keine Lizenzgebühren für M A C Z T und MAC eng."}], [{"de": "Wir nutzen Software nicht nur."}, {"de": "Wir können sie selbst bauen."}]];
 SCENES.forEach((sc, i) => sc.lines.forEach((ln, j) => Object.assign(ln, DE_LINES[i][j])));
 
 // ==================================================================================
@@ -854,34 +862,43 @@ const DRAW = {
   compare(t) {
     const tx = T[S.lang];
     heading(tx.eyeCompare, tx.tCompare, t);
-    const cols = ['IFC Rebar BIM Editor', 'BIMcollab Zoom', 'Trimble Connect', 'Solibri'];
-    const x0 = 140, lw = 560, cw = 280, y0 = 225, rh = 70;
+    // Cột 2 = BIMcollab Zoom bản free (bản MAC đang dùng), đặt cạnh cột IFC Rebar BIM Editor
+    const cols = ['IFC Rebar BIM Editor', 'BIMcollab Zoom', 'BIMcollab Zoom', 'Trimble Connect', 'Solibri'];
+    const x0 = 100, lw = 480, cw = 264, y0 = 215, rh = 64, nc = cols.length;
     const ph = ease(ramp(t, L(0), 0.6));
     ctx.save(); ctx.globalAlpha = ph;
-    rr(x0 + lw, y0 - 10, cw, 100 + rh * 8 + 20, 18); ctx.fillStyle = 'rgba(59,130,246,.10)'; ctx.fill();
-    cols.forEach((c, i) => txt(c, x0 + lw + cw * i + cw / 2, y0 + 50, { size: i ? 25 : 23, weight: 800, align: 'center', color: i ? C.ink : C.sky }));
+    rr(x0 + lw, y0 - 10, cw, 100 + rh * 9 + 20, 18); ctx.fillStyle = 'rgba(59,130,246,.10)'; ctx.fill();
+    cols.forEach((c, i) => txt(c, x0 + lw + cw * i + cw / 2, y0 + 44, { size: i ? 23 : 21, weight: 800, align: 'center', color: i ? C.ink : C.sky }));
+    txt(tx.freeCol, x0 + lw + cw + cw / 2, y0 + 76, { size: 18, weight: 700, align: 'center', color: C.red });
     txt(tx.colFeature, x0 + 10, y0 + 50, { size: 24, weight: 700, color: C.muted, ls: 2 });
     ctx.restore();
     const rows = [
-      [tx.rCost, tx.costRow],
-      [tx.rRemove, 'ynnn'], [tx.rMerge, 'yppp'], [tx.rEdit, 'yppp'], [tx.rMove, 'ypqp'], [tx.rCoupler, 'ynnn'], [tx.rClash, 'yyyy'], [tx.rDiff, 'sqyy']
+      [tx.rCost, tx.costRow], [tx.rView, 'yyyyy'],
+      [tx.rRemove, 'ynnnn'], [tx.rMerge, 'ypppp'], [tx.rEdit, 'ynppp'], [tx.rMove, 'yqpqp'], [tx.rCoupler, 'ynnnn'], [tx.rClash, 'ynyyy'], [tx.rDiff, 'sqqyy']
     ];
     rows.forEach(([label, vals], r) => {
-      const q = ease(ramp(t, L(0) + 0.5 + r * 0.45, 0.5));
+      const q = ease(ramp(t, L(0) + 0.5 + r * 0.4, 0.5));
       if (q <= 0) return;
       const yy = y0 + 100 + r * rh;
       ctx.save(); ctx.globalAlpha = q;
-      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 + lw + cw * 4, yy); ctx.stroke();
-      txt(label, x0 + 10 + (1 - q) * 30, yy + 46, { size: 27, weight: 600 });
-      if (Array.isArray(vals)) vals.forEach((v, i) => txt(v, x0 + lw + cw * i + cw / 2, yy + 46, { size: 27, weight: 800, align: 'center', color: i ? C.amber : C.lgreen }));
-      else [...vals].forEach((k, i) => mark(k, x0 + lw + cw * i + cw / 2, yy + 37, 19));
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 + lw + cw * nc, yy); ctx.stroke();
+      txt(label, x0 + 10 + (1 - q) * 30, yy + 42, { size: 25, weight: 600 });
+      if (Array.isArray(vals)) vals.forEach((v, i) => txt(v, x0 + lw + cw * i + cw / 2, yy + 42, { size: 25, weight: 800, align: 'center', color: i === 0 ? C.lgreen : i === 1 ? C.muted : C.amber }));
+      else [...vals].forEach((k, i) => mark(k, x0 + lw + cw * i + cw / 2, yy + 33, 18));
       ctx.restore();
     });
-    const hl = ease(ramp(t, L(1), 0.6));
+    // Câu 2: khung đỏ quanh cột bản free để thấy công ty đang dùng bản bị giới hạn
+    const hf = ease(ramp(t, L(1), 0.6));
+    if (hf > 0) {
+      ctx.save(); ctx.globalAlpha = hf; ctx.shadowColor = C.red; ctx.shadowBlur = 20;
+      rr(x0 + lw + cw + 6, y0 - 10, cw - 12, 100 + rh * 9 + 20, 18); ctx.lineWidth = 3; ctx.strokeStyle = C.red; ctx.stroke(); ctx.restore();
+      cue('free', hf >= 1, 520);
+    }
+    const hl = ease(ramp(t, L(2), 0.6));
     if (hl > 0) {
-      const yy = y0 + 100 + 7 * rh;
+      const yy = y0 + 100 + 8 * rh;
       ctx.save(); ctx.globalAlpha = hl; ctx.shadowColor = C.amber; ctx.shadowBlur = 20;
-      rr(x0 - 8, yy + 4, lw + cw * 4 + 16, rh - 6, 14); ctx.lineWidth = 3; ctx.strokeStyle = C.amber; ctx.stroke(); ctx.restore();
+      rr(x0 - 8, yy + 4, lw + cw * nc + 16, rh - 6, 14); ctx.lineWidth = 3; ctx.strokeStyle = C.amber; ctx.stroke(); ctx.restore();
     }
   },
   team(t) {
@@ -957,6 +974,8 @@ const frame = (now) => {
   DRAW[sc.id](S.started ? t : 3.5);
   ctx.restore();
   if (S.scene > 0 && S.scene < SCENES.length - 1) brand();
+  // số thứ tự phân cảnh, chữ mờ ở góc trên trái
+  txt(String(S.scene + 1).padStart(2, '0'), 40, 58, { size: 28, weight: 800, color: '#ffffff', alpha: 0.22, ls: 2 });
   drawSubtitle();
   updateProgress();
   requestAnimationFrame(frame);
@@ -967,13 +986,16 @@ const frame = (now) => {
 // ==================================================================================
 const $ = (id) => document.getElementById(id);
 const seg = $('seg');
-seg.innerHTML = SCENES.map(() => '<div><i></i></div>').join('');
+seg.innerHTML = SCENES.map((_, i) => `<div title="${i + 1}"><i></i><b>${i + 1}</b></div>`).join('');
 [...seg.children].forEach((d, i) => d.onclick = () => jump(i));
 
 const updateProgress = () => {
   const sc = SCENES[S.scene];
   const frac = S.ended ? 1 : clamp01(((S.line < 0 ? 0 : S.line) + (S.speaking || S.line >= 0 ? 0.5 : 0)) / sc.lines.length);
-  [...seg.children].forEach((d, i) => { d.firstChild.style.width = (i < S.scene ? 100 : i > S.scene ? 0 : frac * 100) + '%'; });
+  [...seg.children].forEach((d, i) => {
+    d.firstChild.style.width = (i < S.scene ? 100 : i > S.scene ? 0 : frac * 100) + '%';
+    d.classList.toggle('cur', i === S.scene); d.classList.toggle('done', i < S.scene);
+  });
 };
 const updateUi = () => {
   $('play').innerHTML = S.playing ? '❚❚ <span class="vi">Dừng</span><span class="en">Pause</span><span class="de">Pause</span>' : '▶ <span class="vi">Phát</span><span class="en">Play</span><span class="de">Abspielen</span>';

@@ -90,14 +90,20 @@
   .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:40px}
 
   /* Slide 7: nhúng bảng so sánh */
-  .s-cmp{padding:84px 100px 80px}
+  .s-cmp{padding:70px 90px 80px}
   .cmp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
   .cmp-title{font-size:44px;font-weight:800;margin:8px 0 0;letter-spacing:-.01em}
   .cmp-sub{font-size:19px;color:var(--muted);margin:6px 0 0}
   .cmp-legend{display:flex;gap:20px;font-size:17px;color:#c9d4e6;align-items:center;flex:none}
   .cmp-legend span{display:flex;align-items:center;gap:7px}
   .cmp{margin-top:18px}
-  .cgrid{display:grid;grid-template-columns:1.6fr repeat(4,1fr);align-items:center}
+  .cgrid{display:grid;grid-template-columns:1.85fr repeat(5,1fr);align-items:center}
+  /* Cột BIMcollab Zoom bản free (bản công ty đang dùng): viền đỏ nhạt để nhấn giới hạn */
+  .chead .mac{background:rgba(239,68,68,.08);border-radius:14px 14px 0 0;box-shadow:inset 0 2px 0 rgba(239,68,68,.55)}
+  .chead .mac .ced{color:#fca5a5}
+  .cpill.mac{border-color:#f87171;color:#fca5a5}
+  .crow .mac{background:rgba(239,68,68,.08)}
+  .crow .mac.cmoney{color:#94a3b8}
   .chead{padding:6px 0 10px;border-bottom:1px solid var(--line)}
   .chead .col{text-align:center;padding:10px 6px 8px}
   .chead .me{background:rgba(59,130,246,.12);border-radius:14px 14px 0 0}
@@ -109,11 +115,11 @@
   .cpill.free{border-color:#34d399;color:#6ee7b7}
   .csub{font-size:14px;color:var(--muted);margin-top:6px}
   .csec{font-size:17px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green);padding:12px 0 6px;border-bottom:1px solid var(--line)}
-  .crow{height:40px;border-bottom:1px solid rgba(36,49,77,.75)}
+  .crow{height:38px;border-bottom:1px solid rgba(36,49,77,.75)}
   .crow > div{height:100%;display:flex;align-items:center;padding:0 10px}
   .crow .c{justify-content:center;text-align:center}
   .crow .me{background:rgba(59,130,246,.12)}
-  .clabel{gap:10px;font-size:19px;color:#dbe4f2}
+  .clabel{gap:10px;font-size:18px;color:#dbe4f2}
   .ctxt{font-size:15.5px;color:#c9d4e6;line-height:1.2}
   .cmoney{font-size:20px;font-weight:800;color:#fbbf24;gap:8px}
   .cmoney small{font-size:14px;color:var(--muted);font-weight:500}
@@ -394,7 +400,7 @@ if (fromHash >= 1 && fromHash <= slides.length) cur = fromHash - 1;
 const CMP = {
   vi: {
     title: "So sánh chức năng IFC Viewer",
-    subtitle: "ifceditor.macztasia.com so với bản thuê có phí của BIMcollab Zoom, Trimble Connect và Solibri",
+    subtitle: "ifceditor.macztasia.com so với BIMcollab Zoom bản free (kỹ sư 2 công ty MAC đang dùng) và bản thuê có phí của BIMcollab Zoom, Trimble Connect, Solibri",
     lgYes: "Có", lgPart: "Một phần", lgNo: "Không", lgAsk: "Cần kiểm tra",
     secCost: "Chi phí", secFeat: "Chức năng",
     foot: "Giá tra cứu 11/2026 trên trang chính hãng, chưa gồm VAT, có thể khác theo khu vực/đại lý. Rê chuột vào biểu tượng i để xem ghi chú.",
@@ -427,7 +433,7 @@ const CMP = {
   },
   en: {
     title: "IFC Viewer Feature Comparison",
-    subtitle: "ifceditor.macztasia.com vs. the paid subscriptions of BIMcollab Zoom, Trimble Connect and Solibri",
+    subtitle: "ifceditor.macztasia.com vs. free BIMcollab Zoom (used by engineers at both MAC companies) and the paid subscriptions of BIMcollab Zoom, Trimble Connect, Solibri",
     lgYes: "Yes", lgPart: "Partial", lgNo: "No", lgAsk: "To be verified",
     secCost: "Cost", secFeat: "Features",
     foot: "Prices checked Nov 2026 on vendors' official sites, excl. VAT; may vary by region/reseller. Hover the i icon for details.",
@@ -460,13 +466,25 @@ const CMP = {
   }
 };
 
+// Cột thứ 2 là BIMcollab Zoom bản free (cột này chèn vào lúc render, xem FREE_COL)
 const CMP_MARKS = [
-  ["y","y","y","y"],["p","p","p","p"],["y","n","n","n"],["y","n","n","n"],["y","p","p","p"],
-  ["y","p","q","p"],["y","y","y","y"],["y","n","n","n"],["y","y","y","y"],["y","p","p","p"],["s","q","y","y"]
+  ["y","y","y","y","y"],["p","p","p","p","p"],["y","n","n","n","n"],["y","n","n","n","n"],["y","p","p","p","p"],
+  ["y","q","p","q","p"],["y","n","y","y","y"],["y","n","n","n","n"],["y","y","y","y","y"],["y","p","p","p","p"],["s","q","q","y","y"]
 ];
+// BIMcollab Zoom bản free (toàn bộ kỹ sư 2 công ty MAC đang dùng): theo FAQ của BIMcollab, bản free chỉ có xem và kiểm tra cơ bản;
+// clash, trích xuất dữ liệu (list), Smart Issues cần license
+const FREE_COL = {
+  vi: { head: ["BIMcollab","Zoom Free","Miễn phí","Bản MAC đang dùng"], cost: ["Desktop Windows","Miễn phí, chỉ chức năng cơ bản"], val: "0",
+        clash: " Bản free không có clash." },
+  en: { head: ["BIMcollab","Zoom Free","Free","Version used at MAC"], cost: ["Windows desktop","Free, basic features only"], val: "0",
+        clash: " The free version has no clash detection." },
+  de: { head: ["BIMcollab","Zoom Free","Kostenlos","Bei MAC im Einsatz"], cost: ["Windows-Desktop","Kostenlos, nur Grundfunktionen"], val: "0",
+        clash: " Die kostenlose Version hat keine Kollisionsprüfung." }
+};
+const CLASH_ROW = 6;
 CMP.de = {
  "title": "Funktionsvergleich IFC-Viewer",
- "subtitle": "ifceditor.macztasia.com im Vergleich zu den kostenpflichtigen Abos von BIMcollab Zoom, Trimble Connect und Solibri",
+ "subtitle": "ifceditor.macztasia.com im Vergleich zum kostenlosen BIMcollab Zoom (bei beiden MAC-Firmen im Einsatz) und den kostenpflichtigen Abos von BIMcollab Zoom, Trimble Connect, Solibri",
  "lgYes": "Ja",
  "lgPart": "Teilweise",
  "lgNo": "Nein",
@@ -579,19 +597,21 @@ CMP.de = {
 const cmpEsc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const cmpIcon = k => k === 's' ? '<span class="csoon">Coming soon</span>'
   : `<svg class="cic"><use href="#c-${{ y: 'yes', p: 'part', n: 'no', q: 'ask' }[k]}"/></svg>`;
-const cmpCells = (vals, cls) => vals.map((v, i) => `<div class="c ${cls}${i === 0 ? ' me' : ''}">${v}</div>`).join('');
+const colCls = i => i === 0 ? ' me' : i === 1 ? ' mac' : '';
+const cmpCells = (vals, cls) => vals.map((v, i) => `<div class="c ${cls}${colCls(i)}">${v}</div>`).join('');
+const withFree = (arr, v) => [arr[0], v, ...arr.slice(1)];
 const renderCompare = (l) => {
-  const t = CMP[l];
+  const t = CMP[l], f = FREE_COL[l];
   document.querySelectorAll('[data-c]').forEach(e => { e.textContent = t[e.dataset.c]; });
-  document.getElementById('cmpHead').innerHTML = '<div></div>' + t.heads.map(([b, e, p, s], i) => `
-    <div class="col${i === 0 ? ' me' : ''}"><div class="cbrand">${b}</div><div class="ced">${e}</div>
-    <span class="cpill${i === 0 ? ' free' : ''}">${p}</span><div class="csub">${s}</div></div>`).join('');
+  document.getElementById('cmpHead').innerHTML = '<div></div>' + withFree(t.heads, f.head).map(([b, e, p, s], i) => `
+    <div class="col${colCls(i)}"><div class="cbrand">${b}</div><div class="ced">${e}</div>
+    <span class="cpill${i === 0 ? ' free' : i === 1 ? ' mac' : ''}">${p}</span><div class="csub">${s}</div></div>`).join('');
   document.getElementById('cmpCost').innerHTML =
-    t.cost.map(([n, v]) => `<div class="cgrid crow"><div class="clabel">${n}</div>${cmpCells(v, 'ctxt')}</div>`).join('') +
-    `<div class="cgrid crow"><div class="clabel">${t.costYear}</div>${cmpCells(t.costVals, 'cmoney')}</div>`;
+    t.cost.map(([n, v], k) => `<div class="cgrid crow"><div class="clabel">${n}</div>${cmpCells(withFree(v, f.cost[k]), 'ctxt')}</div>`).join('') +
+    `<div class="cgrid crow"><div class="clabel">${t.costYear}</div>${cmpCells(withFree(t.costVals, f.val), 'cmoney')}</div>`;
   document.getElementById('cmpFeat').innerHTML = t.feats.map(([n, note], r) => `
-    <div class="cgrid crow"><div class="clabel">${cmpEsc(n)}<span class="info" tabindex="0">i<span class="tip">${cmpEsc(note)}</span></span></div>
-    ${CMP_MARKS[r].map((k, i) => `<div class="c${i === 0 ? ' me' : ''}">${cmpIcon(k)}</div>`).join('')}</div>`).join('');
+    <div class="cgrid crow"><div class="clabel">${cmpEsc(n)}<span class="info" tabindex="0">i<span class="tip">${cmpEsc(note + (r === CLASH_ROW ? f.clash : ''))}</span></span></div>
+    ${CMP_MARKS[r].map((k, i) => `<div class="c${colCls(i)}">${cmpIcon(k)}</div>`).join('')}</div>`).join('');
 };
 
 const show = (i) => {

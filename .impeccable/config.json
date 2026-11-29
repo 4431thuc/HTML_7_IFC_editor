@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-29T07:20:21.198Z",
+        "reason": "project standard: CLAUDE.md loads Inter for the whole app; user rules require matching existing styles"
+      }
+    ]
+  }
+}
