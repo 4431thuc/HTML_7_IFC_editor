@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,7 +15,6 @@
       color: #f8fafc;
       overflow-x: hidden;
     }
-    /* Custom scrollbar for chapter drawer */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -40,6 +39,9 @@
         -1.5px  1.5px 0 rgba(0, 0, 0, 0.92),
          1.5px  1.5px 0 rgba(0, 0, 0, 0.92);
     }
+    /* Chữ tĩnh song ngữ: chỉ hiện span đúng ngôn ngữ đang chọn */
+    html[data-lang=vi] .en, html[data-lang=en] .vi { display: none; }
+    .lang-btn.on { background-color: #0284c7; color: #ffffff; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-sky-500 selection:text-white">
@@ -55,9 +57,9 @@
       </div>
       <div>
         <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
-          YEAR-END REVIEW 2026 <span class="text-sky-400 font-semibold hidden sm:inline">— A Team Leaders' Perspective</span>
+          <span class="en">YEAR-END REVIEW 2026</span><span class="vi">TỔNG KẾT NĂM 2026</span> <span class="text-sky-400 font-semibold hidden sm:inline"><span class="en">— A Team Leaders' Perspective</span><span class="vi">— Góc nhìn từ các Team Leader</span></span>
         </h1>
-        <p class="text-[11px] text-slate-400">7:00 Corporate Storytelling Film • 1920×1080 • Synchronized Voice & Subtitles</p>
+        <p class="text-[11px] text-slate-400"><span class="en">7:00 Corporate Storytelling Film • 1920×1080 • English / Tiếng Việt</span><span class="vi">Phim kể chuyện doanh nghiệp 7:00 • 1920×1080 • English / Tiếng Việt</span></p>
       </div>
     </div>
 
@@ -70,7 +72,7 @@
         <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
         </svg>
-        <span>Danh sách phân đoạn</span>
+        <span class="en">Chapters</span><span class="vi">Danh sách phân đoạn</span>
       </button>
     </div>
   </header>
@@ -92,35 +94,39 @@
           <span id="hudSceneTitle" class="text-[11px] sm:text-xs font-medium text-slate-200 truncate max-w-[200px] sm:max-w-md">Opening: Team Leaders' Perspective</span>
         </div>
 
-        <!-- Synchronized Phrase-by-Phrase Subtitle Overlay (Transparent background, high-contrast outline) -->
+        <!-- Synchronized Phrase-by-Phrase Subtitle Overlay -->
         <div id="subtitleWrapper" class="absolute bottom-3 sm:bottom-5 left-0 right-0 px-6 sm:px-16 flex justify-center pointer-events-none transition-opacity duration-200">
           <div id="subtitleBox" class="max-w-5xl text-center">
             <p id="subtitleText" class="text-base sm:text-xl md:text-2xl font-bold leading-snug tracking-tight text-white subtitle-shadow line-clamp-2">
-              Click <span class="text-amber-300 font-extrabold">Play 7-Minute Film</span> or select any segment to begin.
+              <span class="en">Click <span class="text-amber-300 font-extrabold">Play 7-Minute Film</span> or select any segment to begin.</span><span class="vi">Bấm <span class="text-amber-300 font-extrabold">Phát phim 7 phút</span> hoặc chọn một phân đoạn để bắt đầu.</span>
             </p>
           </div>
         </div>
 
-        <!-- Initial Start Overlay (Ensures Web Audio & SpeechSynthesis unlock cleanly on user click, plus auto-start option) -->
+        <!-- Initial Start Overlay -->
         <div id="startOverlay" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10 transition-opacity duration-300">
           <div class="max-w-xl bg-slate-900/95 border border-slate-700/80 p-6 sm:p-8 rounded-3xl shadow-2xl">
             <span class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wider uppercase mb-3">
-              Corporate Year-End Film • 07:00
+              <span class="en">Corporate Year-End Film • 07:00</span><span class="vi">Phim tổng kết cuối năm • 07:00</span>
             </span>
             <h2 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
-              YEAR-END REVIEW 2026
+              <span class="en">YEAR-END REVIEW 2026</span><span class="vi">TỔNG KẾT NĂM 2026</span>
             </h2>
             <p class="text-sm sm:text-base text-slate-300 mb-6">
-              Achievements, Challenges &amp; Suggestions — A Team Leaders' Perspective
+              <span class="en">Achievements, Challenges &amp; Suggestions — A Team Leaders' Perspective</span><span class="vi">Thành tựu, Thách thức &amp; Đề xuất — Góc nhìn từ các Team Leader</span>
             </p>
             <div class="flex flex-wrap items-center justify-center gap-3">
               <button id="bigPlayBtn" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition transform hover:scale-[1.02] active:scale-[0.99] flex items-center gap-2.5">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <span>Play 7-Minute Film</span>
+                <span class="en">Play 7-Minute Film</span><span class="vi">Phát phim 7 phút</span>
               </button>
+              <div class="flex rounded-xl border border-slate-700 overflow-hidden text-sm font-bold">
+                <button data-lang-btn="en" class="lang-btn px-4 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 transition">EN</button>
+                <button data-lang-btn="vi" class="lang-btn px-4 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 transition">VI</button>
+              </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-4">
-              Includes synchronized English narration, dynamic subtitles, ambient soundtrack &amp; instant chapter navigation.
+              <span class="en">Synchronized narration, subtitles and on-screen text in English or Vietnamese. Microsoft Edge offers the most natural voices (incl. Vietnamese HoaiMy / NamMinh).</span><span class="vi">Giọng đọc, phụ đề và chữ trên video theo tiếng Anh hoặc tiếng Việt. Nên mở bằng Microsoft Edge để có giọng tiếng Việt tự nhiên (HoaiMy / NamMinh).</span>
             </p>
           </div>
         </div>
@@ -137,11 +143,8 @@
           </div>
 
           <div id="scrubberContainer" class="relative w-full h-3.5 bg-slate-800 rounded-full cursor-pointer group flex items-center">
-            <!-- Buffered / Background track -->
             <div id="scrubberProgress" class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full pointer-events-none transition-all duration-75" style="width: 0%;"></div>
-            <!-- Chapter markers injected by JS -->
             <div id="scrubberMarkers" class="absolute inset-0 pointer-events-none"></div>
-            <!-- Playhead thumb -->
             <div id="scrubberThumb" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-md border-2 border-sky-500 pointer-events-none transition-transform group-hover:scale-125" style="left: 0%;"></div>
           </div>
         </div>
@@ -169,6 +172,15 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <!-- Ngôn ngữ (giọng đọc, phụ đề, chữ trên video) -->
+            <div class="flex rounded-xl border border-slate-700 overflow-hidden text-xs font-semibold" title="Language / Ngôn ngữ">
+              <button data-lang-btn="en" class="lang-btn px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 transition">EN</button>
+              <button data-lang-btn="vi" class="lang-btn px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 transition">VI</button>
+            </div>
+
+            <!-- Chọn giọng đọc theo ngôn ngữ -->
+            <select id="voiceSelect" title="Voice / Giọng đọc" class="px-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition max-w-[190px] cursor-pointer"></select>
+
             <!-- Voiceover Toggle -->
             <button id="voiceToggleBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-emerald-400 transition flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
@@ -201,46 +213,28 @@
       </div>
     </div>
 
-    <!-- Right / Bottom: Interactive Scene Chapter & Sub-segment List (Tua nhanh tới phân đoạn) -->
+    <!-- Right / Bottom: Interactive Scene Chapter & Sub-segment List -->
     <aside id="chapterDrawer" class="w-full lg:w-[390px] xl:w-[420px] bg-slate-900/95 border border-slate-800 rounded-2xl shadow-xl flex flex-col max-h-[78vh] lg:max-h-[calc(100vh-92px)] overflow-hidden">
       <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900">
         <div>
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-            <span>Danh sách phân đoạn (Chapters)</span>
+            <span class="en">Chapters</span><span class="vi">Danh sách phân đoạn</span>
           </h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Bấm vào bất kỳ phân đoạn nào để tua nhanh tới</p>
+          <p class="text-[11px] text-slate-400 mt-0.5"><span class="en">Click any segment to jump to it</span><span class="vi">Bấm vào bất kỳ phân đoạn nào để tua nhanh tới</span></p>
         </div>
-        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">10 Scenes • 07:00</span>
+        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300"><span class="en">10 Scenes</span><span class="vi">10 cảnh</span> • 07:00</span>
       </div>
 
-      <div id="chapterListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-2">
-        <!-- Dynamically populated with all 10 scenes and sub-parts -->
-      </div>
+      <div id="chapterListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
     </aside>
 
   </main>
 
   <script>
-    /**
-     * ============================================================================
-     * YEAR-END REVIEW 2026 — INTERACTIVE 7-MINUTE ANIMATED CORPORATE VIDEO ENGINE
-     * ============================================================================
-     * Architecture:
-     * 1. MASTER_SCENES & NARRATION_SEGMENTS: Single source of truth for the 420.0s timeline.
-     * 2. WebAudioEngine: Warm corporate Rhodes/ambient soundtrack with automatic voiceover ducking + SFX.
-     * 3. VoiceoverEngine: Synchronized English voiceover with optional external MP3/WAV support + Web Speech fallback.
-     * 4. SubtitleEngine: Exact phrase-by-phrase English subtitles with keyword highlighting (max 2 lines).
-     * 5. CanvasRenderer (1920x1080 @ 30 FPS): 2.5D animated characters, lip-sync, expressions, camera pans/zooms,
-     *    1.5s overlapping transitions, and clean 2D corporate infographics across all 10 scenes.
-     */
+    const TOTAL_DURATION = 420.0;
+    const TRANSITION_OVERLAP = 1.5;
 
-    const TOTAL_DURATION = 420.0; // Exactly 7 minutes (420 seconds)
-    const TRANSITION_OVERLAP = 1.5; // 1.5s smooth visual overlap between scenes
-
-    // ============================================================================
-    // 1. MASTER SCENE DEFINITIONS & SUB-SEGMENTS (FOR INSTANT CHAPTER SEEKING)
-    // ============================================================================
     const SCENES = [
       {
         id: 1,
@@ -362,8 +356,9 @@
     ];
 
     // ============================================================================
-    // 2. SYNCHRONIZED NARRATION & PHRASE-BY-PHRASE SUBTITLE TIMELINE (420 SECONDS)
-    // Every word matches the exact storyboard script. Max 0.3s transition gaps.
+    // SYNCHRONIZED NARRATION TIMELINE (420 SECONDS)
+    // Scene 09 & Scene 10 shortened & balanced (~9–11 words per ~4.8s)
+    // so voiceover reads naturally at ~1.0x without rushing or cutting off.
     // ============================================================================
     const CUES = [
       // SCENE 01 (0 - 30s)
@@ -435,36 +430,349 @@
       { start: 313.8, end: 320.8, scene: 8, text: "Without timely workflow updates, we risk gradually losing our competitive edge.", highlights: ["workflow updates", "competitive edge"] },
       { start: 321.1, end: 329.2, scene: 8, text: "Therefore, we must proactively research, test, and integrate AI into daily operations.", highlights: ["research, test, and integrate AI"] },
 
-      // SCENE 09 PART A (330 - 345s)
-      { start: 330.3, end: 335.0, scene: 9, text: "We propose a three-stage AI rollout. First, research and test tools for our workflows.", highlights: ["three-stage AI rollout", "research and test"] },
-      { start: 335.3, end: 340.0, scene: 9, text: "Second, run pilot projects to compare speed, output quality, and overall cost benefits.", highlights: ["pilot projects", "speed, output quality"] },
-      { start: 340.3, end: 344.7, scene: 9, text: "Third, standardize proven tools and train staff across three practical directions.", highlights: ["standardize proven tools", "three practical directions"] },
+      // SCENE 09 PART A (330 - 345s) — Concise, natural pacing (~9-10 words per ~4.8s)
+      { start: 330.2, end: 334.9, scene: 9, text: "We propose a three-stage AI rollout, starting with workflow testing.", highlights: ["three-stage AI rollout", "workflow testing"] },
+      { start: 335.2, end: 339.9, scene: 9, text: "Next, run pilot projects to compare speed, quality, and costs.", highlights: ["pilot projects", "speed, quality, and costs"] },
+      { start: 340.2, end: 344.8, scene: 9, text: "Finally, standardize proven tools and train teams across three areas.", highlights: ["standardize proven tools", "three areas"] },
 
       // SCENE 09 PART B (345 - 360s)
-      { start: 345.2, end: 350.0, scene: 9, text: "First, AI-powered Allplan workflows, connecting Allplan 2027 APIs with AI models.", highlights: ["Allplan workflows", "Allplan 2027 APIs"] },
-      { start: 350.3, end: 355.0, scene: 9, text: "This automates repetitive detailing, reinforcement bars, annotations, and numbering.", highlights: ["reinforcement bars", "annotations, and numbering"] },
-      { start: 355.3, end: 359.7, scene: 9, text: "Long-term, natural language prompts can trigger predefined, engineer-controlled actions.", highlights: ["natural language prompts", "engineer-controlled actions"] },
+      { start: 345.2, end: 349.9, scene: 9, text: "First, connect Allplan 2027 APIs with AI to automate workflows.", highlights: ["Allplan 2027 APIs", "automate workflows"] },
+      { start: 350.2, end: 354.9, scene: 9, text: "This speeds up rebar detailing, annotations, and bar numbering.", highlights: ["rebar detailing", "annotations", "bar numbering"] },
+      { start: 355.2, end: 359.8, scene: 9, text: "Engineers can trigger safe, predefined actions using simple prompts.", highlights: ["predefined actions", "simple prompts"] },
 
       // SCENE 09 PART C (360 - 375s)
-      { start: 360.2, end: 365.0, scene: 9, text: "Second, an AI project document assistant to query specs and revision history instantly.", highlights: ["document assistant", "revision history"] },
-      { start: 365.3, end: 370.0, scene: 9, text: "It reads PDF and Excel files, connects details, and cites exact source pages.", highlights: ["PDF and Excel files", "exact source pages"] },
-      { start: 370.3, end: 374.7, scene: 9, text: "We can start with a small pilot on selected documents using OpenRouter models.", highlights: ["small pilot", "OpenRouter"] },
+      { start: 360.2, end: 364.9, scene: 9, text: "Second, an AI document assistant to search specs and revisions.", highlights: ["AI document assistant", "specs and revisions"] },
+      { start: 365.2, end: 369.9, scene: 9, text: "It reads PDF and Excel files and cites exact source pages.", highlights: ["PDF and Excel files", "exact source pages"] },
+      { start: 370.2, end: 374.8, scene: 9, text: "We can launch a small pilot project using OpenRouter models.", highlights: ["small pilot project", "OpenRouter"] },
 
       // SCENE 09 PART D (375 - 390s)
-      { start: 375.2, end: 380.0, scene: 9, text: "Third, AI-assisted drawing quality checks, starting with missing tags and formatting.", highlights: ["drawing quality checks", "missing tags"] },
-      { start: 380.3, end: 384.9, scene: 9, text: "Advanced stages will cross-check drawings against technical specs and requirements.", highlights: ["cross-check drawings", "technical specs"] },
-      { start: 385.2, end: 389.7, scene: 9, text: "AI flags potential errors, while engineers retain final technical responsibility.", highlights: ["flags potential errors", "final technical responsibility"] },
+      { start: 375.2, end: 379.9, scene: 9, text: "Third, AI quality checks to catch missing tags and formatting.", highlights: ["AI quality checks", "missing tags"] },
+      { start: 380.2, end: 384.9, scene: 9, text: "Later stages will verify drawings against project specifications.", highlights: ["verify drawings", "project specifications"] },
+      { start: 385.2, end: 389.8, scene: 9, text: "AI flags potential errors, while engineers make the final decision.", highlights: ["flags potential errors", "final decision"] },
 
-      // SCENE 10 (390 - 420s)
-      { start: 390.4, end: 395.5, scene: 10, text: "In summary, we highlight five key areas for continued improvement:", highlights: ["five key areas"] },
-      { start: 395.8, end: 401.2, scene: 10, text: "optimizing internal resources, transparent salary and career paths, and expanding our office;", highlights: ["internal resources", "salary and career paths", "expanding our office"] },
-      { start: 401.5, end: 406.5, scene: 10, text: "strengthening brand visibility, and integrating AI into daily engineering workflows.", highlights: ["brand visibility", "integrating AI"] },
-      { start: 406.8, end: 413.2, scene: 10, text: "Rooted in Team Leaders' daily experience, these ideas aim to spark constructive discussion.", highlights: ["daily experience", "constructive discussion"] },
-      { start: 413.5, end: 419.4, scene: 10, text: "Thank you for your attention. We welcome your questions and feedback.", highlights: ["Thank you", "questions and feedback"] }
+      // SCENE 10 (390 - 420s) — Concise, warm closing (~9-11 words per ~5.6s)
+      { start: 390.3, end: 395.8, scene: 10, text: "In summary, we propose five key areas for improvement:", highlights: ["five key areas"] },
+      { start: 396.1, end: 401.8, scene: 10, text: "optimizing internal resources, clear career paths, and office expansion;", highlights: ["internal resources", "clear career paths", "office expansion"] },
+      { start: 402.1, end: 407.6, scene: 10, text: "stronger brand visibility, and practical AI integration in daily work.", highlights: ["brand visibility", "practical AI integration"] },
+      { start: 407.9, end: 413.6, scene: 10, text: "These ideas come from daily leadership experience to spark open discussion.", highlights: ["leadership experience", "open discussion"] },
+      { start: 413.9, end: 419.5, scene: 10, text: "Thank you for listening. We welcome your questions and feedback.", highlights: ["Thank you", "questions and feedback"] }
     ];
 
     // ============================================================================
-    // 3. WEB AUDIO API CORPORATE SOUNDTRACK & SFX ENGINE
+    // NGÔN NGỮ (EN / VI): giọng đọc, phụ đề, chữ trên video và giao diện
+    // ============================================================================
+    let LANG = 'en';
+    try {
+      const saved = localStorage.getItem('yearEndVideoLang');
+      if (saved === 'vi' || saved === 'en') LANG = saved;
+    } catch (e) {}
+
+    // Lời thoại tiếng Việt, đúng thứ tự CUES. say: câu đọc riêng cho TTS (nếu khác phụ đề)
+    const VI_CUES = [
+      // CẢNH 01
+      { text: "Xin chào mọi người. Cảm ơn đã cho các Team Leader cơ hội chia sẻ góc nhìn hôm nay.", highlights: ["các Team Leader"] },
+      { text: "Hôm nay, chúng tôi sẽ điểm lại kết quả các thay đổi chính sách và bàn về thách thức phía trước.", highlights: ["thay đổi chính sách", "thách thức phía trước"] },
+      { text: "Chúng tôi cũng sẽ chia sẻ những đề xuất thiết thực cho sự phát triển của công ty.", highlights: ["đề xuất thiết thực", "sự phát triển"] },
+      { text: "Mục tiêu là một buổi trao đổi cởi mở, mang tính xây dựng, để chúng ta cùng nhau tiếp tục phát triển.", highlights: ["cởi mở, mang tính xây dựng", "cùng nhau tiếp tục phát triển"] },
+      // CẢNH 02 PHẦN A
+      { text: "Thời gian qua, công ty đã cải thiện nhiều điểm quan trọng trong chính sách nhân sự.", highlights: ["cải thiện nhiều điểm quan trọng", "chính sách nhân sự"] },
+      { text: "Gồm tăng lương cơ bản cho phần lớn nhân viên, và đóng bảo hiểm xã hội trên 100% lương thực tế,", highlights: ["tăng lương cơ bản", "100% lương thực tế"] },
+      { text: "cùng với thưởng theo KPI và xét tăng lương định kỳ hằng năm.", highlights: ["thưởng theo KPI", "định kỳ hằng năm"] },
+      { text: "Những thay đổi này giúp cải thiện phúc lợi, giữ chân nhân sự lâu dài và hỗ trợ tăng quy mô đội ngũ.", highlights: ["giữ chân nhân sự lâu dài", "tăng quy mô đội ngũ"] },
+      // CẢNH 02 PHẦN B
+      { text: "Trước khi có các chính sách này, nhiều nhóm làm việc trong tình trạng thiếu người.", highlights: ["thiếu người"] },
+      { text: "Thời điểm thấp nhất, đội ngũ chỉ có 22 người: 16 DP, 4 QA và 2 Revit.", highlights: ["22 người", "16 DP, 4 QA và 2 Revit"] },
+      { text: "Đến tháng 11 năm 2026, đội ngũ đã tăng lên 42 người: 35 DP, 5 QA và 2 Revit.", highlights: ["tháng 11 năm 2026", "42 người", "35 DP, 5 QA và 2 Revit"] },
+      { text: "Sự tăng trưởng này giúp tăng đáng kể năng lực xử lý nhiều dự án và đáp ứng nhu cầu ngày càng cao của khách hàng.", highlights: ["tăng đáng kể", "nhu cầu ngày càng cao"] },
+      // CẢNH 03
+      { text: "Tuy nhiên, tăng trưởng nhanh cũng đặt ra những yêu cầu vận hành mới.", highlights: ["yêu cầu vận hành mới"] },
+      { text: "Chúng tôi xác định bốn thách thức chính cần giải quyết.", highlights: ["bốn thách thức chính"] },
+      { text: "Thứ nhất, phát triển kỹ năng nhân viên và giữ chất lượng công việc đồng đều.", highlights: ["phát triển kỹ năng nhân viên", "chất lượng công việc đồng đều"] },
+      { text: "Thứ hai, thích ứng với tốc độ phát triển nhanh của công nghệ và trí tuệ nhân tạo.", highlights: ["công nghệ", "trí tuệ nhân tạo"] },
+      { text: "Thứ ba, bảo đảm không gian làm việc đủ cho việc mở rộng sắp tới.", highlights: ["không gian làm việc", "mở rộng"] },
+      { text: "Thứ tư, tăng độ nhận diện và thương hiệu của công ty tại Việt Nam.", highlights: ["độ nhận diện", "thương hiệu", "Việt Nam"] },
+      { text: "Giải quyết tốt những điểm này giúp giữ vững chất lượng khi quy mô tiếp tục tăng.", highlights: ["giữ vững chất lượng", "quy mô tiếp tục tăng"] },
+      // CẢNH 04 PHẦN A
+      { text: "Thách thức đầu tiên là phát triển con người và chất lượng đồng đều.", highlights: ["phát triển con người", "chất lượng đồng đều"] },
+      { text: "Nhân viên mới cần được đào tạo và hướng dẫn trước khi làm việc độc lập.", highlights: ["đào tạo và hướng dẫn"] },
+      { text: "Vì vậy, Team Leader và senior phải dành thêm thời gian kiểm tra bản vẽ và kèm cặp.", highlights: ["Team Leader và senior", "kiểm tra bản vẽ và kèm cặp"] },
+      { text: "Chất lượng và tốc độ xử lý giữa các thành viên cũng chưa đồng đều.", highlights: ["Chất lượng và tốc độ xử lý"] },
+      { text: "Tăng số người là chưa đủ, cần nâng năng lực để bàn giao ổn định.", highlights: ["nâng năng lực", "bàn giao ổn định"] },
+      // CẢNH 04 PHẦN B
+      { text: "Đề xuất thứ nhất là tối ưu nguồn lực nội bộ trước khi thuê ngoài.", highlights: ["tối ưu nguồn lực nội bộ"] },
+      { text: "Khi cần thêm người, trước hết đánh giá kỹ năng và quỹ thời gian nội bộ.", highlights: ["kỹ năng và quỹ thời gian nội bộ"] },
+      { text: "Nếu vẫn thiếu, có thể thuê ngoài, song song với tăng ca tự nguyện.", highlights: ["thuê ngoài", "tăng ca tự nguyện"] },
+      { text: "Một phần ngân sách thuê ngoài có thể làm quỹ thưởng cho người hỗ trợ cuối tuần.", highlights: ["quỹ thưởng", "hỗ trợ cuối tuần"] },
+      { text: "Mọi giờ tăng ca phải đúng luật lao động, kiểm soát chất lượng và chỉ là tạm thời.", highlights: ["luật lao động", "kiểm soát chất lượng"] },
+      // CẢNH 05
+      { text: "Đề xuất thứ hai là xây dựng khung lương minh bạch và lộ trình thăng tiến.", highlights: ["khung lương minh bạch", "lộ trình thăng tiến"] },
+      { text: "Nhân viên cần biết rõ khoảng lương, kỹ năng yêu cầu và tiêu chí thăng cấp cho từng bậc.", highlights: ["khoảng lương", "kỹ năng yêu cầu", "tiêu chí thăng cấp"] },
+      { text: "Chúng tôi cũng đề nghị làm rõ trách nhiệm từng vị trí, chỉ số đánh giá và chu kỳ xét duyệt.", highlights: ["chỉ số đánh giá", "chu kỳ xét duyệt"] },
+      { text: "Điều này giúp kỳ vọng rõ ràng và Team Leader đánh giá đội ngũ nhất quán hơn.", highlights: ["kỳ vọng rõ ràng", "nhất quán hơn"] },
+      // CẢNH 06
+      { text: "Đề xuất thứ ba tập trung vào không gian làm việc.", highlights: ["không gian làm việc"] },
+      { text: "Văn phòng hiện tại gần kín chỗ, hạn chế việc tuyển dụng và vận hành hằng ngày.", highlights: ["gần kín chỗ"] },
+      { text: "Chúng tôi đề xuất mở rộng văn phòng, đáp ứng mức tăng nhân sự dự kiến trong hai năm tới.", highlights: ["mở rộng văn phòng", "hai năm tới"] },
+      { text: "Mặt bằng nên có khu sinh hoạt chung, phòng họp, phòng đào tạo và pantry.", highlights: ["khu sinh hoạt chung", "phòng họp, phòng đào tạo", "pantry"] },
+      { text: "Không gian hợp lý hỗ trợ cả công việc hằng ngày lẫn mở rộng lâu dài.", highlights: ["công việc hằng ngày", "mở rộng lâu dài"] },
+      // CẢNH 07
+      { text: "Đề xuất thứ tư là tăng độ nhận diện của công ty tại Việt Nam.", highlights: ["độ nhận diện của công ty tại Việt Nam"] },
+      { text: "Từ quý 3/2026, nâng cấp marketing và thương hiệu tuyển dụng đã giúp tuyển người tốt hơn.", say: "Từ quý ba năm 2026, nâng cấp marketing và thương hiệu tuyển dụng đã giúp tuyển người tốt hơn.", highlights: ["quý 3/2026", "thương hiệu tuyển dụng"] },
+      { text: "Tiếp theo, cần xây cả thương hiệu tuyển dụng lẫn thương hiệu kinh doanh với khách hàng trong nước.", highlights: ["thương hiệu tuyển dụng", "thương hiệu kinh doanh", "khách hàng trong nước"] },
+      { text: "Website tốt, mạng xã hội, giới thiệu dự án và sự kiện tuyển dụng sẽ nâng tầm hình ảnh công ty.", highlights: ["Website", "mạng xã hội", "giới thiệu dự án"] },
+      { text: "Uy tín trên thị trường giúp thu hút kỹ sư giỏi và đối tác mới.", highlights: ["kỹ sư giỏi", "đối tác mới"] },
+      // CẢNH 08
+      { text: "Thách thức lớn cuối cùng là sự bùng nổ của AI và công nghệ trong ngành thiết kế.", highlights: ["bùng nổ của AI", "ngành thiết kế"] },
+      { text: "Các công cụ AI hiện đại đang rút ngắn dần thời gian cho các việc thiết kế lặp lại.", highlights: ["rút ngắn dần thời gian", "việc thiết kế lặp lại"] },
+      { text: "Công ty nào áp dụng công cụ phù hợp sẽ có năng suất cao hơn, chi phí thấp hơn và giao việc nhanh hơn.", highlights: ["năng suất cao hơn", "chi phí thấp hơn", "giao việc nhanh hơn"] },
+      { text: "Điều này tạo ra khoảng cách năng suất ngày càng lớn trong ngành.", highlights: ["khoảng cách năng suất"] },
+      { text: "Nếu không kịp đổi mới quy trình, chúng ta có nguy cơ mất dần lợi thế cạnh tranh.", highlights: ["đổi mới quy trình", "lợi thế cạnh tranh"] },
+      { text: "Vì vậy, chúng ta cần chủ động nghiên cứu, thử nghiệm và đưa AI vào công việc hằng ngày.", highlights: ["nghiên cứu, thử nghiệm và đưa AI"] },
+      // CẢNH 09 PHẦN A
+      { text: "Đề xuất triển khai AI theo ba giai đoạn, bắt đầu bằng thử quy trình.", highlights: ["ba giai đoạn", "thử quy trình"] },
+      { text: "Tiếp theo, chạy dự án thí điểm để so sánh tốc độ, chất lượng và chi phí.", highlights: ["dự án thí điểm", "tốc độ, chất lượng và chi phí"] },
+      { text: "Cuối cùng, chuẩn hóa công cụ hiệu quả và đào tạo đội ngũ ở ba mảng.", highlights: ["chuẩn hóa công cụ hiệu quả", "ba mảng"] },
+      // CẢNH 09 PHẦN B
+      { text: "Thứ nhất, kết nối API Allplan 2027 với AI để tự động hóa quy trình.", highlights: ["API Allplan 2027", "tự động hóa quy trình"] },
+      { text: "Việc này giúp bố trí thép, ghi chú và đánh số thanh nhanh hơn.", highlights: ["bố trí thép", "ghi chú", "đánh số thanh"] },
+      { text: "Kỹ sư chạy các thao tác an toàn, định sẵn chỉ bằng câu lệnh đơn giản.", highlights: ["thao tác an toàn, định sẵn", "câu lệnh đơn giản"] },
+      // CẢNH 09 PHẦN C
+      { text: "Thứ hai, trợ lý AI tra cứu chỉ dẫn kỹ thuật và các lần sửa đổi.", highlights: ["trợ lý AI", "chỉ dẫn kỹ thuật"] },
+      { text: "Trợ lý đọc file PDF, Excel và dẫn đúng trang nguồn.", highlights: ["PDF, Excel", "đúng trang nguồn"] },
+      { text: "Có thể bắt đầu bằng dự án thí điểm nhỏ với các model trên OpenRouter.", highlights: ["dự án thí điểm nhỏ", "OpenRouter"] },
+      // CẢNH 09 PHẦN D
+      { text: "Thứ ba, AI kiểm tra bản vẽ, phát hiện thiếu tag và lỗi định dạng.", highlights: ["AI kiểm tra bản vẽ", "thiếu tag"] },
+      { text: "Giai đoạn sau sẽ đối chiếu bản vẽ với chỉ dẫn kỹ thuật dự án.", highlights: ["đối chiếu bản vẽ", "chỉ dẫn kỹ thuật"] },
+      { text: "AI cảnh báo lỗi có thể có, còn kỹ sư là người quyết định cuối cùng.", highlights: ["cảnh báo lỗi", "quyết định cuối cùng"] },
+      // CẢNH 10
+      { text: "Tóm lại, chúng tôi đề xuất năm hướng cải thiện chính:", highlights: ["năm hướng cải thiện"] },
+      { text: "tối ưu nguồn lực nội bộ, lộ trình thăng tiến rõ ràng, mở rộng văn phòng;", highlights: ["nguồn lực nội bộ", "lộ trình thăng tiến", "mở rộng văn phòng"] },
+      { text: "tăng nhận diện thương hiệu, và ứng dụng AI thực tế vào công việc.", highlights: ["nhận diện thương hiệu", "ứng dụng AI thực tế"] },
+      { text: "Các ý tưởng này đến từ kinh nghiệm quản lý hằng ngày, để mở ra thảo luận.", highlights: ["kinh nghiệm quản lý", "thảo luận"] },
+      { text: "Cảm ơn mọi người đã lắng nghe. Rất mong nhận được câu hỏi và góp ý.", highlights: ["Cảm ơn", "câu hỏi và góp ý"] }
+    ];
+    if (VI_CUES.length !== CUES.length) console.warn('VI_CUES lệch số câu với CUES', VI_CUES.length, CUES.length);
+    CUES.forEach((c, i) => { c.vi = VI_CUES[i] || { text: c.text, highlights: c.highlights }; });
+
+    const cueText = (c) => (LANG === 'vi' ? c.vi.text : c.text);
+    const cueSay = (c) => (LANG === 'vi' ? (c.vi.say || c.vi.text) : c.text);
+    const cueHighlights = (c) => (LANG === 'vi' ? c.vi.highlights : c.highlights) || [];
+
+    // Nhãn phân đoạn con tiếng Việt, theo thứ tự SCENES[].subParts
+    const VI_SUBPARTS = [
+      ['Đến văn phòng buổi sáng', 'Tiêu đề & giới thiệu'],
+      ['Phần A: 4 cải thiện chính sách', 'Phần B: Nhân sự 22 → 42 (11/2026)'],
+      ['Tổng quan 4 thách thức chính'],
+      ['Phần A: Áp lực kèm cặp & hướng dẫn', 'Phần B: Quy trình nguồn lực nội bộ'],
+      ['Bậc thăng tiến & tiêu chí đánh giá'],
+      ['Giới hạn hiện tại → Văn phòng mở rộng'],
+      ['Kênh thương hiệu tuyển dụng & kinh doanh'],
+      ['Năng suất thủ công và có AI hỗ trợ'],
+      ['Phần A: Chiến lược AI 3 giai đoạn', 'Phần B: AI cho quy trình Allplan', 'Phần C: Trợ lý tài liệu AI', 'Phần D: AI kiểm tra chất lượng bản vẽ'],
+      ['Tóm tắt 5 đề xuất', 'Hỏi đáp & lời cảm ơn']
+    ];
+    SCENES.forEach((s, i) => s.subParts.forEach((sp, j) => { sp.vi = (VI_SUBPARTS[i] || [])[j] || sp.label; }));
+
+    const sceneCode = (s) => (LANG === 'vi' ? s.code.replace('SCENE', 'CẢNH') : s.code);
+    const sceneTitle = (s) => (LANG === 'vi' ? s.viTitle : s.title);
+    const subPartLabel = (sp) => (LANG === 'vi' ? sp.vi : sp.label);
+
+    // Chữ giao diện do JS gán
+    const UI = {
+      en: {
+        play: 'Play', pause: 'Pause', voiceOn: 'Voice: ON', voiceOff: 'Voice: OFF',
+        audioOn: 'Audio: ON', audioOff: 'Audio: MUTED', ccOn: 'CC: ON', ccOff: 'CC: OFF',
+        jumpTo: 'Jump to', voice: 'Voice', noVoice: 'No English voice — subtitles only',
+        noSpeech: 'Browser has no speech synthesis — subtitles only'
+      },
+      vi: {
+        play: 'Phát', pause: 'Dừng', voiceOn: 'Giọng đọc: BẬT', voiceOff: 'Giọng đọc: TẮT',
+        audioOn: 'Âm thanh: BẬT', audioOff: 'Âm thanh: TẮT', ccOn: 'Phụ đề: BẬT', ccOff: 'Phụ đề: TẮT',
+        jumpTo: 'Tua tới', voice: 'Giọng', noVoice: 'Máy chưa có giọng tiếng Việt — chỉ chạy phụ đề (mở bằng Edge)',
+        noSpeech: 'Trình duyệt không hỗ trợ giọng đọc — chỉ chạy phụ đề'
+      }
+    };
+    const ui = (key) => UI[LANG][key];
+
+    // Chữ vẽ trên canvas: khóa là đúng chuỗi tiếng Anh truyền vào fillText
+    const VI_CANVAS = {
+      // Cảnh 01
+      'ANNUAL LEADERSHIP PRESENTATION': 'BÁO CÁO THƯỜNG NIÊN CỦA TEAM LEADER',
+      'YEAR-END REVIEW 2026': 'TỔNG KẾT NĂM 2026',
+      'Achievements, Challenges & Suggestions': 'Thành tựu, Thách thức & Đề xuất',
+      "A Team Leaders' Perspective": 'Góc nhìn từ các Team Leader',
+      // Cảnh 02
+      'KEY EMPLOYEE POLICY IMPROVEMENTS': 'CẢI THIỆN CHÍNH SÁCH NHÂN SỰ',
+      '1. BASE SALARY': '1. LƯƠNG CƠ BẢN',
+      'Increased base salaries for most employees': 'Tăng lương cơ bản cho phần lớn nhân viên',
+      '+ SALARY UPGRADE': '+ TĂNG LƯƠNG',
+      '2. SOCIAL INSURANCE': '2. BẢO HIỂM XÃ HỘI',
+      'Contributions based on 100% of actual salary': 'Đóng trên 100% lương thực tế',
+      '100% ACTUAL SALARY': '100% LƯƠNG THỰC TẾ',
+      '3. KPI BONUS': '3. THƯỞNG KPI',
+      'Performance-linked bonus rewards': 'Thưởng gắn với hiệu quả công việc',
+      'KPI REWARD POOL': 'QUỸ THƯỞNG KPI',
+      '4. ANNUAL REVIEW': '4. XÉT LƯƠNG NĂM',
+      'Regular annual salary & growth reviews': 'Xét lương & phát triển định kỳ hằng năm',
+      'YEARLY REVIEW CYCLE': 'CHU KỲ XÉT HẰNG NĂM',
+      'WORKFORCE GROWTH & CAPACITY EXPANSION': 'TĂNG TRƯỞNG NHÂN SỰ & NĂNG LỰC',
+      'BEFORE POLICY CHANGES': 'TRƯỚC KHI ĐỔI CHÍNH SÁCH',
+      'TEAM MEMBERS': 'THÀNH VIÊN',
+      '*Minimum recorded headcount (Team Leaders excluded)': '*Số người thấp nhất ghi nhận (không tính Team Leader)',
+      'AS OF NOVEMBER 2026': 'THÁNG 11/2026',
+      'TEAM MEMBERS (+91%)': 'THÀNH VIÊN (+91%)',
+      '*Team Leaders excluded from headcount figures': '*Số liệu không tính Team Leader',
+      // Cảnh 03
+      'FOUR OPERATIONAL CHALLENGES ACCOMPANYING GROWTH': 'BỐN THÁCH THỨC VẬN HÀNH ĐI KÈM TĂNG TRƯỞNG',
+      'PEOPLE DEVELOPMENT': 'PHÁT TRIỂN NHÂN SỰ',
+      'Junior onboarding & consistent work quality': 'Đào tạo người mới & chất lượng đồng đều',
+      'TECHNOLOGY SHIFT': 'CHUYỂN ĐỔI CÔNG NGHỆ',
+      'Rapid AI & digital workflow transformation': 'AI & quy trình số thay đổi rất nhanh',
+      'WORKSPACE CAPACITY': 'SỨC CHỨA VĂN PHÒNG',
+      'Current desks nearing full capacity': 'Chỗ ngồi hiện tại gần kín',
+      'MARKET VISIBILITY': 'NHẬN DIỆN THỊ TRƯỜNG',
+      'Strengthening brand awareness in Vietnam': 'Tăng nhận diện thương hiệu tại Việt Nam',
+      '⚡ AI Tool 2.5x': '⚡ Công cụ AI 2.5x',
+      'OUR OFFICE': 'VĂN PHÒNG',
+      'VIETNAM': 'VIỆT NAM',
+      // Cảnh 04
+      'CHALLENGE 01: PEOPLE DEVELOPMENT & COACHING WORKLOAD': 'THÁCH THỨC 01: PHÁT TRIỂN NHÂN SỰ & ÁP LỰC KÈM CẶP',
+      '✓ Checking Drawings': '✓ Kiểm tra bản vẽ',
+      '✓ Coaching Freshers': '✓ Kèm cặp người mới',
+      '✓ Managing Projects': '✓ Quản lý dự án',
+      'SUGGESTION 01: OPTIMIZING INTERNAL RESOURCES': 'ĐỀ XUẤT 01: TỐI ƯU NGUỒN LỰC NỘI BỘ',
+      'NEW PROJECT ARRIVES': 'CÓ DỰ ÁN MỚI',
+      'CHECK INTERNAL SKILLS & CAPACITY': 'KIỂM TRA KỸ NĂNG & NĂNG LỰC NỘI BỘ',
+      'IF AVAILABLE → PRIORITIZE INTERNAL TEAM': 'NẾU ĐỦ → ƯU TIÊN ĐỘI NỘI BỘ',
+      'IF INSUFFICIENT → CONSIDER OUTSOURCING': 'NẾU THIẾU → CÂN NHẮC THUÊ NGOÀI',
+      'COMPARE COST, DELIVERY TIME & QUALITY': 'SO SÁNH CHI PHÍ, TIẾN ĐỘ & CHẤT LƯỢNG',
+      'VOLUNTARY WEEKEND SUPPORT': 'HỖ TRỢ CUỐI TUẦN TỰ NGUYỆN',
+      '• Redirect portion of outsourcing budget to Bonus Pool': '• Chuyển một phần ngân sách thuê ngoài vào quỹ thưởng',
+      '• Clear compensation & strict quality control': '• Thù lao rõ ràng & kiểm soát chất lượng chặt',
+      '• Full compliance with working-hour regulations': '• Tuân thủ đầy đủ quy định về giờ làm việc',
+      '★ TEAM BONUS POOL REWARD': '★ QUỸ THƯỞNG CHO ĐỘI',
+      // Cảnh 05
+      'SUGGESTION 02: TRANSPARENT SALARY & CAREER PATH': 'ĐỀ XUẤT 02: KHUNG LƯƠNG MINH BẠCH & LỘ TRÌNH THĂNG TIẾN',
+      'LEVEL 1: FRESHER / JUNIOR': 'BẬC 1: FRESHER / JUNIOR',
+      'LEVEL 2: INTERMEDIATE ENGINEER': 'BẬC 2: KỸ SƯ TRUNG CẤP',
+      'LEVEL 3: SENIOR ENGINEER': 'BẬC 3: KỸ SƯ SENIOR',
+      'LEVEL 4: TEAM LEADER / SPECIALIST': 'BẬC 4: TEAM LEADER / CHUYÊN GIA',
+      'Transparent Base Band': 'Khung lương cơ bản minh bạch',
+      'Band 2 + KPI Tier': 'Khung 2 + bậc KPI',
+      'Band 3 + Mentoring Bonus': 'Khung 3 + thưởng kèm cặp',
+      'Leadership Package + KPI': 'Gói quản lý + KPI',
+      'Core CAD / Modeling Fundamentals': 'Nền tảng CAD / dựng mô hình',
+      'Independent Drawing & Speed': 'Tự triển khai bản vẽ & tốc độ',
+      'Complex Projects & Junior Coaching': 'Dự án phức tạp & kèm junior',
+      'QA Control, Planning & Team Growth': 'Kiểm soát QA, kế hoạch & phát triển đội',
+      '6-Month Review': 'Xét 6 tháng/lần',
+      'Annual Review': 'Xét hằng năm',
+      'Salary:': 'Lương:',
+      'Cycle:': 'Chu kỳ:',
+      'Capabilities & Promotion Criteria:': 'Năng lực & tiêu chí thăng cấp:',
+      // Cảnh 06
+      'SUGGESTION 03: EXPANDED & PRACTICAL WORKSPACE (1–2 YEARS)': 'ĐỀ XUẤT 03: MỞ RỘNG KHÔNG GIAN LÀM VIỆC (1–2 NĂM)',
+      'CHALLENGE: CURRENT OFFICE APPROACHING CAPACITY LIMITS': 'THÁCH THỨC: VĂN PHÒNG HIỆN TẠI SẮP KÍN CHỖ',
+      '⚠ DESK CAPACITY FULL — LIMITED SPACE FOR NEW RECRUITS': '⚠ HẾT CHỖ NGỒI — KHÓ BỐ TRÍ CHỖ CHO NGƯỜI MỚI',
+      'EXPANDED WORKSTATIONS': 'MỞ RỘNG CHỖ NGỒI',
+      'Room for 1–2 year team growth': 'Đủ chỗ cho đội ngũ tăng trong 1–2 năm',
+      'MEETING & TRAINING ROOMS': 'PHÒNG HỌP & PHÒNG ĐÀO TẠO',
+      'Dedicated spaces for fresher coaching': 'Không gian riêng để kèm người mới',
+      'FLEXIBLE COMMON AREA': 'KHU SINH HOẠT CHUNG',
+      'Quick team huddles & collaboration': 'Họp nhanh & phối hợp nhóm',
+      'PRACTICAL PANTRY & BREAK ZONE': 'PANTRY & KHU NGHỈ NGƠI',
+      'Comfortable recharge area for staff': 'Nơi nghỉ ngơi thoải mái cho nhân viên',
+      '☕ COFFEE & PANTRY': '☕ CÀ PHÊ & PANTRY',
+      // Cảnh 07
+      'SUGGESTION 04: MARKET VISIBILITY & EMPLOYER BRANDING': 'ĐỀ XUẤT 04: NHẬN DIỆN THỊ TRƯỜNG & THƯƠNG HIỆU TUYỂN DỤNG',
+      'VIETNAM MARKET PRESENCE': 'HIỆN DIỆN TẠI VIỆT NAM',
+      'EMPLOYER & BUSINESS': 'HỆ SINH THÁI',
+      'BRANDING ECOSYSTEM': 'THƯƠNG HIỆU',
+      'Q3 2026 Momentum → Future Expansion': 'Đà tăng từ quý 3/2026 → Mở rộng tương lai',
+      'Company Website': 'Website công ty',
+      'Project Showcases': 'Giới thiệu dự án',
+      'B2B & Engineering Network': 'Mạng lưới B2B & kỹ sư',
+      'Employee Culture & Stories': 'Văn hóa & câu chuyện nhân viên',
+      'University Events': 'Sự kiện tại trường ĐH',
+      'Young Talent Recruitment': 'Tuyển nhân tài trẻ',
+      'Industry Events': 'Sự kiện ngành',
+      'Local Client Partnerships': 'Hợp tác khách hàng trong nước',
+      'Employee Stories': 'Câu chuyện nhân viên',
+      'Authentic Workplace Pride': 'Tự hào về nơi làm việc',
+      // Cảnh 08
+      'CHALLENGE 04: AI & TECHNOLOGY PRODUCTIVITY GAP': 'THÁCH THỨC 04: KHOẢNG CÁCH NĂNG SUẤT DO AI & CÔNG NGHỆ',
+      'MANUAL REPETITIVE WORKFLOW': 'QUY TRÌNH THỦ CÔNG LẶP LẠI',
+      'AI-ASSISTED SMART WORKFLOW': 'QUY TRÌNH THÔNG MINH CÓ AI HỖ TRỢ',
+      'Task Completion:': 'Hoàn thành:',
+      '(Slower Turnaround)': '(Chậm hơn)',
+      '(Higher Productivity)': '(Năng suất cao hơn)',
+      'FASTER DESIGN TASKS': 'THIẾT KẾ NHANH HƠN',
+      'PRODUCTIVITY GAP': 'KHOẢNG CÁCH NĂNG SUẤT',
+      'COMPETITIVE ADVANTAGE': 'LỢI THẾ CẠNH TRANH',
+      '🤖 AI Helper': '🤖 Trợ lý AI',
+      'Automating steps...': 'Đang tự động hóa...',
+      // Cảnh 09
+      'SUGGESTION 05: STRUCTURED 3-STAGE AI INTEGRATION': 'ĐỀ XUẤT 05: ĐƯA AI VÀO CÔNG VIỆC THEO 3 GIAI ĐOẠN',
+      'STAGE 01': 'BƯỚC 01',
+      'STAGE 02': 'BƯỚC 02',
+      'STAGE 03': 'BƯỚC 03',
+      'RESEARCH & TESTING': 'NGHIÊN CỨU & THỬ NGHIỆM',
+      'PILOT IMPLEMENTATION': 'TRIỂN KHAI THÍ ĐIỂM',
+      'COMPANY-WIDE ROLLOUT': 'NHÂN RỘNG TOÀN CÔNG TY',
+      'Explore suitable AI tools': 'Tìm công cụ AI phù hợp',
+      'Identify repetitive bottlenecks': 'Tìm điểm nghẽn lặp lại',
+      'Verify data safety': 'Kiểm tra an toàn dữ liệu',
+      '⏱ Compare Processing Time': '⏱ So sánh thời gian xử lý',
+      '★ Evaluate Output Quality': '★ Đánh giá chất lượng',
+      '⚖ Assess Cost & Benefits': '⚖ Cân đối chi phí & lợi ích',
+      'Expand proven workflows': 'Nhân rộng quy trình hiệu quả',
+      'Standardize procedures': 'Chuẩn hóa quy trình',
+      'Conduct team training': 'Đào tạo đội ngũ',
+      'PRACTICAL AI DIRECTION 01: ALLPLAN WORKFLOWS': 'ỨNG DỤNG AI 01: TỰ ĐỘNG HÓA QUY TRÌNH ALLPLAN',
+      'ALLPLAN 2027 API + AI MODEL INTEGRATION': 'TÍCH HỢP ALLPLAN 2027 API + MÔ HÌNH AI',
+      '✓ Reinforcement Detailing Generated': '✓ Tự động bố trí thép',
+      '✓ Auto Annotations & Tagging': '✓ Tự động ghi chú & gắn tag',
+      '✓ Bar Numbering & Schedule Sync': '✓ Đánh số thanh & đồng bộ thống kê',
+      'NATURAL LANGUAGE PROMPT:': 'CÂU LỆNH NGÔN NGỮ TỰ NHIÊN:',
+      '"Generate standard slab rebar layout, annotations & numbering."': '"Bố trí thép sàn tiêu chuẩn, thêm ghi chú và đánh số thanh."',
+      'Status: Predefined & Controlled Action Confirmed by Engineer ✓': 'Trạng thái: thao tác định sẵn, có kiểm soát, kỹ sư đã xác nhận ✓',
+      'PRACTICAL AI DIRECTION 02: PROJECT DOCUMENT ASSISTANT': 'ỨNG DỤNG AI 02: TRỢ LÝ TÀI LIỆU DỰ ÁN',
+      'PROJECT REPOSITORY': 'KHO TÀI LIỆU DỰ ÁN',
+      'AI DOCUMENT Q&A PILOT (OPENROUTER)': 'THÍ ĐIỂM HỎI ĐÁP TÀI LIỆU AI (OPENROUTER)',
+      '"Which document contains the latest project requirements?"': '"Tài liệu nào chứa yêu cầu mới nhất của dự án?"',
+      'AI Assistant Answer:': 'Trợ lý AI trả lời:',
+      'Updated load & detailing requirements are specified in': 'Yêu cầu tải trọng & chi tiết thép mới nằm ở',
+      'Section 4.2 of Specs_Rev04.pdf (confirmed in Revision Log).': 'mục 4.2 của Specs_Rev04.pdf (đã đối chiếu Revision Log).',
+      '📎 Sources: Specs_Rev04.pdf (p.18) | Revision_History_Log.xlsx': '📎 Nguồn: Specs_Rev04.pdf (tr.18) | Revision_History_Log.xlsx',
+      'PRACTICAL AI DIRECTION 03: AI DRAWING QUALITY CHECKS': 'ỨNG DỤNG AI 03: AI KIỂM TRA CHẤT LƯỢNG BẢN VẼ',
+      '1. Missing Information': '1. Thiếu thông tin',
+      'Section B-B elevation tag missing': 'Mặt cắt B-B thiếu tag cao độ',
+      '2. Inconsistent Drawing Details': '2. Chi tiết bản vẽ không khớp',
+      'Beam rebar diameter mismatch (D20 vs D22)': 'Đường kính thép dầm lệch nhau (D20 và D22)',
+      '3. Document Discrepancy': '3. Lệch với tài liệu',
+      'Differs from Revision 03 Structural Notes': 'Khác ghi chú kết cấu bản Revision 03',
+      'HUMAN-IN-THE-LOOP QA': 'QA CÓ CON NGƯỜI KIỂM SOÁT',
+      '• AI flags & reports potential issues': '• AI đánh dấu & báo các lỗi có thể có',
+      '• Progressive rollout: format → docs': '• Làm dần: định dạng → tài liệu',
+      '• Engineers retain final technical': '• Kỹ sư giữ quyền quyết định',
+      '  authority & sign-off responsibility': '  kỹ thuật & ký duyệt cuối cùng',
+      // Cảnh 10
+      'YEAR-END REVIEW 2026 — SUMMARY OF TEAM LEADERS’ SUGGESTIONS': 'TỔNG KẾT NĂM 2026 — TÓM TẮT ĐỀ XUẤT CỦA CÁC TEAM LEADER',
+      'BUILDING A STRONGER FUTURE TOGETHER': 'CÙNG NHAU XÂY DỰNG TƯƠNG LAI VỮNG MẠNH',
+      'OPTIMIZE INTERNAL RESOURCES': 'TỐI ƯU NGUỒN LỰC NỘI BỘ',
+      'TRANSPARENT SALARY RANGE & CAREER PATH': 'KHUNG LƯƠNG MINH BẠCH & LỘ TRÌNH THĂNG TIẾN',
+      'OFFICE EXPANSION': 'MỞ RỘNG VĂN PHÒNG',
+      'MARKETING & BRANDING': 'MARKETING & THƯƠNG HIỆU',
+      'AI & TECHNOLOGY INTEGRATION': 'ỨNG DỤNG AI & CÔNG NGHỆ',
+      'QUESTIONS & DISCUSSION': 'HỎI ĐÁP & THẢO LUẬN',
+      'We welcome your feedback and ideas': 'Rất mong nhận được góp ý và ý tưởng',
+      'for our shared growth in 2027.': 'để cùng nhau phát triển trong năm 2027.',
+      'THANK YOU!': 'CẢM ƠN!'
+    };
+    const tr = (s) => (LANG === 'vi' && VI_CANVAS[s] !== undefined ? VI_CANVAS[s] : s);
+
+    // ============================================================================
+    // WEB AUDIO API CORPORATE SOUNDTRACK
     // ============================================================================
     class CorporateAudioEngine {
       constructor() {
@@ -477,7 +785,6 @@
         this.isSpeaking = false;
         this.chordTimer = null;
         this.chordStep = 0;
-        // Warm corporate uplifting progression (Cmaj9 -> Am9 -> Fmaj9 -> G6)
         this.chords = [
           [261.63, 329.63, 392.00, 493.88, 587.33],
           [220.00, 261.63, 329.63, 392.00, 493.88],
@@ -496,7 +803,7 @@
         this.masterGain.connect(this.ctx.destination);
 
         this.musicGain = this.ctx.createGain();
-        this.musicGain.gain.value = 0.08; // Gentle background level
+        this.musicGain.gain.value = 0.08;
         this.musicGain.connect(this.masterGain);
 
         this.sfxGain = this.ctx.createGain();
@@ -591,10 +898,9 @@
           osc.start(now);
           osc.stop(now + 0.38);
         } else {
-          // Pleasant corporate notification chime
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(587.33, now); // D5
-          osc.frequency.setValueAtTime(880.00, now + 0.09); // A5
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880.00, now + 0.09);
           gain.gain.setValueAtTime(0.001, now);
           gain.gain.linearRampToValueAtTime(0.18, now + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
@@ -607,60 +913,68 @@
     }
 
     // ============================================================================
-    // 4. SYNCHRONIZED ENGLISH VOICEOVER ENGINE (EXTERNAL AUDIO + SPEECH FALLBACK)
+    // GIỌNG ĐỌC (Web Speech API) THEO NGÔN NGỮ ĐANG CHỌN
     // ============================================================================
+    const CHARS_PER_SEC = { en: 15, vi: 13.5 }; // tốc độ đọc ước tính ở rate 1
+    const MAX_HOLD_SEC = 6; // giữ hình tối đa chờ đọc hết câu (phòng trình duyệt không gọi onend)
+
     class NarrationEngine {
       constructor(audioEngine) {
         this.audioEngine = audioEngine;
         this.enabled = true;
-        this.selectedVoice = null;
+        this.supported = 'speechSynthesis' in window;
+        this.voices = [];
+        this.chosen = { en: '', vi: '' };
+        try { Object.assign(this.chosen, JSON.parse(localStorage.getItem('yearEndVideoVoices') || '{}')); } catch (e) {}
         this.lastSpokenCueIndex = -1;
+        this.activeCue = null; // câu đang đọc hoặc chờ phát: giữ đồng hồ video tới khi đọc xong
+        this.holdSec = 0;
         this.isCurrentlySpeaking = false;
         this.playbackRate = 1.0;
         this.currentUtterance = null;
         this.speakTimer = null;
+        this.onVoicesChanged = null;
 
-        if ('speechSynthesis' in window) {
+        if (this.supported) {
           this.loadVoices();
           window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
         }
       }
 
       loadVoices() {
-        const voices = window.speechSynthesis.getVoices();
-        if (!voices.length) return;
+        if (!this.supported) return;
+        this.voices = window.speechSynthesis.getVoices();
+        if (this.onVoicesChanged) this.onVoicesChanged();
+      }
 
-        const preferred = [
-          'Google UK English Male',
-          'Microsoft Guy Online (Natural)',
-          'Microsoft Ryan Online (Natural)',
-          'Microsoft Christopher Online (Natural)',
-          'Daniel',
-          'Alex',
-          'Google US English'
-        ];
+      voicesForLang() {
+        return this.voices.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(LANG));
+      }
 
-        for (const name of preferred) {
-          const found = voices.find(v => v.name.includes(name) && v.lang.startsWith('en'));
-          if (found) {
-            this.selectedVoice = found;
-            break;
-          }
-        }
-        if (!this.selectedVoice) {
-          this.selectedVoice = voices.find(v => v.lang.startsWith('en-')) || voices[0];
-        }
+      scoreVoice(v) {
+        let s = 0;
+        if (/natural|online|neural/i.test(v.name)) s += 4;
+        if (LANG === 'vi' && /hoaimy|namminh/i.test(v.name)) s += 3;
+        if (LANG === 'en' && /^en-(us|gb)/i.test(v.lang)) s += 1;
+        if (LANG === 'en' && /guy|ryan|christopher|uk english male/i.test(v.name)) s += 1;
+        if (/google/i.test(v.name)) s += 1;
+        return s;
+      }
 
-        const statusEl = document.getElementById('voiceStatusText');
-        if (statusEl && this.selectedVoice) {
-          const shortName = this.selectedVoice.name.replace(/Microsoft |Google |Online \(Natural\)/g, '').trim();
-          statusEl.textContent = `Voice: ${shortName}`;
-        }
+      currentVoice() {
+        const list = this.voicesForLang();
+        if (!list.length) return null;
+        return list.find(v => v.name === this.chosen[LANG]) || [...list].sort((a, b) => this.scoreVoice(b) - this.scoreVoice(a))[0];
+      }
+
+      chooseVoice(name) {
+        this.chosen[LANG] = name;
+        try { localStorage.setItem('yearEndVideoVoices', JSON.stringify(this.chosen)); } catch (e) {}
       }
 
       unlock() {
-        if (!('speechSynthesis' in window)) return;
-        if (!this.selectedVoice) this.loadVoices();
+        if (!this.supported) return;
+        if (!this.voices.length) this.loadVoices();
         window.speechSynthesis.resume();
         const primer = new SpeechSynthesisUtterance('');
         primer.volume = 0;
@@ -685,10 +999,12 @@
           clearTimeout(this.speakTimer);
           this.speakTimer = null;
         }
-        if ('speechSynthesis' in window) {
+        this.currentUtterance = null;
+        this.activeCue = null;
+        this.holdSec = 0;
+        if (this.supported) {
           window.speechSynthesis.cancel();
         }
-        this.currentUtterance = null;
         this.isCurrentlySpeaking = false;
         this.audioEngine.setDucking(false);
       }
@@ -696,6 +1012,19 @@
       resetForSeek() {
         this.cancel();
         this.lastSpokenCueIndex = -1;
+      }
+
+      // Đồng hồ video sắp chạy từ prevTime tới nextTime. Nếu câu đang đọc chưa xong mà đã hết
+      // khung thời gian của câu thì giữ ở cue.end, để câu sau không cắt ngang câu đang đọc.
+      clampTime(prevTime, nextTime, dt) {
+        const c = this.activeCue;
+        if (!c || nextTime <= c.end) return nextTime;
+        this.holdSec += dt;
+        if (this.holdSec > MAX_HOLD_SEC) {
+          this.activeCue = null;
+          return nextTime;
+        }
+        return Math.max(prevTime, c.end);
       }
 
       syncToTime(currentTime, isPlaying) {
@@ -706,7 +1035,7 @@
           return;
         }
 
-        if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+        if (this.supported && window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         }
 
@@ -718,7 +1047,9 @@
       }
 
       speakCue(cue, currentTime) {
-        if (!('speechSynthesis' in window) || !this.enabled) return;
+        if (!this.supported || !this.enabled) return;
+        const voice = this.currentVoice();
+        if (!voice) return; // máy không có giọng cho ngôn ngữ này: chỉ chạy phụ đề
 
         if (this.speakTimer) {
           clearTimeout(this.speakTimer);
@@ -726,44 +1057,44 @@
         }
 
         const wasSpeaking = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        this.currentUtterance = null; // handler của câu cũ (bị cancel) không được đụng tới câu mới
         if (wasSpeaking) {
           window.speechSynthesis.cancel();
         }
+        this.activeCue = cue;
+        this.holdSec = 0;
 
         const delayMs = wasSpeaking ? 45 : 0;
         this.speakTimer = setTimeout(() => {
-          if (!this.enabled) return;
-          if (!this.selectedVoice) this.loadVoices();
+          if (!this.enabled || this.activeCue !== cue) return;
 
-          const utter = new SpeechSynthesisUtterance(cue.text);
+          const say = cueSay(cue);
+          const utter = new SpeechSynthesisUtterance(say);
           this.currentUtterance = utter;
-          if (this.selectedVoice) utter.voice = this.selectedVoice;
-          utter.lang = 'en-US';
+          utter.voice = voice;
+          utter.lang = voice.lang;
 
-          const remainingDur = Math.max(1.8, (cue.end - currentTime) - 0.25);
-          const words = cue.text.split(/\s+/).length;
-          const baseEstimatedSec = words / 2.45;
-          const adaptiveFactor = Math.min(1.32, Math.max(0.95, baseEstimatedSec / remainingDur));
+          // Đọc nhanh hơn một chút nếu câu dài so với khung thời gian còn lại; phần dư được giữ hình
+          const remainingDur = Math.max(1.8, (cue.end - currentTime) - 0.3);
+          const estSec = say.length / CHARS_PER_SEC[LANG];
+          const adaptiveFactor = Math.min(1.22, Math.max(0.96, estSec / remainingDur));
 
-          utter.rate = Math.min(1.65, this.playbackRate * adaptiveFactor);
+          utter.rate = Math.min(1.6, this.playbackRate * adaptiveFactor);
           utter.pitch = 1.0;
 
+          const finish = () => {
+            if (this.currentUtterance !== utter) return;
+            this.isCurrentlySpeaking = false;
+            this.audioEngine.setDucking(false);
+            if (this.activeCue === cue) this.activeCue = null;
+          };
           utter.onstart = () => {
+            if (this.currentUtterance !== utter) return;
             this.isCurrentlySpeaking = true;
             this.audioEngine.setDucking(true);
           };
-          utter.onend = () => {
-            if (this.currentUtterance === utter) {
-              this.isCurrentlySpeaking = false;
-              this.audioEngine.setDucking(false);
-            }
-          };
-          utter.onerror = () => {
-            if (this.currentUtterance === utter) {
-              this.isCurrentlySpeaking = false;
-              this.audioEngine.setDucking(false);
-            }
-          };
+          utter.onend = finish;
+          utter.onerror = finish;
 
           window.speechSynthesis.resume();
           window.speechSynthesis.speak(utter);
@@ -772,7 +1103,7 @@
     }
 
     // ============================================================================
-    // 5. HTML5 CANVAS 2.5D CORPORATE STORYTELLING RENDERER (1920 x 1080)
+    // HTML5 CANVAS 2.5D CORPORATE STORYTELLING RENDERER (1920 x 1080)
     // ============================================================================
     class CorporateCanvasRenderer {
       constructor(canvas) {
@@ -781,29 +1112,22 @@
         this.W = 1920;
         this.H = 1080;
 
-        // Warm Corporate Palette
-        this.colors = {
-          skyTop: '#dbeafe',
-          skyBot: '#fef3c7',
-          wallLight: '#f8fafc',
-          wallWarm: '#f1f5f9',
-          wood: '#d97706',
-          woodLight: '#fbbf24',
-          navy: '#1e3a8a',
-          navyDark: '#0f172a',
-          teal: '#0d9488',
-          sky: '#0284c7',
-          amber: '#f59e0b',
-          emerald: '#10b981',
-          rose: '#e11d48',
-          slate: '#475569',
-          skin1: '#fed7aa',
-          skin2: '#fde68a',
-          skin3: '#fdba74'
+        // Dịch chữ trên canvas theo LANG (tra VI_CANVAS theo đúng chuỗi tiếng Anh).
+        // Bản dịch dài hơn bản gốc quá 20% thì ép ngang lại, để không tràn khỏi thẻ đã bố trí theo tiếng Anh.
+        const ctx = this.ctx;
+        const rawFillText = ctx.fillText.bind(ctx);
+        ctx.fillText = (text, x, y, maxWidth) => {
+          const src = String(text);
+          const out = tr(src);
+          if (out === src) {
+            return maxWidth === undefined ? rawFillText(src, x, y) : rawFillText(src, x, y, maxWidth);
+          }
+          let limit = ctx.measureText(src).width * 1.2;
+          if (maxWidth !== undefined) limit = Math.min(limit, maxWidth);
+          return ctx.measureText(out).width > limit ? rawFillText(out, x, y, limit) : rawFillText(out, x, y);
         };
       }
 
-      // Utility drawing helpers
       roundRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -833,19 +1157,15 @@
         ctx.restore();
       }
 
-      /**
-       * Draws a friendly, expressive 2.5D corporate character
-       * roles: 'maleTL', 'femaleTL', 'senior', 'junior', 'manager'
-       */
       drawCharacter(ctx, opts) {
         const {
           x, y, scale = 1,
           role = 'maleTL',
-          pose = 'stand', // 'stand', 'walk', 'sit', 'point', 'present'
-          facing = 1, // 1 right, -1 left
+          pose = 'stand',
+          facing = 1,
           t = 0,
           speaking = false,
-          expression = 'smile' // 'smile', 'think', 'happy', 'focused'
+          expression = 'smile'
         } = opts;
 
         const palettes = {
@@ -865,18 +1185,15 @@
         const breath = Math.sin(t * 2.5) * 2.5;
         const walkSwing = pose === 'walk' ? Math.sin(t * 6) * 18 : 0;
 
-        // Ground shadow
         ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
         ctx.beginPath();
         ctx.ellipse(0, 0, 44, 11, 0, 0, Math.PI * 2);
         ctx.fill();
 
         if (pose === 'sit') {
-          // Chair back
           ctx.fillStyle = '#334155';
           this.roundRect(ctx, -38, -145, 16, 85, 8);
           ctx.fill();
-          // Seated legs
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 18;
           ctx.lineCap = 'round';
@@ -886,16 +1203,13 @@
           ctx.lineTo(42, -10);
           ctx.stroke();
         } else {
-          // Standing / Walking Legs
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 18;
           ctx.lineCap = 'round';
-          // Back leg
           ctx.beginPath();
           ctx.moveTo(-10, -85);
           ctx.lineTo(-12 - walkSwing, -8);
           ctx.stroke();
-          // Front leg
           ctx.beginPath();
           ctx.moveTo(10, -85);
           ctx.lineTo(12 + walkSwing, -8);
@@ -904,14 +1218,12 @@
 
         const torsoY = pose === 'sit' ? -65 : -88;
 
-        // Torso
         ctx.save();
         ctx.translate(0, torsoY + breath);
         ctx.fillStyle = p.shirt;
         this.roundRect(ctx, -28, -76, 56, 78, 18);
         ctx.fill();
 
-        // Collar / Tie / Blazer detail
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.moveTo(-10, -76);
@@ -932,7 +1244,6 @@
           ctx.fill();
         }
 
-        // Back arm
         ctx.strokeStyle = p.shirt;
         ctx.lineWidth = 14;
         ctx.lineCap = 'round';
@@ -941,14 +1252,12 @@
         ctx.lineTo(-34 - walkSwing * 0.5, -22);
         ctx.stroke();
 
-        // Front arm gesture
         ctx.beginPath();
         ctx.moveTo(24, -62);
         if (pose === 'point' || pose === 'present') {
           const gestureY = -75 + Math.sin(t * 4) * 8;
           ctx.lineTo(58, gestureY);
           ctx.stroke();
-          // Hand
           ctx.fillStyle = p.skin;
           ctx.beginPath();
           ctx.arc(62, gestureY, 7, 0, Math.PI * 2);
@@ -969,30 +1278,25 @@
           ctx.fill();
         }
 
-        // Head
         ctx.save();
         ctx.translate(0, -106 + Math.sin(t * 2) * 1.5);
 
-        // Female back hair
         if (p.gender === 'f') {
           ctx.fillStyle = p.hair;
           this.roundRect(ctx, -30, -24, 58, 56, 22);
           ctx.fill();
         }
 
-        // Face
         ctx.fillStyle = p.skin;
         ctx.beginPath();
         ctx.arc(2, 0, 26, 0, Math.PI * 2);
         ctx.fill();
 
-        // Hair top
         ctx.fillStyle = p.hair;
         ctx.beginPath();
         ctx.arc(0, -6, 27, Math.PI * 0.95, Math.PI * 2.08);
         ctx.fill();
 
-        // Eyes (with periodic blink)
         const blink = Math.sin(t * 1.7) > 0.96;
         ctx.fillStyle = '#0f172a';
         if (blink) {
@@ -1005,7 +1309,6 @@
           ctx.fill();
         }
 
-        // Eyebrows
         ctx.strokeStyle = p.hair;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -1018,7 +1321,6 @@
         }
         ctx.stroke();
 
-        // Glasses
         if (p.glasses) {
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 2;
@@ -1030,7 +1332,6 @@
           ctx.stroke();
         }
 
-        // Mouth (lip-sync when speaking)
         ctx.fillStyle = '#be123c';
         ctx.strokeStyle = '#9f1239';
         ctx.lineWidth = 2.5;
@@ -1050,13 +1351,12 @@
           ctx.stroke();
         }
 
-        ctx.restore(); // head
-        ctx.restore(); // torso
-        ctx.restore(); // character
+        ctx.restore();
+        ctx.restore();
+        ctx.restore();
       }
 
       drawOfficeBackground(ctx, variant = 'bright') {
-        // Soft, low-contrast architectural wall gradient so background never competes with UI cards
         const grad = ctx.createLinearGradient(0, 0, 0, this.H);
         if (variant === 'morning') {
           grad.addColorStop(0, '#e2ecf7');
@@ -1070,14 +1370,12 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, this.W, this.H);
 
-        // Subtle continuous frosted glass clerestory band near ceiling (no card-like boxes or borders)
         const glassGrad = ctx.createLinearGradient(0, 0, 0, 210);
         glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
         glassGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
         ctx.fillStyle = glassGrad;
         ctx.fillRect(0, 0, this.W, 210);
 
-        // Very faint vertical architectural wall seams (1px low-contrast lines, zero boxes)
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
         ctx.lineWidth = 2;
         for (let x = 240; x < this.W; x += 240) {
@@ -1087,7 +1385,6 @@
           ctx.stroke();
         }
 
-        // Soft diffused diagonal ambient daylight wash
         const lightBeam = ctx.createLinearGradient(150, 0, 850, 790);
         lightBeam.addColorStop(0, 'rgba(255, 251, 235, 0.32)');
         lightBeam.addColorStop(1, 'rgba(255, 251, 235, 0.0)');
@@ -1100,18 +1397,15 @@
         ctx.closePath();
         ctx.fill();
 
-        // Subtle muted office greenery silhouettes in far corners
         this.drawAmbientPlant(ctx, 75, 790, 0.9);
         this.drawAmbientPlant(ctx, 1845, 790, 0.9);
 
-        // Clean warm neutral office floor
         const floorGrad = ctx.createLinearGradient(0, 790, 0, this.H);
         floorGrad.addColorStop(0, '#d5dde7');
         floorGrad.addColorStop(1, '#bcc6d4');
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, 790, this.W, 290);
 
-        // Minimal baseboard line
         ctx.fillStyle = 'rgba(100, 116, 139, 0.35)';
         ctx.fillRect(0, 786, this.W, 4);
       }
@@ -1121,14 +1415,12 @@
         ctx.translate(x, y);
         ctx.scale(scale, scale);
         ctx.globalAlpha = 0.28;
-        // Leaves
         ctx.fillStyle = '#64748b';
         ctx.beginPath();
         ctx.ellipse(-14, -78, 12, 34, -0.35, 0, Math.PI * 2);
         ctx.ellipse(14, -76, 12, 32, 0.35, 0, Math.PI * 2);
         ctx.ellipse(0, -88, 13, 38, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Minimal planter
         ctx.fillStyle = '#94a3b8';
         this.roundRect(ctx, -20, -48, 40, 48, 8);
         ctx.fill();
@@ -1140,12 +1432,10 @@
         ctx.translate(x, y);
         ctx.scale(scale, scale);
 
-        // Desk legs
         ctx.fillStyle = '#475569';
         ctx.fillRect(-105, -90, 12, 90);
         ctx.fillRect(93, -90, 12, 90);
 
-        // Desk top
         ctx.fillStyle = '#f8fafc';
         this.roundRect(ctx, -120, -104, 240, 16, 6);
         ctx.fill();
@@ -1153,7 +1443,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Monitor stand & screen
         ctx.fillStyle = '#334155';
         ctx.fillRect(-10, -128, 20, 24);
         this.roundRect(ctx, -56, -196, 112, 72, 8);
@@ -1164,7 +1453,6 @@
         ctx.fill();
 
         if (occupied) {
-          // Simple CAD / blueprint lines on monitor
           ctx.strokeStyle = 'rgba(255,255,255,0.75)';
           ctx.lineWidth = 2;
           ctx.strokeRect(-38, -178, 46, 34);
@@ -1178,14 +1466,10 @@
         ctx.restore();
       }
 
-      // ========================================================================
-      // MASTER FRAME RENDERER (CALLED AT 30 FPS)
-      // ========================================================================
       render(time, isSpeaking) {
         const ctx = this.ctx;
         ctx.clearRect(0, 0, this.W, this.H);
 
-        // Determine active scene and check if within 1.5s transition window to next scene
         const activeIdx = SCENES.findIndex(s => time >= s.start && time < s.end);
         const idx = activeIdx === -1 ? SCENES.length - 1 : activeIdx;
         const scene = SCENES[idx];
@@ -1195,10 +1479,8 @@
         const inTransition = nextScene && timeRemaining <= TRANSITION_OVERLAP;
         const transAlpha = inTransition ? (1 - timeRemaining / TRANSITION_OVERLAP) : 0;
 
-        // Render primary scene
         this.renderSceneById(scene.id, time, isSpeaking, 1.0);
 
-        // Render incoming scene smoothly during the final 1.5s of current scene
         if (inTransition && nextScene) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, Math.min(1, transAlpha));
@@ -1222,22 +1504,17 @@
         }
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 01 (0 - 30s): OPENING: TEAM LEADERS' PERSPECTIVE
-      // ------------------------------------------------------------------------
       renderScene01(t, isSpeaking) {
         const ctx = this.ctx;
         const local = Math.max(0, t - 0);
 
         if (local < 11) {
-          // Part 1: Morning modern office building & employees arriving
           const zoom = 1 + local * 0.016;
           ctx.save();
           ctx.translate(this.W / 2, this.H / 2);
           ctx.scale(zoom, zoom);
           ctx.translate(-this.W / 2, -this.H / 2);
 
-          // Soft morning sky gradient
           const sky = ctx.createLinearGradient(0, 0, 0, 820);
           sky.addColorStop(0, '#7dd3fc');
           sky.addColorStop(0.55, '#e0f2fe');
@@ -1245,13 +1522,11 @@
           ctx.fillStyle = sky;
           ctx.fillRect(0, 0, this.W, 820);
 
-          // Warm morning sun
           ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
           ctx.beginPath();
           ctx.arc(1540, 210, 95, 0, Math.PI * 2);
           ctx.fill();
 
-          // Modern glass corporate building facade (smooth horizontal glass bands, not UI cards)
           this.drawCard(ctx, 420, 160, 1080, 660, 20, '#dbeafe', '#60a5fa', true);
           for (let r = 0; r < 5; r++) {
             const bandGrad = ctx.createLinearGradient(450, 200 + r * 95, 1470, 265 + r * 95);
@@ -1262,7 +1537,6 @@
             ctx.fillRect(450, 200 + r * 95, 1020, 68);
           }
 
-          // Glass Entrance
           ctx.fillStyle = '#1e293b';
           this.roundRect(ctx, 840, 660, 240, 160, 12);
           ctx.fill();
@@ -1272,11 +1546,9 @@
           this.roundRect(ctx, 965, 675, 100, 145, 6);
           ctx.fill();
 
-          // Plaza ground
           ctx.fillStyle = '#cbd5e1';
           ctx.fillRect(0, 820, this.W, 260);
 
-          // Walking employees entering building
           const walkX1 = 480 + local * 38;
           const walkX2 = 1320 - local * 34;
           this.drawCharacter(ctx, { x: walkX1, y: 890, scale: 1.15, role: 'junior', pose: 'walk', facing: 1, t });
@@ -1285,13 +1557,10 @@
 
           ctx.restore();
         } else {
-          // Part 2: Warm Meeting Room & Title Reveal (strict separation between presenter, listeners & screen)
           this.drawOfficeBackground(ctx, 'bright');
 
-          // Presentation Screen on Wall (Upper Center-Right, completely unobstructed)
           this.drawCard(ctx, 560, 115, 1160, 500, 24, '#0f172a', '#38bdf8', true);
 
-          // Title typography inside screen
           const fade = Math.min(1, (local - 11) / 1.5);
           ctx.save();
           ctx.globalAlpha = fade;
@@ -1311,17 +1580,14 @@
           ctx.font = '500 30px Inter';
           ctx.fillText("A Team Leaders' Perspective", 630, 435);
 
-          // Accent bar
           ctx.fillStyle = '#0ea5e9';
           this.roundRect(ctx, 630, 480, 220, 8, 4);
           ctx.fill();
           ctx.restore();
 
-          // Meeting Table & Management Listeners (Lower Right, below screen bottom y=615)
           this.drawCharacter(ctx, { x: 1440, y: 885, scale: 1.15, role: 'manager', pose: 'sit', facing: -1, t });
           this.drawCharacter(ctx, { x: 1620, y: 895, scale: 1.15, role: 'femaleTL', pose: 'sit', facing: -1, t: t + 0.8 });
 
-          // Conference table
           ctx.fillStyle = '#f8fafc';
           this.roundRect(ctx, 1120, 815, 650, 26, 12);
           ctx.fill();
@@ -1329,7 +1595,6 @@
           ctx.fillRect(1220, 841, 22, 120);
           ctx.fillRect(1620, 841, 22, 120);
 
-          // Male Team Leader stands cleanly in Left Presenter Zone (x <= 390, well left of screen x=560)
           const presenterX = Math.min(390, 200 + (local - 11) * 65);
           const isWalking = presenterX < 388;
           this.drawCharacter(ctx, {
@@ -1345,22 +1610,16 @@
         }
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 02 (30 - 95s): EMPLOYEE POLICIES & WORKFORCE GROWTH (22 -> 42)
-      // ------------------------------------------------------------------------
       renderScene02(t, isSpeaking) {
         const ctx = this.ctx;
         const local = t - 30;
         this.drawOfficeBackground(ctx, 'bright');
 
         if (local < 30) {
-          // PART A (30 - 60s): Four Policy Improvements
-          // Dedicated Left Presenter Zone (x: 0..420) | Dedicated Right 2x2 Infographic Grid (x: 450..1830)
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 42px Inter';
           ctx.fillText('KEY EMPLOYEE POLICY IMPROVEMENTS', 450, 105);
 
-          // Left Presenter Zone: Male & Female Team Leaders presenting cleanly without overlapping any card
           this.drawCharacter(ctx, {
             x: 205,
             y: 880,
@@ -1382,37 +1641,12 @@
           });
 
           const cards = [
-            {
-              title: '1. BASE SALARY',
-              sub: 'Increased base salaries for most employees',
-              badge: '+ SALARY UPGRADE',
-              color: '#0284c7',
-              delay: 1.5
-            },
-            {
-              title: '2. SOCIAL INSURANCE',
-              sub: 'Contributions based on 100% of actual salary',
-              badge: '100% ACTUAL SALARY',
-              color: '#0d9488',
-              delay: 7.0
-            },
-            {
-              title: '3. KPI BONUS',
-              sub: 'Performance-linked bonus rewards',
-              badge: 'KPI REWARD POOL',
-              color: '#d97706',
-              delay: 13.0
-            },
-            {
-              title: '4. ANNUAL REVIEW',
-              sub: 'Regular annual salary & growth reviews',
-              badge: 'YEARLY REVIEW CYCLE',
-              color: '#4f46e5',
-              delay: 18.0
-            }
+            { title: '1. BASE SALARY', sub: 'Increased base salaries for most employees', badge: '+ SALARY UPGRADE', color: '#0284c7', delay: 1.5 },
+            { title: '2. SOCIAL INSURANCE', sub: 'Contributions based on 100% of actual salary', badge: '100% ACTUAL SALARY', color: '#0d9488', delay: 7.0 },
+            { title: '3. KPI BONUS', sub: 'Performance-linked bonus rewards', badge: 'KPI REWARD POOL', color: '#d97706', delay: 13.0 },
+            { title: '4. ANNUAL REVIEW', sub: 'Regular annual salary & growth reviews', badge: 'YEARLY REVIEW CYCLE', color: '#4f46e5', delay: 18.0 }
           ];
 
-          // Render clean, unobstructed 2x2 policy cards in Right Zone (x: 450..1830, y: 145..915)
           cards.forEach((c, i) => {
             const col = i % 2;
             const row = Math.floor(i / 2);
@@ -1424,7 +1658,6 @@
             ctx.globalAlpha = 0.25 + progress * 0.75;
             this.drawCard(ctx, cx, cy, 670, 360, 24, '#ffffff', progress > 0.8 ? c.color : '#cbd5e1', true);
 
-            // Top colored header strip
             ctx.fillStyle = c.color;
             this.roundRect(ctx, cx + 26, cy + 26, 265, 44, 12);
             ctx.fill();
@@ -1432,7 +1665,6 @@
             ctx.font = '700 20px Inter';
             ctx.fillText(c.title, cx + 44, cy + 55);
 
-            // Badge
             ctx.fillStyle = '#f1f5f9';
             this.roundRect(ctx, cx + 310, cy + 26, 330, 44, 12);
             ctx.fill();
@@ -1440,12 +1672,10 @@
             ctx.font = '800 19px Inter';
             ctx.fillText(c.badge, cx + 332, cy + 55);
 
-            // Description (completely unobstructed)
             ctx.fillStyle = '#1e293b';
             ctx.font = '600 25px Inter';
             ctx.fillText(c.sub, cx + 28, cy + 122);
 
-            // Clean centered visual icon graphic inside lower half of card
             if (i === 0) {
               for (let b = 0; b < 5; b++) {
                 const bh = (38 + b * 24) * progress;
@@ -1479,8 +1709,6 @@
             ctx.restore();
           });
         } else {
-          // PART B (60 - 95s): Workforce Growth BEFORE 22 -> AFTER 42 (Nov 2026)
-          // Top Zone (y: 125..445): Unobstructed Data Cards | Bottom Zone (y: 520..940): Office Desks & Staff
           const pLocal = local - 30;
           const growthProgress = Math.max(0, Math.min(1, (pLocal - 12) / 6));
           const currentCount = Math.round(22 + 20 * growthProgress);
@@ -1489,7 +1717,6 @@
           ctx.font = '800 42px Inter';
           ctx.fillText('WORKFORCE GROWTH & CAPACITY EXPANSION', 120, 98);
 
-          // Left Comparison Card: BEFORE (y: 125..440)
           this.drawCard(ctx, 120, 125, 760, 315, 24, '#ffffff', '#94a3b8', true);
           ctx.fillStyle = '#64748b';
           ctx.font = '700 23px Inter';
@@ -1506,12 +1733,10 @@
           ctx.font = '500 20px Inter';
           ctx.fillText('*Minimum recorded headcount (Team Leaders excluded)', 160, 392);
 
-          // Center Animated Counter Arrow
           ctx.fillStyle = '#0284c7';
           ctx.font = '800 56px Inter';
           ctx.fillText('→', 925, 295);
 
-          // Right Comparison Card: AFTER (NOV 2026) (y: 125..440)
           const activeAfter = pLocal >= 12;
           this.drawCard(ctx, 1020, 125, 780, 315, 24, activeAfter ? '#f0f9ff' : '#ffffff', activeAfter ? '#0284c7' : '#cbd5e1', true);
           ctx.fillStyle = '#0284c7';
@@ -1524,7 +1749,6 @@
           ctx.fillStyle = '#0369a1';
           ctx.fillText('TEAM MEMBERS (+91%)', 1180, 268);
 
-          // Breakdown pill
           ctx.fillStyle = '#0284c7';
           this.roundRect(ctx, 1060, 296, 490, 52, 14);
           ctx.fill();
@@ -1536,7 +1760,6 @@
           ctx.font = '500 20px Inter';
           ctx.fillText('*Team Leaders excluded from headcount figures', 1060, 392);
 
-          // Live Office Floor Visual strictly below y=520 so heads/monitors NEVER touch the data cards above
           const totalDesks = Math.round(4 + 6 * growthProgress);
           for (let d = 0; d < totalDesks; d++) {
             const col = d % 5;
@@ -1558,9 +1781,6 @@
         }
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 03 (95 - 135s): FOUR CHALLENGES ACCOMPANYING GROWTH
-      // ------------------------------------------------------------------------
       renderScene03(t, isSpeaking) {
         const ctx = this.ctx;
         const local = t - 95;
@@ -1571,34 +1791,10 @@
         ctx.fillText('FOUR OPERATIONAL CHALLENGES ACCOMPANYING GROWTH', 120, 98);
 
         const challenges = [
-          {
-            num: '01',
-            title: 'PEOPLE DEVELOPMENT',
-            desc: 'Junior onboarding & consistent work quality',
-            color: '#0284c7',
-            start: 6
-          },
-          {
-            num: '02',
-            title: 'TECHNOLOGY SHIFT',
-            desc: 'Rapid AI & digital workflow transformation',
-            color: '#7c3aed',
-            start: 13
-          },
-          {
-            num: '03',
-            title: 'WORKSPACE CAPACITY',
-            desc: 'Current desks nearing full capacity',
-            color: '#d97706',
-            start: 19
-          },
-          {
-            num: '04',
-            title: 'MARKET VISIBILITY',
-            desc: 'Strengthening brand awareness in Vietnam',
-            color: '#0d9488',
-            start: 25
-          }
+          { num: '01', title: 'PEOPLE DEVELOPMENT', desc: 'Junior onboarding & consistent work quality', color: '#0284c7', start: 6 },
+          { num: '02', title: 'TECHNOLOGY SHIFT', desc: 'Rapid AI & digital workflow transformation', color: '#7c3aed', start: 13 },
+          { num: '03', title: 'WORKSPACE CAPACITY', desc: 'Current desks nearing full capacity', color: '#d97706', start: 19 },
+          { num: '04', title: 'MARKET VISIBILITY', desc: 'Strengthening brand awareness in Vietnam', color: '#0d9488', start: 25 }
         ];
 
         challenges.forEach((ch, idx) => {
@@ -1610,7 +1806,6 @@
 
           this.drawCard(ctx, x, y, 820, 385, 24, '#ffffff', active ? ch.color : '#cbd5e1', true);
 
-          // Top text header zone (y + 24 .. y + 115) — strictly above all illustrations
           ctx.fillStyle = active ? ch.color : '#94a3b8';
           this.roundRect(ctx, x + 28, y + 22, 68, 46, 12);
           ctx.fill();
@@ -1626,7 +1821,6 @@
           ctx.font = '500 22px Inter';
           ctx.fillText(ch.desc, x + 28, y + 102);
 
-          // Lower Visual Storytelling Zone (y + 165 .. y + 360) — well below text header
           if (idx === 0) {
             this.drawDeskWithPC(ctx, x + 340, y + 340, 0.72, '#38bdf8', true);
             this.drawCharacter(ctx, { x: x + 305, y: y + 352, scale: 0.82, role: 'junior', pose: 'sit', facing: 1, t, expression: 'think' });
@@ -1664,21 +1858,16 @@
         });
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 04 (135 - 195s): PEOPLE DEVELOPMENT & OPTIMIZING INTERNAL RESOURCES
-      // ------------------------------------------------------------------------
       renderScene04(t, isSpeaking) {
         const ctx = this.ctx;
         const local = t - 135;
         this.drawOfficeBackground(ctx, 'bright');
 
         if (local < 30) {
-          // PART A (135 - 165s): Junior struggling, Senior coaching multiple desks, TL dividing time
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 42px Inter';
           ctx.fillText('CHALLENGE 01: PEOPLE DEVELOPMENT & COACHING WORKLOAD', 120, 100);
 
-          // Upper Responsibility Cards (y: 145..235) — completely above character heads
           const tags = ['✓ Checking Drawings', '✓ Coaching Freshers', '✓ Managing Projects'];
           tags.forEach((tag, idx) => {
             const bx = 120 + idx * 570;
@@ -1689,7 +1878,6 @@
             ctx.fillText(tag, bx + 36, by + 46);
           });
 
-          // Three workstations with juniors in Left/Center Zone (x: 240..1240)
           for (let i = 0; i < 3; i++) {
             const dx = 280 + i * 420;
             this.drawDeskWithPC(ctx, dx, 780, 0.95, i === 0 ? '#f59e0b' : '#38bdf8', true);
@@ -1705,7 +1893,6 @@
             });
           }
 
-          // Senior moving smoothly between desks to guide juniors
           const seniorX = 480 + Math.sin(local * 0.7) * 260;
           this.drawCharacter(ctx, {
             x: seniorX,
@@ -1717,7 +1904,6 @@
             t
           });
 
-          // Male Team Leader in Right Zone (x: 1620), completely clear of cards
           this.drawCharacter(ctx, {
             x: 1620,
             y: 840,
@@ -1729,13 +1915,11 @@
             speaking: isSpeaking
           });
         } else {
-          // PART B (165 - 195s): Optimizing Internal Resources Decision Flow
           const pLocal = local - 30;
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 42px Inter';
           ctx.fillText('SUGGESTION 01: OPTIMIZING INTERNAL RESOURCES', 120, 100);
 
-          // Left Flowchart Steps (x: 120..980)
           const steps = [
             { text: 'NEW PROJECT ARRIVES', color: '#0f172a', bg: '#f8fafc', delay: 1 },
             { text: 'CHECK INTERNAL SKILLS & CAPACITY', color: '#0284c7', bg: '#f0f9ff', delay: 4 },
@@ -1762,7 +1946,6 @@
             ctx.restore();
           });
 
-          // Right Card: Voluntary Overtime & Bonus Pool (Top Half y: 145..565, Characters cleanly below at y: 890)
           this.drawCard(ctx, 1040, 145, 760, 420, 26, '#ffffff', '#10b981', true);
           ctx.fillStyle = '#059669';
           ctx.font = '800 29px Inter';
@@ -1774,22 +1957,17 @@
           ctx.fillText('• Clear compensation & strict quality control', 1090, 306);
           ctx.fillText('• Full compliance with working-hour regulations', 1090, 350);
 
-          // Gold Bonus Pool Badge inside card
           this.drawCard(ctx, 1090, 395, 660, 115, 18, '#fef3c7', '#f59e0b', false);
           ctx.fillStyle = '#b45309';
           ctx.font = '800 30px Inter';
           ctx.fillText('★ TEAM BONUS POOL REWARD', 1170, 463);
 
-          // Team collaborating happily in lower-right foreground below the card (y=900, heads reach ~y=640, well below card bottom y=565)
           this.drawCharacter(ctx, { x: 1210, y: 905, scale: 1.12, role: 'senior', pose: 'point', facing: 1, t });
           this.drawCharacter(ctx, { x: 1420, y: 905, scale: 1.12, role: 'femaleTL', pose: 'stand', facing: -1, t: t + 0.5 });
           this.drawCharacter(ctx, { x: 1620, y: 905, scale: 1.08, role: 'junior', pose: 'stand', facing: -1, t: t + 1 });
         }
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 05 (195 - 225s): TRANSPARENT SALARY STRUCTURE & CAREER PATH
-      // ------------------------------------------------------------------------
       renderScene05(t, isSpeaking) {
         const ctx = this.ctx;
         const local = t - 195;
@@ -1799,11 +1977,9 @@
         ctx.font = '800 42px Inter';
         ctx.fillText('SUGGESTION 02: TRANSPARENT SALARY & CAREER PATH', 120, 100);
 
-        // Left Character Stage (x: 120..580): Team Leader & Employee 1-on-1 Career Discussion
         this.drawCharacter(ctx, { x: 230, y: 880, scale: 1.25, role: 'maleTL', pose: 'point', facing: 1, t, speaking: isSpeaking });
         this.drawCharacter(ctx, { x: 470, y: 880, scale: 1.25, role: 'junior', pose: 'stand', facing: -1, t: t + 0.6, expression: 'happy' });
 
-        // Right Career Ladder Zone (x: 640..1800) — zero overlap with characters
         const tiers = [
           { level: 'LEVEL 1: FRESHER / JUNIOR', salary: 'Transparent Base Band', req: 'Core CAD / Modeling Fundamentals', cycle: '6-Month Review', color: '#38bdf8', delay: 2 },
           { level: 'LEVEL 2: INTERMEDIATE ENGINEER', salary: 'Band 2 + KPI Tier', req: 'Independent Drawing & Speed', cycle: 'Annual Review', color: '#0284c7', delay: 6 },
@@ -1830,18 +2006,15 @@
 
           ctx.fillStyle = tier.color;
           ctx.font = '700 22px Inter';
-          ctx.fillText(`Salary: ${tier.salary}   •   Cycle: ${tier.cycle}`, tx + 52, ty + 92);
+          ctx.fillText(`${tr('Salary:')} ${tr(tier.salary)}   •   ${tr('Cycle:')} ${tr(tier.cycle)}`, tx + 52, ty + 92);
 
           ctx.fillStyle = '#475569';
           ctx.font = '500 21px Inter';
-          ctx.fillText(`Capabilities & Promotion Criteria: ${tier.req}`, tx + 52, ty + 130);
+          ctx.fillText(`${tr('Capabilities & Promotion Criteria:')} ${tr(tier.req)}`, tx + 52, ty + 130);
           ctx.restore();
         });
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 06 (225 - 255s): WORKSPACE CAPACITY & OFFICE EXPANSION
-      // ------------------------------------------------------------------------
       renderScene06(t, isSpeaking) {
         const ctx = this.ctx;
         const local = t - 225;
@@ -1873,7 +2046,6 @@
           this.drawCharacter(ctx, { x: 1550, y: 740, scale: 1.15, role: 'juniorF', pose: 'stand', facing: -1, t, expression: 'think' });
           this.drawCharacter(ctx, { x: 1680, y: 750, scale: 1.15, role: 'junior', pose: 'stand', facing: -1, t: t + 0.5, expression: 'think' });
         } else {
-          // Practical Expanded Office Blueprint Zones (text headers in top band of each card, characters strictly below)
           const zones = [
             { title: 'EXPANDED WORKSTATIONS', desc: 'Room for 1–2 year team growth', color: '#0284c7', x: 120, y: 140, w: 820, h: 375 },
             { title: 'MEETING & TRAINING ROOMS', desc: 'Dedicated spaces for fresher coaching', color: '#4f46e5', x: 980, y: 140, w: 820, h: 375 },
@@ -1919,9 +2091,6 @@
         }
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 07 (255 - 285s): MARKET VISIBILITY AND BRANDING
-      // ------------------------------------------------------------------------
       renderScene07(t, isSpeaking) {
         const ctx = this.ctx;
         const local = t - 255;
@@ -1931,20 +2100,22 @@
         ctx.font = '800 42px Inter';
         ctx.fillText('SUGGESTION 04: MARKET VISIBILITY & EMPLOYER BRANDING', 120, 100);
 
-        // Central Company Brand Hub (y: 260..585, well above bottom characters)
         this.drawCard(ctx, 680, 260, 560, 325, 30, '#0f172a', '#38bdf8', true);
+        // Căn giữa thẻ (tâm x = 960) để bản dịch dài/ngắn khác nhau vẫn cân
+        ctx.save();
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#38bdf8';
         ctx.font = '800 25px Inter';
-        ctx.fillText('VIETNAM MARKET PRESENCE', 775, 340);
+        ctx.fillText('VIETNAM MARKET PRESENCE', 960, 340);
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 40px Inter';
-        ctx.fillText('EMPLOYER & BUSINESS', 735, 408);
-        ctx.fillText('BRANDING ECOSYSTEM', 745, 462);
+        ctx.fillText('EMPLOYER & BUSINESS', 960, 408);
+        ctx.fillText('BRANDING ECOSYSTEM', 960, 462);
         ctx.fillStyle = '#fbbf24';
         ctx.font = '600 21px Inter';
-        ctx.fillText('Q3 2026 Momentum → Future Expansion', 765, 525);
+        ctx.fillText('Q3 2026 Momentum → Future Expansion', 960, 525);
+        ctx.restore();
 
-        // 6 Orbiting Communication Channels (Left x=160..560, Right x=1360..1760)
         const channels = [
           { name: 'Company Website', sub: 'Project Showcases', x: 160, y: 170, color: '#0284c7' },
           { name: 'LinkedIn', sub: 'B2B & Engineering Network', x: 160, y: 410, color: '#0369a1' },
@@ -1972,14 +2143,10 @@
           ctx.fillText(ch.sub, ch.x + 30, ch.y + 110 + pulse);
         });
 
-        // Two characters bottom center cleanly below hub (y=915, heads at ~y=680, hub ends at y=585)
         this.drawCharacter(ctx, { x: 800, y: 915, scale: 1.0, role: 'juniorF', pose: 'point', facing: 1, t });
         this.drawCharacter(ctx, { x: 1120, y: 915, scale: 1.0, role: 'manager', pose: 'stand', facing: -1, t: t + 0.7 });
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 08 (285 - 330s): AI AND TECHNOLOGY DEVELOPMENT
-      // ------------------------------------------------------------------------
       renderScene08(t, isSpeaking) {
         const ctx = this.ctx;
         const local = t - 285;
@@ -1989,7 +2156,6 @@
         ctx.font = '800 42px Inter';
         ctx.fillText('CHALLENGE 04: AI & TECHNOLOGY PRODUCTIVITY GAP', 120, 100);
 
-        // Left Card: Traditional Manual Repetitive Workflow
         this.drawCard(ctx, 120, 145, 810, 770, 28, '#ffffff', '#94a3b8', true);
         ctx.fillStyle = '#64748b';
         ctx.font = '800 28px Inter';
@@ -2004,13 +2170,11 @@
         ctx.fill();
         ctx.fillStyle = '#334155';
         ctx.font = '700 22px Inter';
-        ctx.fillText(`Task Completion: ${Math.round(manualProg * 100)}% (Slower Turnaround)`, 170, 330);
+        ctx.fillText(`${tr('Task Completion:')} ${Math.round(manualProg * 100)}% ${tr('(Slower Turnaround)')}`, 170, 330);
 
-        // Desk & character strictly in lower zone (y=835, head at ~y=570, well below y=340 text)
         this.drawDeskWithPC(ctx, 510, 825, 1.05, '#94a3b8', true);
         this.drawCharacter(ctx, { x: 510, y: 840, scale: 1.1, role: 'junior', pose: 'sit', facing: 1, t, expression: 'think' });
 
-        // Right Card: AI-Assisted Workflow
         this.drawCard(ctx, 990, 145, 810, 770, 28, '#f0f9ff', '#0284c7', true);
         ctx.fillStyle = '#0284c7';
         ctx.font = '800 28px Inter';
@@ -2025,9 +2189,8 @@
         ctx.fill();
         ctx.fillStyle = '#0f766e';
         ctx.font = '700 22px Inter';
-        ctx.fillText(`Task Completion: ${Math.round(aiProg * 100)}% (Higher Productivity)`, 1040, 330);
+        ctx.fillText(`${tr('Task Completion:')} ${Math.round(aiProg * 100)}% ${tr('(Higher Productivity)')}`, 1040, 330);
 
-        // Three Key Concept Pills (y: 365..520)
         const pills = ['FASTER DESIGN TASKS', 'PRODUCTIVITY GAP', 'COMPETITIVE ADVANTAGE'];
         pills.forEach((p, idx) => {
           const active = local >= idx * 8;
@@ -2036,10 +2199,9 @@
           ctx.fill();
           ctx.fillStyle = '#38bdf8';
           ctx.font = '800 19px Inter';
-          ctx.fillText(`✓  ${p}`, 1065, 392 + idx * 54);
+          ctx.fillText(`✓  ${tr(p)}`, 1065, 392 + idx * 54);
         });
 
-        // Friendly AI Helper Bubble beside pills (y: 365..510)
         this.drawCard(ctx, 1500, 365, 250, 148, 20, '#ffffff', '#38bdf8', true);
         ctx.fillStyle = '#0284c7';
         ctx.font = '800 22px Inter';
@@ -2048,50 +2210,26 @@
         ctx.font = '600 18px Inter';
         ctx.fillText('Automating steps...', 1535, 464);
 
-        // Desk & character strictly below pills (y=835, head at ~y=570 > y=520)
         this.drawDeskWithPC(ctx, 1380, 825, 1.05, '#10b981', true);
         this.drawCharacter(ctx, { x: 1380, y: 840, scale: 1.1, role: 'femaleTL', pose: 'sit', facing: 1, t, expression: 'happy' });
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 09 (330 - 390s): THREE PRACTICAL AI APPLICATIONS (PARTS A, B, C, D)
-      // ------------------------------------------------------------------------
       renderScene09(t, isSpeaking) {
         const ctx = this.ctx;
-        const local = t - 330; // 0 to 60s (4 sub-parts of 15s each)
+        const local = t - 330;
         this.drawOfficeBackground(ctx, 'bright');
 
         if (local < 15) {
-          // PART A (330 - 345s): 3-Stage AI Integration Strategy
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 42px Inter';
           ctx.fillText('SUGGESTION 05: STRUCTURED 3-STAGE AI INTEGRATION', 120, 100);
 
           const stages = [
-            {
-              stage: 'STAGE 01',
-              title: 'RESEARCH & TESTING',
-              items: ['Explore suitable AI tools', 'Identify repetitive bottlenecks', 'Verify data safety'],
-              color: '#0284c7',
-              delay: 0.5
-            },
-            {
-              stage: 'STAGE 02',
-              title: 'PILOT IMPLEMENTATION',
-              items: ['⏱ Compare Processing Time', '★ Evaluate Output Quality', '⚖ Assess Cost & Benefits'],
-              color: '#4f46e5',
-              delay: 4.5
-            },
-            {
-              stage: 'STAGE 03',
-              title: 'COMPANY-WIDE ROLLOUT',
-              items: ['Expand proven workflows', 'Standardize procedures', 'Conduct team training'],
-              color: '#059669',
-              delay: 9.0
-            }
+            { stage: 'STAGE 01', title: 'RESEARCH & TESTING', items: ['Explore suitable AI tools', 'Identify repetitive bottlenecks', 'Verify data safety'], color: '#0284c7', delay: 0.5 },
+            { stage: 'STAGE 02', title: 'PILOT IMPLEMENTATION', items: ['⏱ Compare Processing Time', '★ Evaluate Output Quality', '⚖ Assess Cost & Benefits'], color: '#4f46e5', delay: 4.5 },
+            { stage: 'STAGE 03', title: 'COMPANY-WIDE ROLLOUT', items: ['Expand proven workflows', 'Standardize procedures', 'Conduct team training'], color: '#059669', delay: 9.0 }
           ];
 
-          // Top Stage Cards (y: 155..605) — character placed cleanly below at y=920
           stages.forEach((st, i) => {
             const sx = 120 + i * 575;
             const active = local >= st.delay;
@@ -2113,7 +2251,7 @@
             st.items.forEach((it, j) => {
               ctx.fillStyle = '#334155';
               ctx.font = '600 23px Inter';
-              ctx.fillText(`• ${it}`, sx + 32, 360 + j * 64);
+              ctx.fillText(`• ${tr(it)}`, sx + 32, 360 + j * 64);
             });
             ctx.restore();
           });
@@ -2121,12 +2259,10 @@
           this.drawCharacter(ctx, { x: 960, y: 925, scale: 1.15, role: 'maleTL', pose: 'present', facing: 1, t, speaking: isSpeaking });
 
         } else if (local < 30) {
-          // PART B (345 - 360s): AI-Powered Allplan Workflows
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 42px Inter';
           ctx.fillText('PRACTICAL AI DIRECTION 01: ALLPLAN WORKFLOWS', 120, 100);
 
-          // Left Structural Drawing Canvas Window (x: 120..1360)
           this.drawCard(ctx, 120, 145, 1240, 760, 26, '#0f172a', '#38bdf8', true);
           ctx.fillStyle = '#38bdf8';
           ctx.font = '700 24px Inter';
@@ -2160,16 +2296,13 @@
           ctx.font = '700 22px Inter';
           ctx.fillText('Status: Predefined & Controlled Action Confirmed by Engineer ✓', 210, 812);
 
-          // Engineer standing cleanly to the right (x=1580, zero overlap with x=1360 card)
           this.drawCharacter(ctx, { x: 1580, y: 890, scale: 1.35, role: 'senior', pose: 'point', facing: -1, t, speaking: isSpeaking });
 
         } else if (local < 45) {
-          // PART C (360 - 375s): AI Project Document Assistant
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 42px Inter';
           ctx.fillText('PRACTICAL AI DIRECTION 02: PROJECT DOCUMENT ASSISTANT', 120, 100);
 
-          // Left: Project Folders (x: 120..740)
           this.drawCard(ctx, 120, 150, 620, 750, 26, '#ffffff', '#cbd5e1', true);
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 28px Inter';
@@ -2196,7 +2329,6 @@
             ctx.fillText(d.name, 305, dy + 56);
           });
 
-          // Right: Chat Assistant Interface (x: 790..1800, answer box ends at y=675, character at y=915 below it)
           this.drawCard(ctx, 790, 150, 1010, 750, 26, '#f8fafc', '#0284c7', true);
           ctx.fillStyle = '#0284c7';
           ctx.font = '800 26px Inter';
@@ -2226,7 +2358,6 @@
           this.drawCharacter(ctx, { x: 1620, y: 905, scale: 0.95, role: 'femaleTL', pose: 'point', facing: -1, t });
 
         } else {
-          // PART D (375 - 390s): AI Drawing Quality Checks
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 42px Inter';
           ctx.fillText('PRACTICAL AI DIRECTION 03: AI DRAWING QUALITY CHECKS', 120, 100);
@@ -2246,13 +2377,12 @@
             this.drawCard(ctx, 220, iss.y, 840, 135, 18, '#f8fafc', iss.color, false);
             ctx.fillStyle = iss.color;
             ctx.font = '800 26px Inter';
-            ctx.fillText(`⚠  ${iss.title}`, 255, iss.y + 52);
+            ctx.fillText(`⚠  ${tr(iss.title)}`, 255, iss.y + 52);
             ctx.fillStyle = '#334155';
             ctx.font = '500 23px Inter';
             ctx.fillText(iss.detail, 255, iss.y + 98);
           });
 
-          // Right Side: Engineer Final Technical Responsibility Card (y: 150..535, Engineer strictly below at y=910)
           this.drawCard(ctx, 1210, 150, 590, 385, 26, '#eef2ff', '#4f46e5', true);
           ctx.fillStyle = '#312e81';
           ctx.font = '800 28px Inter';
@@ -2268,15 +2398,11 @@
         }
       }
 
-      // ------------------------------------------------------------------------
-      // SCENE 10 (390 - 420s): SUMMARY AND CLOSING
-      // ------------------------------------------------------------------------
       renderScene10(t, isSpeaking) {
         const ctx = this.ctx;
-        const local = t - 390; // 0 to 30s
+        const local = t - 390;
         this.drawOfficeBackground(ctx, 'morning');
 
-        // Title Banner
         this.drawCard(ctx, 120, 80, 1680, 140, 24, '#0f172a', '#38bdf8', true);
         ctx.fillStyle = '#38bdf8';
         ctx.font = '700 22px Inter';
@@ -2285,7 +2411,6 @@
         ctx.font = '800 44px Inter';
         ctx.fillText('BUILDING A STRONGER FUTURE TOGETHER', 170, 192);
 
-        // Five Pillars appearing sequentially (Left Zone x: 120..1060)
         const pillars = [
           { num: '01', text: 'OPTIMIZE INTERNAL RESOURCES', delay: 4.5, color: '#0284c7' },
           { num: '02', text: 'TRANSPARENT SALARY RANGE & CAREER PATH', delay: 7.0, color: '#0d9488' },
@@ -2314,7 +2439,6 @@
           ctx.restore();
         });
 
-        // Right Closing Card (y: 250..565, strictly above characters at y=920)
         const closingFade = Math.max(0, Math.min(1, (local - 17) / 2));
         this.drawCard(ctx, 1120, 250, 680, 315, 28, '#ffffff', '#fbbf24', true);
         ctx.fillStyle = '#0f172a';
@@ -2333,10 +2457,10 @@
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 32px Inter';
-        ctx.fillText('THANK YOU!', 1240, 509);
+        ctx.textAlign = 'center';
+        ctx.fillText('THANK YOU!', 1345, 509);
         ctx.restore();
 
-        // Team Leaders & Colleagues standing together warmly in Lower Right Zone (y=915, heads at ~y=650 > y=565)
         this.drawCharacter(ctx, { x: 1230, y: 915, scale: 1.15, role: 'maleTL', pose: 'present', facing: 1, t, speaking: isSpeaking });
         this.drawCharacter(ctx, { x: 1405, y: 915, scale: 1.12, role: 'femaleTL', pose: 'stand', facing: -1, t: t + 0.4 });
         this.drawCharacter(ctx, { x: 1575, y: 920, scale: 1.1, role: 'senior', pose: 'stand', facing: -1, t: t + 0.9 });
@@ -2345,7 +2469,7 @@
     }
 
     // ============================================================================
-    // 6. MAIN APPLICATION CONTROLLER & TIMELINE SYNCHRONIZATION
+    // MAIN APPLICATION CONTROLLER
     // ============================================================================
     document.addEventListener('DOMContentLoaded', () => {
       const canvas = document.getElementById('storyCanvas');
@@ -2353,7 +2477,6 @@
       const audioEngine = new CorporateAudioEngine();
       const narrationEngine = new NarrationEngine(audioEngine);
 
-      // Playback State
       let isPlaying = false;
       let currentTime = 0.0;
       let playbackSpeed = 1.0;
@@ -2361,7 +2484,6 @@
       let lastFrameTimestamp = null;
       let lastSceneId = 1;
 
-      // UI Elements
       const startOverlay = document.getElementById('startOverlay');
       const bigPlayBtn = document.getElementById('bigPlayBtn');
       const playPauseBtn = document.getElementById('playPauseBtn');
@@ -2371,6 +2493,10 @@
       const prevSceneBtn = document.getElementById('prevSceneBtn');
       const nextSceneBtn = document.getElementById('nextSceneBtn');
       const restartBtn = document.getElementById('restartBtn');
+
+      const voiceSelect = document.getElementById('voiceSelect');
+      const voiceDot = document.getElementById('voiceDot');
+      const voiceStatusText = document.getElementById('voiceStatusText');
       const voiceToggleBtn = document.getElementById('voiceToggleBtn');
       const voiceToggleLabel = document.getElementById('voiceToggleLabel');
       const muteBtn = document.getElementById('muteBtn');
@@ -2405,13 +2531,19 @@
         return `${m}:${s}`;
       }
 
-      // Build Scrubber Chapter Markers & Interactive Chapter List Drawer
+      const findCue = (t) => CUES.find(c => t >= c.start && t <= c.end);
+
+      // Rơi vào giữa một câu thoại (tua, phát tiếp sau khi dừng) thì lùi về đầu câu để luôn nghe đủ câu
+      function snapToCueStart(t) {
+        const cue = findCue(t);
+        return cue ? cue.start : t;
+      }
+
       function buildChapterUI() {
         scrubberMarkers.innerHTML = '';
         chapterListContainer.innerHTML = '';
 
         SCENES.forEach((scene) => {
-          // Scrubber tick mark
           if (scene.start > 0) {
             const pct = (scene.start / TOTAL_DURATION) * 100;
             const tick = document.createElement('div');
@@ -2420,7 +2552,6 @@
             scrubberMarkers.appendChild(tick);
           }
 
-          // Chapter card in right sidebar
           const card = document.createElement('div');
           card.id = `chapter-card-${scene.id}`;
           card.className = 'rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/70 transition p-2.5 cursor-pointer';
@@ -2429,25 +2560,27 @@
             ? `<div class="mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5">
                 ${scene.subParts.map(sp => `
                   <button data-seek="${sp.time}" class="sub-seek-btn text-[11px] px-2 py-0.5 rounded-md bg-slate-800 hover:bg-sky-600 text-slate-300 hover:text-white transition">
-                    ▸ ${sp.label} (${formatTime(sp.time)})
+                    ▸ ${subPartLabel(sp)} (${formatTime(sp.time)})
                   </button>
                 `).join('')}
               </div>`
             : '';
 
+          // Tên chính theo ngôn ngữ đang chọn, dòng phụ là tên ở ngôn ngữ còn lại
+          const secondaryTitle = LANG === 'vi' ? scene.title : scene.viTitle;
           card.innerHTML = `
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="chapter-badge text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-sky-400">
-                  ${scene.code}
+                <span class="chapter-badge shrink-0 whitespace-nowrap text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-sky-400">
+                  ${sceneCode(scene)}
                 </span>
-                <span class="text-xs font-bold text-slate-100 leading-snug">${scene.title}</span>
+                <span class="text-xs font-bold text-slate-100 leading-snug">${sceneTitle(scene)}</span>
               </div>
               <span class="text-[11px] font-mono text-slate-400 shrink-0">
                 ${formatTime(scene.start)}–${formatTime(scene.end)}
               </span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1 pl-1">${scene.viTitle}</p>
+            <p class="text-[11px] text-slate-400 mt-1 pl-1">${secondaryTitle}</p>
             ${subButtonsHtml}
           `;
 
@@ -2465,22 +2598,23 @@
         });
       }
 
-      // Highlight spoken keywords inside subtitle text
       function formatHighlightedSubtitle(cue) {
-        let html = cue.text;
-        if (cue.highlights && cue.highlights.length) {
-          cue.highlights.forEach(phrase => {
-            const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const regex = new RegExp(`(${escaped})`, 'gi');
-            html = html.replace(regex, '<span class="text-amber-300 font-bold">$1</span>');
-          });
-        }
+        let html = cueText(cue);
+        cueHighlights(cue).forEach(phrase => {
+          const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regex = new RegExp(`(${escaped})`, 'gi');
+          html = html.replace(regex, '<span class="text-amber-300 font-bold">$1</span>');
+        });
         return html;
       }
 
-      // Seek to exact timestamp and resync audio, voiceover, subtitles, and canvas
+      function renderNow() {
+        updateHUDAndSubtitles(findCue(currentTime));
+        renderer.render(currentTime, false);
+      }
+
       function seekTo(targetSec, autoPlay = false) {
-        currentTime = Math.max(0, Math.min(TOTAL_DURATION, targetSec));
+        currentTime = snapToCueStart(Math.max(0, Math.min(TOTAL_DURATION, targetSec)));
         narrationEngine.resetForSeek();
         audioEngine.resume();
         audioEngine.playSfx('transition');
@@ -2488,8 +2622,7 @@
         if (autoPlay && !isPlaying) {
           startPlayback();
         } else {
-          updateHUDAndSubtitles();
-          renderer.render(currentTime, false);
+          renderNow();
         }
       }
 
@@ -2497,11 +2630,14 @@
         startOverlay.classList.add('opacity-0', 'pointer-events-none');
         audioEngine.startMusic();
         narrationEngine.unlock();
+        // Phát tiếp từ giữa câu: lùi về đầu câu và đọc lại từ đầu
+        currentTime = snapToCueStart(currentTime);
+        narrationEngine.resetForSeek();
         isPlaying = true;
         lastFrameTimestamp = performance.now();
         playIcon.classList.add('hidden');
         pauseIcon.classList.remove('hidden');
-        playPauseLabel.textContent = 'Pause';
+        playPauseLabel.textContent = ui('pause');
       }
 
       function pausePlayback() {
@@ -2509,26 +2645,25 @@
         narrationEngine.cancel();
         playIcon.classList.remove('hidden');
         pauseIcon.classList.add('hidden');
-        playPauseLabel.textContent = 'Play';
+        playPauseLabel.textContent = ui('play');
       }
 
-      function updateHUDAndSubtitles() {
+      function updateHUDAndSubtitles(activeCue) {
         const pct = (currentTime / TOTAL_DURATION) * 100;
         scrubberProgress.style.width = `${pct}%`;
         scrubberThumb.style.left = `${pct}%`;
         currentTimeLabel.textContent = formatTime(currentTime);
 
         const activeScene = SCENES.find(s => currentTime >= s.start && currentTime < s.end) || SCENES[SCENES.length - 1];
-        hudSceneTag.textContent = activeScene.code;
-        hudSceneTitle.textContent = activeScene.title;
-        hoverChapterPreview.textContent = `${activeScene.code} — ${activeScene.title}`;
+        hudSceneTag.textContent = sceneCode(activeScene);
+        hudSceneTitle.textContent = sceneTitle(activeScene);
+        hoverChapterPreview.textContent = `${sceneCode(activeScene)} — ${sceneTitle(activeScene)}`;
 
         if (activeScene.id !== lastSceneId) {
           lastSceneId = activeScene.id;
           audioEngine.playSfx('chime');
         }
 
-        // Update active highlight in Chapter Drawer
         SCENES.forEach(s => {
           const el = document.getElementById(`chapter-card-${s.id}`);
           if (!el) return;
@@ -2541,20 +2676,86 @@
           }
         });
 
-        // Update Synchronized Subtitles
-        const activeCue = CUES.find(c => currentTime >= c.start && currentTime <= c.end);
         if (subtitlesEnabled && activeCue) {
           subtitleWrapper.classList.remove('opacity-0');
           subtitleText.innerHTML = formatHighlightedSubtitle(activeCue);
-        } else if (!subtitlesEnabled) {
-          subtitleWrapper.classList.add('opacity-0');
         } else {
-          // Brief 0.2s breath between phrases
           subtitleWrapper.classList.add('opacity-0');
         }
       }
 
-      // 30 FPS Smooth Animation Loop
+      // ---------------------------------------------------------------------
+      // Ngôn ngữ & giọng đọc
+      // ---------------------------------------------------------------------
+      function fillVoiceSelect() {
+        const list = narrationEngine.voicesForLang();
+        const cur = narrationEngine.currentVoice();
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        voiceSelect.innerHTML = list.length
+          ? list.map(v => `<option value="${esc(v.name)}"${cur && v.name === cur.name ? ' selected' : ''}>${esc(v.name)}</option>`).join('')
+          : `<option>—</option>`;
+        voiceSelect.disabled = !list.length;
+
+        let warn = false;
+        if (!narrationEngine.supported) {
+          voiceStatusText.textContent = ui('noSpeech');
+          warn = true;
+        } else if (!cur) {
+          voiceStatusText.textContent = ui('noVoice');
+          warn = true;
+        } else {
+          const shortName = cur.name.replace(/Microsoft |Google |Online \(Natural\)/g, '').replace(/\s+-\s+.*$/, '').trim();
+          voiceStatusText.textContent = `${ui('voice')}: ${shortName}`;
+        }
+        voiceDot.classList.toggle('bg-emerald-400', !warn);
+        voiceDot.classList.toggle('bg-amber-400', warn);
+      }
+      narrationEngine.onVoicesChanged = fillVoiceSelect;
+
+      function applyLanguageUI() {
+        document.documentElement.dataset.lang = LANG;
+        document.documentElement.lang = LANG;
+        document.title = LANG === 'vi'
+          ? 'TỔNG KẾT NĂM 2026 — Góc nhìn từ các Team Leader'
+          : "YEAR-END REVIEW 2026 — A Team Leaders' Perspective";
+        document.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('on', b.dataset.langBtn === LANG));
+
+        playPauseLabel.textContent = isPlaying ? ui('pause') : ui('play');
+        voiceToggleLabel.textContent = narrationEngine.enabled ? ui('voiceOn') : ui('voiceOff');
+        muteLabel.textContent = audioEngine.isMuted ? ui('audioOff') : ui('audioOn');
+        subToggleBtn.textContent = subtitlesEnabled ? ui('ccOn') : ui('ccOff');
+        fillVoiceSelect();
+        buildChapterUI();
+      }
+
+      function setLanguage(lang) {
+        if (lang === LANG) return;
+        LANG = lang;
+        try { localStorage.setItem('yearEndVideoLang', lang); } catch (e) {}
+        // Đọc lại câu hiện tại từ đầu bằng ngôn ngữ mới
+        currentTime = snapToCueStart(currentTime);
+        narrationEngine.resetForSeek();
+        applyLanguageUI();
+        renderNow();
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setLanguage(b.dataset.langBtn);
+        });
+      });
+
+      voiceSelect.addEventListener('change', () => {
+        narrationEngine.chooseVoice(voiceSelect.value);
+        fillVoiceSelect();
+        // Đang phát: đọc lại câu hiện tại bằng giọng mới
+        if (isPlaying) {
+          currentTime = snapToCueStart(currentTime);
+          narrationEngine.resetForSeek();
+        }
+      });
+
       let lastRenderTime = 0;
       const FRAME_INTERVAL = 1000 / 30;
 
@@ -2564,7 +2765,8 @@
         if (isPlaying) {
           const dt = (now - lastFrameTimestamp) / 1000;
           lastFrameTimestamp = now;
-          currentTime += dt * playbackSpeed;
+          // Giữ hình ở cuối câu nếu giọng đọc chưa nói xong, để câu sau không cắt ngang
+          currentTime = narrationEngine.clampTime(currentTime, currentTime + dt * playbackSpeed, dt);
 
           if (currentTime >= TOTAL_DURATION) {
             currentTime = TOTAL_DURATION;
@@ -2578,12 +2780,11 @@
 
         if (now - lastRenderTime >= FRAME_INTERVAL) {
           lastRenderTime = now;
-          updateHUDAndSubtitles();
+          updateHUDAndSubtitles(findCue(currentTime));
           renderer.render(currentTime, narrationEngine.isCurrentlySpeaking && isPlaying);
         }
       }
 
-      // Event Listeners
       bigPlayBtn.addEventListener('click', () => startPlayback());
 
       playPauseBtn.addEventListener('click', () => {
@@ -2622,31 +2823,33 @@
         const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         const hoverSec = ratio * TOTAL_DURATION;
         const sc = SCENES.find(s => hoverSec >= s.start && hoverSec < s.end) || SCENES[SCENES.length - 1];
-        hoverChapterPreview.textContent = `Jump to ${formatTime(hoverSec)} • ${sc.code}: ${sc.title}`;
+        hoverChapterPreview.textContent = `${ui('jumpTo')} ${formatTime(hoverSec)} • ${sceneCode(sc)}: ${sceneTitle(sc)}`;
       });
 
       voiceToggleBtn.addEventListener('click', () => {
         const nextState = !narrationEngine.enabled;
         narrationEngine.setEnabled(nextState);
-        voiceToggleLabel.textContent = nextState ? 'Voice: ON' : 'Voice: OFF';
+        voiceToggleLabel.textContent = nextState ? ui('voiceOn') : ui('voiceOff');
         voiceToggleBtn.classList.toggle('text-emerald-400', nextState);
         voiceToggleBtn.classList.toggle('text-slate-400', !nextState);
+        // Bật lại giọng giữa chừng: lùi về đầu câu để đọc đủ
+        if (nextState && isPlaying) currentTime = snapToCueStart(currentTime);
       });
 
       muteBtn.addEventListener('click', () => {
         const nextMuted = !audioEngine.isMuted;
         audioEngine.setMuted(nextMuted);
-        muteLabel.textContent = nextMuted ? 'Audio: MUTED' : 'Audio: ON';
+        muteLabel.textContent = nextMuted ? ui('audioOff') : ui('audioOn');
         volOnIcon.classList.toggle('hidden', nextMuted);
         volOffIcon.classList.toggle('hidden', !nextMuted);
       });
 
       subToggleBtn.addEventListener('click', () => {
         subtitlesEnabled = !subtitlesEnabled;
-        subToggleBtn.textContent = subtitlesEnabled ? 'CC: ON' : 'CC: OFF';
+        subToggleBtn.textContent = subtitlesEnabled ? ui('ccOn') : ui('ccOff');
         subToggleBtn.classList.toggle('text-sky-300', subtitlesEnabled);
         subToggleBtn.classList.toggle('text-slate-400', !subtitlesEnabled);
-        updateHUDAndSubtitles();
+        updateHUDAndSubtitles(findCue(currentTime));
       });
 
       const speeds = [1.0, 1.25, 1.5];
@@ -2670,11 +2873,18 @@
         chapterDrawer.classList.toggle('hidden');
       });
 
-      // Initialize UI & render opening frame immediately
-      buildChapterUI();
-      updateHUDAndSubtitles();
-      renderer.render(0, false);
+      applyLanguageUI();
+      renderNow();
       requestAnimationFrame(mainLoop);
+
+      // Xem nhanh một thời điểm (kiểm tra bố cục): ?t=giây&lang=vi
+      const params = new URLSearchParams(location.search);
+      if (params.has('lang') && ['en', 'vi'].includes(params.get('lang'))) setLanguage(params.get('lang'));
+      if (params.has('t')) {
+        currentTime = Math.max(0, Math.min(TOTAL_DURATION, parseFloat(params.get('t')) || 0));
+        startOverlay.classList.add('opacity-0', 'pointer-events-none');
+        renderNow();
+      }
     });
   </script>
 </body>
