@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lời đọc giới thiệu IFC Editor - luyện nói tiếng Anh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #0b1120; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 40px; }
+  .wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 18px; font-weight: 700; color: #f8fafc; }
+  .sub { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+  .card { background: rgba(15,23,42,.6); border: 1px solid rgba(100,116,139,.35); border-radius: 14px; }
+  .stage { padding: 36px 28px; min-height: 230px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .tag { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #38bdf8; }
+  .now { font-size: clamp(22px, 3.6vw, 34px); line-height: 1.4; font-weight: 600; color: #f8fafc; transition: filter .2s; }
+  .now.hidden-text { filter: blur(12px); user-select: none; }
+  .bar { height: 4px; border-radius: 2px; background: rgba(100,116,139,.35); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: #0ea5e9; }
+  .controls { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  button, select { font: inherit; font-size: 13px; font-weight: 600; color: #cbd5e1; background: rgba(30,41,59,.9); border: 1px solid rgba(100,116,139,.45); border-radius: 10px; padding: 8px 14px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+  button:hover, select:hover { background: rgba(51,65,85,.9); border-color: #94a3b8; }
+  button:focus-visible, select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  button.on { background: #0284c7; border-color: #0284c7; color: #fff; }
+  button.primary { background: #0284c7; border-color: #0284c7; color: #fff; padding: 10px 24px; font-size: 14px; }
+  button.primary:hover { background: #0ea5e9; }
+  .opts { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8; }
+  .opts label { display: flex; align-items: center; gap: 8px; }
+  input[type=range] { accent-color: #0ea5e9; width: 120px; }
+  .list { padding: 8px; display: flex; flex-direction: column; }
+  .part { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; padding: 12px 12px 6px; }
+  .row { display: flex; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 15px; line-height: 1.55; color: #94a3b8; border: 1px solid transparent; }
+  .row:hover { background: rgba(51,65,85,.4); }
+  .row.on { background: rgba(2,132,199,.15); border-color: rgba(14,165,233,.5); color: #f1f5f9; }
+  .row b { flex: none; width: 22px; color: #94a3b8; font-weight: 600; font-size: 12px; padding-top: 3px; }
+  .row.on b { color: #38bdf8; }
+  .list.blur .row span { filter: blur(6px); }
+  .list.blur .row.on span { filter: none; }
+  .hint { font-size: 12px; color: #94a3b8; text-align: center; }
+  kbd { font: inherit; font-size: 11px; padding: 1px 6px; border: 1px solid rgba(100,116,139,.5); border-radius: 5px; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Lời đọc giới thiệu IFC Editor</h1>
+    <p class="sub">Giọng đọc tiếng Anh tự nhiên, chậm rãi, để nghe đi nghe lại và luyện nói trước cuộc họp.</p>
+  </div>
+
+  <div class="card stage">
+    <div class="tag" id="tag">Sẵn sàng</div>
+    <div class="now" id="now">Bấm Phát để bắt đầu.</div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <div class="card controls">
+    <button id="prev" title="Câu trước (←)">⏮ Câu trước</button>
+    <button id="play" class="primary" title="Phát / tạm dừng (Space)">▶ Phát</button>
+    <button id="next" title="Câu sau (→)">Câu sau ⏭</button>
+    <button id="replay" title="Nghe lại câu này (R)">↺ Nghe lại câu</button>
+  </div>
+
+  <div class="card opts">
+    <label>Phần
+      <select id="part">
+        <option value="all">Toàn bộ</option>
+        <option value="0">Mở đầu</option>
+        <option value="1">Sau khi chiếu video</option>
+      </select>
+    </label>
+    <label>Lặp
+      <select id="loop">
+        <option value="all">Cả phần (lặp mãi)</option>
+        <option value="one">Một câu (lặp mãi)</option>
+        <option value="none">Không lặp</option>
+      </select>
+    </label>
+    <label>Tốc độ <input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="1"><span id="rateV">1.00×</span></label>
+    <label>Nghỉ giữa câu <input type="range" id="gap" min="0" max="4" step="0.5" value="1"><span id="gapV">1.0 s</span></label>
+    <button id="hide" title="Làm mờ chữ để tập nói theo trí nhớ (H)">Ẩn chữ</button>
+  </div>
+
+  <div class="card list" id="list"></div>
+  <p class="hint"><kbd>Space</kbd> phát/dừng · <kbd>←</kbd> <kbd>→</kbd> đổi câu · <kbd>R</kbd> nghe lại câu · <kbd>H</kbd> ẩn chữ · bấm vào một câu để nghe câu đó. Tốc độ 1.00× đã là giọng chậm.</p>
+</div>
+
+<script>
+const PARTS = [
+  { name: 'Mở đầu', lines: [
+    "Good morning, everyone.",
+    "Today I'd like to introduce a web app that I built for all of us to use in the company.",
+    "It came out of our own project work.",
+    "My colleagues and I kept running into difficulties when processing IFC files to send to clients.",
+    "The existing IFC tools simply weren't enough to meet our clients' requirements.",
+    "So I built this app to fill that gap.",
+    "Now, let me show you a short video of its key features, and how it compares with the IFC tools we currently use and those on the market."
+  ]},
+  { name: 'Sau khi chiếu video', lines: [
+    "That was a general overview of the app.",
+    "Thank you for watching.",
+    "I'd really appreciate your feedback and suggestions, and I'm happy to answer any questions."
+  ]}
+];
+const ITEMS = [];
+PARTS.forEach((p, pi) => p.lines.forEach(t => ITEMS.push({ part: pi, text: t, src: 'audio/' + String(ITEMS.length + 1).padStart(2, '0') + '.mp3' })));
+
+const $ = id => document.getElementById(id);
+const audio = new Audio();
+audio.preservesPitch = true;
+let cur = 0, playing = false, loaded = false, timer = 0, hidden = false;
+
+// Danh sách câu
+const list = $('list');
+PARTS.forEach((p, pi) => {
+  const h = document.createElement('div'); h.className = 'part'; h.textContent = p.name; list.appendChild(h);
+  ITEMS.forEach((it, i) => {
+    if (it.part !== pi) return;
+    const r = document.createElement('div'); r.className = 'row'; r.dataset.i = i;
+    r.innerHTML = '<b>' + (i + 1) + '</b><span></span>';
+    r.querySelector('span').textContent = it.text;
+    r.onclick = () => { cur = i; playing = true; load(true); };
+    list.appendChild(r);
+  });
+});
+
+function range() {
+  const v = $('part').value;
+  if (v === 'all') return [0, ITEMS.length - 1];
+  const idx = ITEMS.map((x, i) => x.part === +v ? i : -1).filter(i => i >= 0);
+  return [idx[0], idx[idx.length - 1]];
+}
+function show() {
+  $('now').textContent = ITEMS[cur].text;
+  $('tag').textContent = PARTS[ITEMS[cur].part].name + ' · câu ' + (cur + 1) + '/' + ITEMS.length;
+  list.querySelectorAll('.row').forEach(r => r.classList.toggle('on', +r.dataset.i === cur));
+  const on = list.querySelector('.row.on'); if (on) on.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function setPlayUI() { $('play').textContent = playing ? '⏸ Tạm dừng' : '▶ Phát'; }
+function load(autoplay) {
+  clearTimeout(timer);
+  const [lo, hi] = range();
+  if (cur < lo || cur > hi) cur = lo;
+  audio.src = ITEMS[cur].src;
+  audio.playbackRate = +$('rate').value;
+  loaded = true;
+  show();
+  if (autoplay) audio.play().catch(() => {});
+  setPlayUI();
+}
+function advance() {
+  const [lo, hi] = range(), mode = $('loop').value;
+  let n = cur;
+  if (mode !== 'one') {
+    n = cur + 1;
+    if (n > hi) {
+      if (mode === 'all') n = lo;
+      else { playing = false; cur = lo; load(false); return; }
+    }
+  }
+  cur = n; load(true);
+}
+audio.addEventListener('ended', () => {
+  if (!playing) return;
+  timer = setTimeout(advance, +$('gap').value * 1000);
+});
+audio.addEventListener('timeupdate', () => {
+  $('bar').style.width = (audio.duration ? audio.currentTime / audio.duration * 100 : 0) + '%';
+});
+
+function toggle() {
+  if (playing) { playing = false; audio.pause(); clearTimeout(timer); setPlayUI(); return; }
+  playing = true;
+  if (!loaded) load(true);
+  else if (audio.ended) advance();
+  else { audio.play().catch(() => {}); setPlayUI(); }
+}
+function go(d) {
+  const [lo, hi] = range();
+  cur = Math.min(hi, Math.max(lo, cur + d));
+  load(playing);
+}
+function replay() { playing = true; load(true); }
+
+$('play').onclick = toggle;
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('replay').onclick = replay;
+$('part').onchange = () => { cur = range()[0]; load(playing); };
+$('rate').oninput = e => { $('rateV').textContent = (+e.target.value).toFixed(2) + '×'; audio.playbackRate = +e.target.value; };
+$('gap').oninput = e => { $('gapV').textContent = (+e.target.value).toFixed(1) + ' s'; };
+$('hide').onclick = () => {
+  hidden = !hidden;
+  $('hide').classList.toggle('on', hidden);
+  $('hide').textContent = hidden ? 'Hiện chữ' : 'Ẩn chữ';
+  $('now').classList.toggle('hidden-text', hidden);
+  list.classList.toggle('blur', hidden);
+};
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowLeft') go(-1);
+  else if (e.key === 'ArrowRight') go(1);
+  else if (e.key === 'r' || e.key === 'R') replay();
+  else if (e.key === 'h' || e.key === 'H') $('hide').click();
+});
+</script>
+</body>
+</html>
