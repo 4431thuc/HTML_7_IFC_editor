@@ -163,11 +163,28 @@
             z-index: 2;
             pointer-events: none;
         }
+        /* Màn chờ khi Vue chưa nạp xong: ẩn template thô, hiện vòng xoay */
+        /* Dùng visibility (không dùng display:none) để #app vẫn có kích thước khi onMounted khởi tạo scene */
+        [v-cloak] { visibility: hidden !important; }
+        #boot-loader {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+            background: #020617; color: #94a3b8; font: 500 13px Inter, sans-serif;
+        }
+        #boot-loader .spinner {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 3px solid #1e293b; border-top-color: #10b981;
+            animation: boot-spin 0.8s linear infinite;
+        }
+        @keyframes boot-spin { to { transform: rotate(360deg); } }
+        /* Vue gỡ v-cloak khi mount xong -> ẩn màn chờ */
+        body:has(#app:not([v-cloak])) #boot-loader { display: none; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 h-screen w-screen flex flex-col" @click="closeContextMenu">
 
-<div id="app" class="h-full w-full flex flex-col relative" tabindex="0" @click.capture="playUiPop">
+<div id="boot-loader"><div class="spinner"></div><div>Đang tải ứng dụng...</div></div>
+<div id="app" v-cloak class="h-full w-full flex flex-col relative" tabindex="0" @click.capture="playUiPop">
     
     <!-- 1. THANH CÔNG CỤ (HEADER / TOOLBAR) -->
     <header class="h-12 bg-slate-900 border-b border-slate-800 px-3 flex items-center justify-between z-20 shrink-0 shadow-md">
