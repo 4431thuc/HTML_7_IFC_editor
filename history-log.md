@@ -1,3 +1,6 @@
+## 01.12.2026
+- trang giới thiệu: ẩn nút chuyển qua lại slide ↔ video (link đã trỏ thẳng tới index.html; CloudFront trên AWS không tự nối index.html cho thư mục con)
+
 ## 26.11.2026
 - tài liệu giới thiệu lãnh đạo (public/slide-gioithieu, public/video-gioithieu): slide 9 trang VI/EN/DE; video ~3 phút, 12 cảnh, lồng tiếng + phụ đề, nút VI/EN/DE; ảnh chụp app tự động bằng puppeteer-core
 - so-sanh-ifc-viewer.html: thêm coupler / đầu ren và hình thức ghi không tốn phí license
