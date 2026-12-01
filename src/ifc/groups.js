@@ -173,11 +173,12 @@ export const buildAllGroupingCollections = () => {
         grp.count = grp.objects.length;
     }));
 
-    const sortFn = (a, b) => {
-        if (a.isRebarGroup && !b.isRebarGroup) return -1;
-        if (!a.isRebarGroup && b.isRebarGroup) return 1;
-        return b.count - a.count;
-    };
+    // Nhóm thép lên trước, nhóm thiếu dữ liệu ("Chưa có ObjectType", "Chưa đặt tên") xuống cuối,
+    // còn lại theo tên tự nhiên: "Segmente 8" < "Segmente 10" (so số theo giá trị, không theo ký tự)
+    const isPlaceholder = (grp) => grp.name === 'Chưa có ObjectType' || grp.name === 'Chưa đặt tên';
+    const sortFn = (a, b) => (b.isRebarGroup - a.isRebarGroup)
+        || (isPlaceholder(a) - isPlaceholder(b))
+        || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 
     allGroups.pos = Array.from(groupBuilders.pos.values()).sort(sortFn);
     allGroups.name = Array.from(groupBuilders.name.values()).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));

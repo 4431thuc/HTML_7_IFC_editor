@@ -232,7 +232,7 @@ const drawSampleInfoLabel = (canvas) => {
     const dividerY = h - pad - 110;
     ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
     ctx.fillRect(pad, dividerY, w - pad * 2, 4);
-    const hints = [[t('Xoay: Trái'), '#2563eb'], [t('Pan: Giữa'), '#2563eb'], [t('Dịch: Phải'), '#2563eb']];
+    const hints = [[t('Xoay: Trái'), '#2563eb'], [t('Pan: Giữa'), '#2563eb'], [t('Pan: Phải'), '#2563eb']];
     const colWidth = (w - pad * 2) / hints.length;
     ctx.font = font(50, 500);
     hints.forEach(([text, color], i) => {

@@ -1,6 +1,7 @@
-import { computed } from 'vue';
-import { boxEnd, boxStart, currentProjectInfo, dontShowIntroAgain, edgeMaterial, hoverMaterial, introPanelStorageKey, leftPanelWidth, materialCache, modelOpacityBases, modelOpacityPercent, modelOpacityStorageKey, rightPanelWidth, rt, selectMaterial, selectedMeshes, showIntroPanel, showLeftPanel, showRightPanel, toastMessage, toastTitle, toastType, xrayMaterials } from '../state/state.js';
+import { computed, watch } from 'vue';
+import { boxEnd, boxStart, currentProjectInfo, dontShowIntroAgain, edgeMaterial, hoverMaterial, introPanelStorageKey, leftActiveTab, leftPanelWidth, materialCache, modelOpacityBases, modelOpacityPercent, modelOpacityStorageKey, rightPanelWidth, rt, selectMaterial, selectedMeshes, showIntroPanel, showLeftPanel, showRightPanel, toastMessage, toastTitle, toastType, xrayMaterials } from '../state/state.js';
 import { t } from '../i18n/index.js';
+import { SHOW_BAR_SCHEDULE_TAB } from '../state/constants.js';
 
 export const playUiPop = (frequencyOrEvent = 620) => {
     const frequency = typeof frequencyOrEvent === 'number' ? frequencyOrEvent : 620;
@@ -147,3 +148,18 @@ export const boxSelectionStyle = computed(() => {
         height: `${h}px`
     };
 });
+
+// Panel trái: hàng trên chọn nhóm tab, hàng dưới là các tab con của nhóm đang mở.
+// Đổi nhóm thì quay về tab con dùng gần nhất của nhóm đó.
+export const LEFT_TAB_GROUPS = [
+    { id: 'view', label: 'Xem', icon: 'ph-eye', tabs: ['display', 'groups'] },
+    { id: 'check', label: 'Kiểm tra', icon: 'ph-magnifying-glass', tabs: ['schedule', 'clash', 'dimension'].filter(tab => tab !== 'schedule' || SHOW_BAR_SCHEDULE_TAB) },
+    { id: 'file', label: 'File', icon: 'ph-file-arrow-up', tabs: ['remove', 'export', 'combine', 'transport'] }
+];
+const lastTabByGroup = {};
+export const leftActiveGroup = computed(() => LEFT_TAB_GROUPS.find(group => group.tabs.includes(leftActiveTab.value))?.id ?? 'view');
+watch(leftActiveTab, tab => { lastTabByGroup[leftActiveGroup.value] = tab; }, { immediate: true });
+export const selectLeftTabGroup = (groupId) => {
+    const group = LEFT_TAB_GROUPS.find(item => item.id === groupId);
+    if (group && leftActiveGroup.value !== groupId) leftActiveTab.value = lastTabByGroup[groupId] ?? group.tabs[0];
+};

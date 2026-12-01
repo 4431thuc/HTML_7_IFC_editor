@@ -28,6 +28,15 @@ export const EN = {
     'Gộp': 'Combine',
     'Dịch chuyển': 'Transport',
     'Va chạm': 'Clash',
+    'Xem': 'View',
+    'Phiên bản {0}': 'Version {0}',
+    'Kiểm tra': 'Check',
+    'Nhóm chức năng': 'Feature groups',
+    'Xuất IFC mới chỉ gồm các cấu kiện đang hiển thị': 'Export a new IFC with only the visible elements',
+    'Phím X': 'Key X',
+    'Phím C': 'Key C',
+    'Viền nếp gấp & bắt cạnh': 'Crease edges & edge snapping',
+    'Pan: Phải': 'Pan: Right',
 
     // --- Tab Hiển thị ---
     'Chế độ xem cốt thép': 'Rebar view mode',
@@ -328,7 +337,6 @@ export const EN = {
     'Mở IFC, thêm file trong tab Combine hoặc kéo thả file IFC vào vùng 3D.': 'Open an IFC, add files in the Combine tab, or drag and drop IFC files into the 3D area.',
     'Xoay: Trái': 'Rotate: Left',
     'Pan: Giữa': 'Pan: Middle',
-    'Dịch: Phải': 'Move: Right',
     'Sẵn sàng': 'Ready',
     'Chế độ đo đạc': 'Measure mode',
     'Đang kiểm tra va chạm': 'Checking clashes',

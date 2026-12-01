@@ -1,3 +1,8 @@
+import historyLog from '../../history-log.md?raw';
+
+// Mã phiên bản app = mã mới nhất ở tiêu đề ngày trong history-log.md (dạng "## DD.MM.YYYY - VX.Y.Z", tiêu đề đầu là mới nhất)
+export const APP_VERSION = historyLog.match(/^## .* - (V\d+\.\d+\.\d+)/m)?.[1] ?? '';
+
 // Tab Thống kê thép (bar schedule) tạm ẩn vì kết quả chưa chính xác; đổi thành true để bật lại
 export const SHOW_BAR_SCHEDULE_TAB = false;
 

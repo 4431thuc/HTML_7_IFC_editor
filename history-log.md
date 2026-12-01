@@ -1,11 +1,17 @@
-## 01.12.2026
+## 01.12.2026 - V1.4.0
+- Tab Nhóm: nhóm theo Pos / ObjType / IFC Type sắp theo tên tự nhiên (Segmente 08, 09, 10, 11) thay vì theo số lượng; nhóm thép vẫn lên trước, nhóm "Chưa có ObjectType" xuống cuối.
+- Logo: tách thành component dùng chung `<app-logo>` (src/ui/app-logo.js), panel giới thiệu dùng cùng logo với header; rê chuột vào logo hiện mã phiên bản mới nhất, đọc từ tiêu đề history-log.md lúc build (APP_VERSION trong constants.js).
+- history-log: gắn mã phiên bản semver cạnh ngày (quy tắc mới trong ~/.claude/skills/RULES.md), tính lùi từ V1.0.0 ngày 18.11.2026.
+- Tab Nhóm: tiêu đề nhóm dính ở đầu danh sách (sticky) khi cuộn giữa nhóm dài, sang nhóm dưới thì tiêu đề nhóm dưới thay chỗ; tự cuộn tới cấu kiện đang chọn tính cả chiều cao tiêu đề dính.
+- Giao diện (theo đánh giá impeccable, 3 nhóm P1 + polish: panel trái/phải nền đặc, nút Persp/Ortho ở thanh trạng thái màu trung tính, viền focus bàn phím cho điều khiển mới, màn hẹp ẩn chữ tiêu đề và nhãn Mở IFC; thẻ nhóm và thẻ danh sách các tab nền slate-800 viền slate-700 để không chìm vào nền panel): chữ tối thiểu 11px, chữ phụ slate-400, nút Lưu emerald-700, bỏ ép chữ hoa ở nút 3D, tiêu đề mục panel h3 -> h2; panel trái gom 9 tab thành 3 nhóm Xem / Kiểm tra / File (tab con bên dưới); tab Hiển thị thành các mục gập được (Viền nếp gấp, Ánh sáng đóng sẵn), bỏ hộp quảng cáo/mẹo; công tắc, nút chọn dùng chung `.ui-toggle`/`.ui-seg`, màu theo nghĩa (bỏ #90EE90 và màu riêng từng tab); nút nền sáng/tối dùng icon thay emoji; sửa gợi ý chuột "Dịch: Phải" -> "Pan: Phải".
+- Logo app (header): thay icon cube trên nền cam-xanh bằng SVG khối hộp isometric, 3 mặt phối màu theo logo công ty (trắng/xanh nhạt/xanh đậm); mặt trái + phải chia dải cung tròn đồng tâm ở góc dưới, đậm dần về góc.
 - trang giới thiệu: ẩn nút chuyển qua lại slide ↔ video (link đã trỏ thẳng tới index.html; CloudFront trên AWS không tự nối index.html cho thư mục con)
 
-## 26.11.2026
+## 26.11.2026 - V1.3.1
 - tài liệu giới thiệu lãnh đạo (public/slide-gioithieu, public/video-gioithieu): slide 9 trang VI/EN/DE; video ~3 phút, 12 cảnh, lồng tiếng + phụ đề, nút VI/EN/DE; ảnh chụp app tự động bằng puppeteer-core
 - so-sanh-ifc-viewer.html: thêm coupler / đầu ren và hình thức ghi không tốn phí license
 
-## 25.11.2026
+## 25.11.2026 - V1.3.0
 - liên kết thép (coupler, đầu ren, TTP, MBT...; src/ifc/rebar-connections.js): nhận diện thuần hình học vì IFC Allplan không có quan hệ nối; tìm thép chủ bằng tia cắt ngang (sửa sót khi thanh song song trục, quạt tia lệch 7,5°); file mẫu 32R-08290: 1705 đầu ren, 1562 coupler nối 2 thanh, 132 coupler chờ, không liên kết nào thiếu thép chủ
 - liên kết xuất trùng (khác GlobalId, trùng khít): chỉ giữ một bản khi nạp, bản sao bỏ theo khi xuất IFC (file mẫu 7299 → 3900 cấu kiện)
 - panel thuộc tính, mục "Liên kết thép" (src/ui/connection-info.js): liệt kê thép ↔ liên kết, lý do bị loại, rê/click/zoom tô sáng đúng thanh
@@ -19,7 +25,7 @@
 - xuất IFC (Chia tách, Lưu file): xóa cấu kiện kèm toàn bộ dữ liệu chỉ thuộc về nó (src/ifc/ifc-prune.js), không còn rác mồ côi (thử: 57 MB → 14 KB)
 - rê chuột/zoom đỡ lag: không dò hover khi đang giữ nút chuột hoặc ngay sau khi zoom
 
-## 20.11.2026
+## 20.11.2026 - V1.2.0
 - hệ trục: mọi tọa độ hiển thị/nhập theo X, Y, Z-up, mét, tọa độ dự án (src/core/coords.js); sửa gizmo View Cube
 - đo đạc: tọa độ P1/P2 theo tọa độ dự án; gợi ý điểm vuông góc khi chọn điểm 2
 - transport: áp riêng cho từng file đang mở lúc bấm, nhập theo hệ IFC (cm, độ); sửa lỗi lưu IFC sai trục; profile mẫu "Allplan 👉🏻 S21"
@@ -30,7 +36,7 @@
 - "Chỉ hiện tương tự" ẩn/hiện qua manuallyHiddenExpressIDs
 - chọn nhiều cấu kiện nhanh hơn (Set, BatchedMesh, viền gộp)
 
-## 19.11.2026
+## 19.11.2026 - V1.1.0
 - thêm file IFC trùng tên file đang mở: hỏi có mở tiếp không
 - panel phải hiển thị và sửa thông tin cấp dự án (src/ifc/project-info.js)
 - đổi tab "Xuất" thành "Chia tách" (EN: Split)
@@ -41,7 +47,7 @@
 - lưu màu nền sáng/tối vào localStorage; đồng bộ ẩn/hiện nhóm với bộ đếm "Ẩn"
 - đa ngôn ngữ VI/EN (src/i18n/en.js, chuỗi tiếng Việt là khóa gốc); Việt hóa các nhãn còn tiếng Anh
 
-## 18.11.2026
+## 18.11.2026 - V1.0.0
 - check clash
 
 ## chưa làm

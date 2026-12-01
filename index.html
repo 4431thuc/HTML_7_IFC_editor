@@ -51,7 +51,7 @@
         .num-field {
             position: relative; display: flex; align-items: center; min-width: 0; width: 100%;
             background: #0f172a; border: 1px solid #334155; border-radius: 0.25rem; color: #e2e8f0;
-            font-size: 10px; transition: border-color .15s;
+            font-size: 11px; transition: border-color .15s;
         }
         .num-field:hover { border-color: #475569; }
         .num-field:focus-within { border-color: #3b82f6; }
@@ -62,7 +62,7 @@
         }
         .num-field-md input { padding: 0.5rem 0.25rem; }
         .num-field-prefix { padding-left: 0.4rem; color: #7dd3fc; font-weight: 700; pointer-events: none; }
-        .num-field-unit { padding-right: 0.25rem; color: #64748b; font-weight: 600; pointer-events: none; }
+        .num-field-unit { padding-right: 0.25rem; color: #94a3b8; font-weight: 600; pointer-events: none; }
         .num-field-steppers {
             display: flex; flex-direction: column; align-self: stretch; width: 16px; flex: none;
             border-left: 1px solid #1e293b; opacity: 0; transition: opacity .15s;
@@ -76,9 +76,9 @@
         .num-field-steppers button:active { background: #334155; }
         .num-field-steppers button:first-child { border-bottom: 1px solid #1e293b; border-top-right-radius: inherit; }
         .num-field-steppers button:last-child { border-bottom-right-radius: inherit; }
-        /* Nút kiểu 3D: viền đáy đậm (màu tính từ nền nút, xem src/ui/button-style.js), chữ in hoa giãn chữ, nhấn xuống khi bấm */
+        /* Nút kiểu 3D: viền đáy đậm (màu tính từ nền nút, xem src/ui/button-style.js), nhấn xuống khi bấm. Không ép chữ hoa: nhãn tiếng Việt dài khó đọc */
         [data-btn3d] {
-            text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;
+            font-weight: 600;
             box-shadow: 0 3px 0 0 var(--btn-edge, rgba(0, 0, 0, 0.4)), inset 0 1px 0 rgba(255, 255, 255, 0.18);
             transition: transform .06s, box-shadow .06s, background-color .15s, filter .15s;
         }
@@ -89,8 +89,51 @@
         }
         [data-btn3d]:disabled { box-shadow: 0 2px 0 0 var(--btn-edge, rgba(0, 0, 0, 0.4)); }
         .left-tabs > button {
-            flex: 1 1 4.5rem;
+            flex: 1 1 auto;
             min-width: 0;
+        }
+        /* Bộ điều khiển dùng chung. Màu mang nghĩa: xanh sky = đang bật/đang mở, xanh blue = lựa chọn đang dùng,
+           amber = vùng chọn cấu kiện, rose = lỗi/xóa. Đừng tô màu riêng cho từng tab/công tắc. */
+        .ui-subtab {
+            display: flex; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.45rem 0.25rem;
+            font-size: 11px; font-weight: 600; color: #94a3b8; border-bottom: 2px solid transparent;
+            border-radius: 0.25rem 0.25rem 0 0; transition: color .15s, background-color .15s; white-space: nowrap;
+        }
+        .ui-subtab:hover { color: #e2e8f0; }
+        .ui-subtab-active { color: #7dd3fc; background: #1e293b; border-bottom-color: #38bdf8; }
+        .ui-seg { gap: 0.25rem; padding: 0.25rem; background: #0f172a; border: 1px solid #1e293b; border-radius: 0.5rem; }
+        .ui-seg > button {
+            min-width: 0; padding: 0.3rem 0.25rem; border-radius: 0.375rem; font-size: 11px; font-weight: 500;
+            color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s, background-color .15s;
+        }
+        .ui-seg > button:hover { color: #f1f5f9; }
+        .ui-seg > button[aria-pressed="true"] { background: #2563eb; color: #fff; font-weight: 600; }
+        .ui-toggle {
+            width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+            padding: 0.5rem 0.625rem; border-radius: 0.5rem; border: 1px solid rgba(51, 65, 85, 0.7);
+            background: rgba(30, 41, 59, 0.8); color: #cbd5e1; font-size: 12px; font-weight: 500; text-align: left;
+            transition: background-color .15s, border-color .15s, color .15s;
+        }
+        .ui-toggle:hover { background: rgba(51, 65, 85, 0.8); }
+        .ui-toggle[aria-pressed="true"] { background: rgba(14, 165, 233, 0.16); border-color: rgba(56, 189, 248, 0.7); color: #e0f2fe; }
+        .ui-pill { flex: none; padding: 0.1rem 0.5rem; border-radius: 9999px; background: #0f172a; color: #94a3b8; font-size: 11px; font-weight: 700; }
+        .ui-toggle[aria-pressed="true"] .ui-pill { background: #38bdf8; color: #082f49; }
+        .ui-count { flex: none; min-width: 1.1rem; padding: 0 0.3rem; border-radius: 9999px; background: #1e3a5f; color: #bae6fd; font-size: 11px; font-weight: 700; text-align: center; line-height: 1.1rem; }
+        .ui-count-danger { background: rgba(136, 19, 55, 0.7); color: #fecdd3; }
+        .ui-kbd { margin-left: 0.25rem; padding: 0 0.3rem; border: 1px solid #475569; border-bottom-width: 2px; border-radius: 0.25rem; color: #cbd5e1; font: 600 11px/1.3 Inter, sans-serif; }
+        .ui-sec > summary {
+            display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.25rem; cursor: pointer; list-style: none;
+            color: #94a3b8; border-radius: 0.375rem;
+        }
+        .ui-sec > summary::-webkit-details-marker { display: none; }
+        .ui-sec > summary:hover { color: #e2e8f0; }
+        .ui-sec > summary h2 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .ui-sec > summary .ui-caret { transition: transform .15s; }
+        .ui-sec[open] > summary .ui-caret { transform: rotate(90deg); }
+        .ui-sec[open] { padding-bottom: 0.75rem; }
+        .ui-sec + .ui-sec { border-top: 1px solid #1e293b; }
+        .ui-toggle:focus-visible, .ui-seg > button:focus-visible, .ui-subtab:focus-visible, .ui-sec > summary:focus-visible {
+            outline: 2px solid #38bdf8; outline-offset: 1px;
         }
         .selectBoxOverlay {
             border: 1.5px dashed #0284c7;
@@ -145,7 +188,7 @@
             justify-content: center;
             background: transparent;
             color: var(--vc-text);
-            font: 700 8px/1 'Inter', sans-serif;
+            font: 700 9px/1 'Inter', sans-serif;
             cursor: pointer;
             pointer-events: auto;
             box-shadow: inset 0 0 0 0.5px var(--vc-line);
@@ -190,10 +233,12 @@
     <header class="h-12 bg-slate-900 border-b border-slate-800 px-3 flex items-center justify-between z-20 shrink-0 shadow-md">
         <!-- Logo & Tiêu đề -->
         <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20">
-                <i class="ph-bold ph-cube text-xl text-white"></i>
-            </div>
-            <div>
+            <!-- Logo app (src/ui/app-logo.js); rê chuột hiện mã phiên bản mới nhất (lấy từ history-log.md) -->
+            <span class="shrink-0 cursor-help" :title="t('Phiên bản {0}', [appVersion])" :aria-label="t('Phiên bản {0}', [appVersion])" role="img">
+                <app-logo class="block w-8 h-8 drop-shadow-[0_2px_6px_rgba(37,99,235,0.35)]"></app-logo>
+            </span>
+            <!-- Màn hẹp: ẩn chữ tiêu đề (vẫn còn cho trình đọc màn hình) để thanh công cụ không tràn -->
+            <div class="sr-only sm:not-sr-only">
                 <h1 class="font-bold text-sm sm:text-base tracking-tight text-white flex items-center gap-2">
                     {{ t('IFC Rebar BIM Editor') }}
                 </h1>
@@ -206,19 +251,19 @@
         <!-- Các nút thao tác chính trên Toolbar -->
         <div class="flex items-center gap-2">
             <!-- Nút Mở file IFC -->
-            <label class="cursor-pointer bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition shadow-sm">
+            <label :title="t('Mở IFC')" class="cursor-pointer bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition shadow-sm">
                 <i class="ph-bold ph-folder-open text-base"></i>
-                <span>{{ t('Mở IFC') }}</span>
+                <span class="hidden sm:inline">{{ t('Mở IFC') }}</span>
                 <input type="file" accept=".ifc" @change="handleFileUpload" class="hidden" :disabled="isLoading || !wasmReady">
             </label>
 
             <!-- Nút Lưu / Xuất IFC mới -->
             <button @click="exportModifiedIFC" :disabled="isLoading || !wasmReady || !hasUnsavedChanges"
-                class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-slate-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition shadow-sm"
+                class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-slate-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition shadow-sm"
                 :title="t('Lưu lại toàn bộ thuộc tính đã chỉnh sửa thành file IFC mới')">
                 <i class="ph-bold ph-floppy-disk text-base"></i>
                 <span class="hidden md:inline">{{ t('Lưu file IFC') }}</span>
-                <span v-if="editHistoryCount > 0" class="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-950 text-emerald-200 font-bold ml-0.5">{{ editHistoryCount }}</span>
+                <span v-if="editHistoryCount > 0" class="text-[11px] px-1.5 py-px rounded-full bg-emerald-950 text-emerald-200 font-bold ml-0.5">{{ editHistoryCount }}</span>
             </button>
 
             <!-- Hoàn tác / Làm lại (Ctrl+Z / Ctrl+Y) -->
@@ -239,15 +284,15 @@
 
             <!-- NÚT CROP BOX (SECTION BOX) VỚI TAY CẦM MŨI TÊN 6 PHÍA -->
             <button @click="toggleCropBox" :title="t('Bật/Tắt Hộp cắt CropBox (Tay cầm mũi tên 6 mặt di chuyển từng phía độc lập)')"
-                :class="isCropBoxActive ? 'bg-cyan-600 text-white border-cyan-400 ring-2 ring-cyan-500/30' : 'bg-slate-800 border-slate-700/50 text-slate-300 hover:bg-slate-700'"
+                :class="isCropBoxActive ? 'bg-sky-500/15 border-sky-400/70 text-sky-100' : 'bg-slate-800 border-slate-700/50 text-slate-300 hover:bg-slate-700'"
                 class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-md text-[11px] font-medium flex items-center gap-1.5 transition border shadow-sm">
-                <i class="ph-bold ph-scissors text-base text-cyan-300"></i>
+                <i class="ph-bold ph-scissors text-base"></i>
                 <span class="hidden lg:inline">{{ t('[C]ropBox') }}</span>
             </button>
 
             <!-- Nút bật/tắt chế độ đo đạc (phím D) -->
             <button @click="toggleDimensionMode" :title="t('Bật/Tắt chế độ đo khoảng cách (phím D)')"
-                :class="dimModeActive ? 'bg-red-600/30 border-red-500 text-red-300' : 'bg-slate-800 border-slate-700/50 text-slate-300 hover:bg-slate-700'"
+                :class="dimModeActive ? 'bg-sky-500/15 border-sky-400/70 text-sky-100' : 'bg-slate-800 border-slate-700/50 text-slate-300 hover:bg-slate-700'"
                 class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-md text-[11px] font-medium flex items-center gap-1.5 transition border">
                 <i class="ph-bold ph-ruler text-base"></i>
                 <span class="hidden lg:inline">{{ t('[D]Measure') }}</span>
@@ -256,28 +301,28 @@
             <!-- Nút Căn giữa (Fit to View): TỰ ĐỘNG ZOOM VÀO ĐỐI TƯỢNG ĐANG CHỌN -->
             <button @click="fitCameraToTarget" :title="selectedMeshes.length > 0 ? t('Zoom căn giữa đối tượng đang chọn') : t('Căn giữa toàn bộ mô hình')"
                 class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium flex items-center gap-1.5 transition border border-slate-700/50">
-                <i class="ph-bold ph-corners-out text-base text-blue-400"></i>
+                <i class="ph-bold ph-corners-out text-base"></i>
                 <span class="hidden lg:inline">{{ selectedMeshes.length > 0 ? t('Zoom Chọn') : t('Căn giữa') }}</span>
             </button>
 
             <!-- Nút chuyển ngôn ngữ [VI/EN] -->
             <button @click="toggleLanguage" :title="t('Chuyển ngôn ngữ giao diện')" :aria-label="t('Chuyển ngôn ngữ giao diện')"
                 class="px-2 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700/50 text-[11px] font-bold flex items-center gap-1 transition">
-                <i class="ph-bold ph-translate text-base text-emerald-400"></i>
-                <span>[<span :class="lang === 'vi' ? 'text-emerald-400' : 'text-slate-500'">VI</span>/<span :class="lang === 'en' ? 'text-emerald-400' : 'text-slate-500'">EN</span>]</span>
+                <i class="ph-bold ph-translate text-base"></i>
+                <span>[<span :class="lang === 'vi' ? 'text-sky-300' : 'text-slate-400'">VI</span>/<span :class="lang === 'en' ? 'text-sky-300' : 'text-slate-400'">EN</span>]</span>
             </button>
 
             <!-- Toggle Panel Trái -->
             <button @click="showLeftPanel = !showLeftPanel" :title="t('Bảng quản lý lớp cấu kiện & nhóm')"
-                :class="showLeftPanel ? 'bg-blue-600/20 border-blue-500 text-blue-300' : 'bg-slate-800 border-slate-700/50 text-slate-300 hover:bg-slate-700'"
+                :class="showLeftPanel ? 'bg-sky-500/15 border-sky-400/70 text-sky-100' : 'bg-slate-800 border-slate-700/50 text-slate-300 hover:bg-slate-700'"
                 class="p-1.5 rounded-md text-[11px] font-medium transition border">
                 <i class="ph-bold ph-sidebar-simple text-base"></i>
             </button>
 
             <!-- Toggle Panel Phải -->
             <button @click="togglePropertiesPanel" :title="t('Bảng thuộc tính & chỉnh sửa')"
-                :class="showRightPanel ? 'bg-slate-700 text-white' : 'bg-slate-800 text-slate-400'"
-                class="p-1.5 rounded-md border border-slate-700/50 hover:bg-slate-700 transition">
+                :class="showRightPanel ? 'bg-sky-500/15 border-sky-400/70 text-sky-100' : 'bg-slate-800 border-slate-700/50 text-slate-300 hover:bg-slate-700'"
+                class="p-1.5 rounded-md border transition">
                 <i class="ph-bold ph-info text-base"></i>
             </button>
         </div>
@@ -288,313 +333,194 @@
         
         <!-- PANEL BÊN TRÁI: QUẢN LÝ HIỂN THỊ (DISPLAY) & PHÂN NHÓM (GROUPS) -->
         <aside v-show="showLeftPanel" :style="{ width: `${leftPanelWidth}px` }"
-            class="min-w-[240px] max-w-[640px] bg-slate-900/80 border-r border-slate-800 flex flex-col z-20 absolute left-0 top-0 bottom-0 shadow-2xl select-none">
+            class="min-w-[240px] max-w-[640px] bg-slate-900 border-r border-slate-800 flex flex-col z-20 absolute left-0 top-0 bottom-0 shadow-2xl select-none">
             
-            <div class="px-1 py-1 border-b border-slate-800 left-tabs flex flex-wrap items-stretch bg-slate-900/80 gap-0.5">
-                <button @click="leftActiveTab = 'display'" 
-                    :class="leftActiveTab === 'display' ? 'bg-slate-800 text-blue-400 border-b-2 border-blue-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[10px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-sliders"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Hiển thị') }}</span>
-                </button>
-                <button @click="leftActiveTab = 'groups'" 
-                    :class="leftActiveTab === 'groups' ? 'bg-slate-800 text-amber-400 border-b-2 border-amber-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[10px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-tree-structure"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Nhóm') }}</span>
-                </button>
-                <button v-if="showBarScheduleTab" @click="leftActiveTab = 'schedule'"
-                    :class="leftActiveTab === 'schedule' ? 'bg-slate-800 text-orange-400 border-b-2 border-orange-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[10px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-table"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Thống kê') }}</span>
-                </button>
-                <button @click="leftActiveTab = 'remove'"
-                    :class="leftActiveTab === 'remove' ? 'bg-slate-800 text-rose-400 border-b-2 border-rose-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[10px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-trash"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Xóa') }}</span>
-                    <span v-if="deletedItems.length" class="rounded-full bg-rose-900/70 px-1">{{ deletedItems.length }}</span>
-                </button>
-                <button @click="leftActiveTab = 'export'"
-                    :class="leftActiveTab === 'export' ? 'bg-slate-800 text-emerald-400 border-b-2 border-emerald-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[9px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-scissors"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Chia tách') }}</span>
-                </button>
-                <button @click="leftActiveTab = 'combine'"
-                    :class="leftActiveTab === 'combine' ? 'bg-slate-800 text-cyan-400 border-b-2 border-cyan-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[9px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-files"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Gộp') }}</span>
-                    <span v-if="sourceFiles.length" class="rounded-full bg-cyan-900/70 px-1 text-cyan-200">{{ sourceFiles.length }}</span>
-                </button>
-                <button @click="leftActiveTab = 'transport'"
-                    :class="leftActiveTab === 'transport' ? 'bg-slate-800 text-sky-400 border-b-2 border-sky-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[8px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-arrows-out-cardinal"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Dịch chuyển') }}</span>
-                </button>
-                <button @click="leftActiveTab = 'clash'"
-                    :class="leftActiveTab === 'clash' ? 'bg-slate-800 text-blue-300 border-b-2 border-blue-400' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[8px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-intersect-three"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Va chạm') }}</span>
-                    <span v-if="clashCount" class="rounded-full bg-blue-900/70 px-1 text-blue-200">{{ clashCount }}</span>
-                </button>
-                <button @click="leftActiveTab = 'dimension'"
-                    :class="leftActiveTab === 'dimension' ? 'bg-slate-800 text-red-400 border-b-2 border-red-500' : 'text-slate-400 hover:text-slate-200'"
-                    class="py-2 text-[8px] font-semibold flex items-center justify-center gap-1 transition rounded-t">
-                    <i class="ph-bold ph-ruler"></i>
-                    <span class="text-[#90EE90] font-bold">{{ t('Đo đạc') }}</span>
-                    <span v-if="dimItems.length" class="rounded-full bg-red-900/70 px-1 text-red-200">{{ dimItems.length }}</span>
-                </button>
+            <!-- Thanh tab 2 tầng: hàng trên chọn nhóm (Xem / Kiểm tra / File), hàng dưới là tab con của nhóm (src/ui/panels.js) -->
+            <div class="border-b border-slate-800 bg-slate-900/80 px-1.5 pt-1.5 space-y-1">
+                <div class="left-tabs ui-seg grid grid-cols-3" role="group" :aria-label="t('Nhóm chức năng')">
+                    <button v-for="group in leftTabGroups" :key="group.id"
+                        :aria-pressed="leftActiveGroup === group.id"
+                        @click="selectLeftTabGroup(group.id)" class="flex items-center justify-center gap-1.5">
+                        <i class="ph-bold" :class="group.icon"></i>
+                        <span>{{ t(group.label) }}</span>
+                        <span v-if="group.id === 'check' && (clashCount || dimItems.length)" class="ui-count">{{ clashCount + dimItems.length }}</span>
+                        <span v-if="group.id === 'file' && deletedItems.length" class="ui-count ui-count-danger">{{ deletedItems.length }}</span>
+                    </button>
+                </div>
+                <div class="left-tabs flex flex-wrap items-stretch gap-0.5">
+                    <button v-show="leftActiveGroup === 'view'" @click="leftActiveTab = 'display'" :class="leftActiveTab === 'display' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Hiển thị') }}</span>
+                    </button>
+                    <button v-show="leftActiveGroup === 'view'" @click="leftActiveTab = 'groups'" :class="leftActiveTab === 'groups' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Nhóm') }}</span>
+                    </button>
+                    <button v-if="showBarScheduleTab" v-show="leftActiveGroup === 'check'" @click="leftActiveTab = 'schedule'" :class="leftActiveTab === 'schedule' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Thống kê') }}</span>
+                    </button>
+                    <button v-show="leftActiveGroup === 'check'" @click="leftActiveTab = 'clash'" :class="leftActiveTab === 'clash' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Va chạm') }}</span>
+                        <span v-if="clashCount" class="ui-count">{{ clashCount }}</span>
+                    </button>
+                    <button v-show="leftActiveGroup === 'check'" @click="leftActiveTab = 'dimension'" :class="leftActiveTab === 'dimension' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Đo đạc') }}</span>
+                        <span v-if="dimItems.length" class="ui-count">{{ dimItems.length }}</span>
+                    </button>
+                    <button v-show="leftActiveGroup === 'file'" @click="leftActiveTab = 'remove'" :class="leftActiveTab === 'remove' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Xóa') }}</span>
+                        <span v-if="deletedItems.length" class="ui-count ui-count-danger">{{ deletedItems.length }}</span>
+                    </button>
+                    <button v-show="leftActiveGroup === 'file'" @click="leftActiveTab = 'export'" :class="leftActiveTab === 'export' ? 'ui-subtab-active' : ''" class="ui-subtab"
+                        :title="t('Xuất IFC mới chỉ gồm các cấu kiện đang hiển thị')">
+                        <span>{{ t('Chia tách') }}</span>
+                    </button>
+                    <button v-show="leftActiveGroup === 'file'" @click="leftActiveTab = 'combine'" :class="leftActiveTab === 'combine' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Gộp') }}</span>
+                        <span v-if="sourceFiles.length" class="ui-count">{{ sourceFiles.length }}</span>
+                    </button>
+                    <button v-show="leftActiveGroup === 'file'" @click="leftActiveTab = 'transport'" :class="leftActiveTab === 'transport' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Dịch chuyển') }}</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- NỘI DUNG TAB 1: DISPLAY -->
-            <div v-show="leftActiveTab === 'display'" class="flex-1 overflow-y-auto p-4 space-y-5">
-                
+            <!-- NỘI DUNG TAB 1: DISPLAY (các mục gập được; Viền & Ánh sáng đóng sẵn) -->
+            <div v-show="leftActiveTab === 'display'" class="flex-1 overflow-y-auto p-3 space-y-1">
+
                 <!-- 1.1 Chế độ xem cốt thép -->
-                <div>
-                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                        <i class="ph-bold ph-cylinder text-amber-400"></i> {{ t('Chế độ xem cốt thép') }}
-                    </h3>
+                <details open class="ui-sec">
+                    <summary><i class="ph-bold ph-caret-right ui-caret"></i><h2>{{ t('Chế độ xem cốt thép') }}</h2></summary>
                     <div class="space-y-2">
-                        <button @click="toggleRebarOnly" 
-                            :class="isRebarOnly ? 'bg-amber-600 text-white border-amber-500 shadow-lg shadow-amber-600/20' : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border-slate-700/60'"
-                            class="w-full p-2.5 rounded-xl border flex items-center justify-between text-xs transition font-medium">
-                            <div class="flex items-center gap-2">
-                                <i class="ph-bold ph-bounding-box text-base text-amber-400"></i>
-                                <span>{{ t('Chỉ xem thép (Rebar Only)') }}</span>
-                            </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                                :class="isRebarOnly ? 'bg-amber-700 text-white' : 'bg-slate-900 text-slate-400'">
-                                {{ isRebarOnly ? t('BẬT') : t('TẮT') }}
-                            </span>
+                        <button @click="toggleRebarOnly" :aria-pressed="isRebarOnly" class="ui-toggle">
+                            <span class="flex items-center gap-2"><i class="ph-bold ph-bounding-box text-base"></i>{{ t('Chỉ xem thép (Rebar Only)') }}</span>
+                            <span class="ui-pill">{{ isRebarOnly ? t('BẬT') : t('TẮT') }}</span>
                         </button>
-
-                        <button @click="toggleXRayMode" 
-                            :class="isXRayMode ? 'bg-cyan-600/30 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/30' : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border-slate-700/60'"
-                            class="w-full p-2.5 rounded-xl border flex items-center justify-between text-xs transition font-medium">
-                            <div class="flex items-center gap-2">
-                                <i class="ph-bold ph-scan text-base text-cyan-400"></i>
-                                <span>{{ t('Soi thép X-Ray (Làm mờ bê tông)') }}</span>
-                            </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                                :class="isXRayMode ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-400'">
-                                {{ t('Phím X [{0}]', [isXRayMode ? t('BẬT') : t('TẮT')]) }}
-                            </span>
+                        <button @click="toggleXRayMode" :aria-pressed="isXRayMode" class="ui-toggle" :title="t('Phím X')">
+                            <span class="flex items-center gap-2"><i class="ph-bold ph-scan text-base"></i>{{ t('Soi thép X-Ray (Làm mờ bê tông)') }}<kbd class="ui-kbd">X</kbd></span>
+                            <span class="ui-pill">{{ isXRayMode ? t('BẬT') : t('TẮT') }}</span>
                         </button>
-
-                        <button @click="toggleFilterFaultyBars" 
-                            :class="filterFaultyBars ? 'bg-rose-600/30 border-rose-500 text-rose-200' : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border-slate-700/60'"
-                            class="w-full p-2.5 rounded-xl border flex items-center justify-between text-xs transition font-medium">
-                            <div class="flex items-center gap-2">
-                                <i class="ph-bold ph-funnel-simple text-base text-rose-400"></i>
-                                <span>{{ t('Ẩn thanh lỗi kích thước') }}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span v-if="faultyCount > 0" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-300 font-bold">
-                                    {{ t('{0} lỗi', [faultyCount]) }}
-                                </span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                                    :class="filterFaultyBars ? 'bg-rose-600 text-white' : 'bg-slate-900 text-slate-400'">
-                                    {{ filterFaultyBars ? t('Đang ẩn') : t('TẮT') }}
-                                </span>
-                            </div>
+                        <button @click="toggleFilterFaultyBars" :aria-pressed="filterFaultyBars" class="ui-toggle">
+                            <span class="flex items-center gap-2"><i class="ph-bold ph-funnel-simple text-base"></i>{{ t('Ẩn thanh lỗi kích thước') }}</span>
+                            <span class="flex items-center gap-1.5">
+                                <span v-if="faultyCount > 0" class="ui-count ui-count-danger">{{ t('{0} lỗi', [faultyCount]) }}</span>
+                                <span class="ui-pill">{{ filterFaultyBars ? t('Đang ẩn') : t('TẮT') }}</span>
+                            </span>
                         </button>
                     </div>
-                </div>
+                </details>
 
                 <!-- 1.2 HỘP CẮT CROPBOX (MŨI TÊN 6 PHÍA ĐỘC LẬP) -->
-                <div>
-                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                        <i class="ph-bold ph-scissors text-cyan-400"></i> {{ t('Hộp cắt CropBox (Section Box)') }}
-                    </h3>
-                    <div class="space-y-2 bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs">
-                        <button @click="toggleCropBox" 
-                            :class="isCropBoxActive ? 'bg-cyan-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'"
-                            class="w-full p-2 rounded-lg font-medium flex items-center justify-between transition">
-                            <span class="flex items-center gap-1.5">
-                                <i class="ph-bold ph-cube text-cyan-300"></i>
-                                <span>{{ t('Kích hoạt CropBox') }}</span>
-                            </span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded"
-                                :class="isCropBoxActive ? 'bg-cyan-700 text-white' : 'bg-slate-900 text-slate-400'">
-                                {{ isCropBoxActive ? t('ĐANG BẬT') : t('TẮT') }}
-                            </span>
+                <details open class="ui-sec">
+                    <summary><i class="ph-bold ph-caret-right ui-caret"></i><h2>{{ t('Hộp cắt CropBox (Section Box)') }}</h2></summary>
+                    <div class="space-y-2">
+                        <button @click="toggleCropBox" :aria-pressed="isCropBoxActive" class="ui-toggle" :title="t('Phím C')">
+                            <span class="flex items-center gap-2"><i class="ph-bold ph-cube text-base"></i>{{ t('Kích hoạt CropBox') }}<kbd class="ui-kbd">C</kbd></span>
+                            <span class="ui-pill">{{ isCropBoxActive ? t('BẬT') : t('TẮT') }}</span>
                         </button>
-
-                        <div v-show="isCropBoxActive" class="space-y-2 pt-1 border-t border-slate-800/80">
-                            <button @click="toggleOutsideCropEdges"
-                                :aria-pressed="showOutsideCropEdges"
-                                :class="showOutsideCropEdges ? 'bg-cyan-600/30 border-cyan-400 text-cyan-200' : 'bg-slate-800 border-slate-700 text-slate-300'"
-                                class="w-full p-2 rounded-lg border flex items-center justify-between transition">
+                        <div v-show="isCropBoxActive" class="space-y-2 text-xs">
+                            <button @click="toggleOutsideCropEdges" :aria-pressed="showOutsideCropEdges" class="ui-toggle">
                                 <span>{{ t('Hiện viền ngoài CropBox') }}</span>
-                                <span class="text-[10px] font-bold">{{ showOutsideCropEdges ? t('BẬT') : t('TẮT') }}</span>
+                                <span class="ui-pill">{{ showOutsideCropEdges ? t('BẬT') : t('TẮT') }}</span>
                             </button>
-                            <button @click="cropToSelectedObjects" 
-                                class="w-full p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 flex items-center justify-center gap-1.5 font-medium transition"
-                                :title="t('Thu nhỏ CropBox ôm sát nhóm đối tượng đang chọn')">
-                                <i class="ph-bold ph-corners-in"></i>
-                                <span>{{ t('Crop quanh đối tượng chọn') }}</span>
-                            </button>
-
-                            <button @click="resetCropBoxToModel" 
-                                class="w-full p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center justify-center gap-1.5 font-medium transition">
-                                <i class="ph-bold ph-arrow-counter-clockwise"></i>
-                                <span>{{ t('Reset CropBox toàn mô hình') }}</span>
-                            </button>
-
-                            <p class="text-[10px] text-cyan-300/80 leading-relaxed bg-cyan-950/40 p-2 rounded border border-cyan-800/40"
-                                v-html="'<i class=\'ph-bold ph-info\'></i> ' + t('Nhấp trực tiếp vào 1 trong <strong>6 mũi tên</strong> trên bề mặt của hộp để kéo mặt đó độc lập (mặt đối diện giữ nguyên vị trí).')"></p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button @click="cropToSelectedObjects"
+                                    class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 font-medium transition"
+                                    :title="t('Thu nhỏ CropBox ôm sát nhóm đối tượng đang chọn')">
+                                    <i class="ph-bold ph-corners-in"></i><span>{{ t('Crop quanh đối tượng chọn') }}</span>
+                                </button>
+                                <button @click="resetCropBoxToModel"
+                                    class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 font-medium transition">
+                                    <i class="ph-bold ph-arrow-counter-clockwise"></i><span>{{ t('Reset CropBox toàn mô hình') }}</span>
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed"
+                                v-html="t('Nhấp trực tiếp vào 1 trong <strong>6 mũi tên</strong> trên bề mặt của hộp để kéo mặt đó độc lập (mặt đối diện giữ nguyên vị trí).')"></p>
                         </div>
                     </div>
-                </div>
+                </details>
 
-                <!-- 1.3 Môi trường, Hình chiếu & Màu nền -->
-                <div>
-                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                        <i class="ph-bold ph-desktop text-blue-400"></i> {{ t('Không gian & Góc chiếu') }}
-                    </h3>
-                    <div class="space-y-2 text-xs">
-                        <!-- Chuyển đổi Perspective / Orthographic -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-800 bg-slate-950/60">
-                            <div>
-                                <span class="font-medium text-slate-200 block">{{ t('Chế độ góc chiếu (Camera)') }}</span>
-                                <span class="text-[10px] text-slate-400">{{ isOrthographic ? t('Trực giao không biến dạng (Orthographic)') : t('Phối cảnh chiều sâu (Perspective)') }}</span>
-                            </div>
-                            <button @click="toggleCameraProjection"
-                                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition"
-                                :class="isOrthographic ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700'">
-                                {{ isOrthographic ? t('Trực giao') : t('Phối cảnh') }}
-                            </button>
-                        </div>
-
-                        <!-- Chọn màu nền View 3D: Sáng (Light) / Tối (Dark) -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-800 bg-slate-950/60">
-                            <div>
-                                <span class="font-medium text-slate-200 block">{{ t('Màu nền View 3D') }}</span>
-                                <span class="text-[10px] text-slate-400">{{ isLightBackground ? t('Nền sáng chuẩn kỹ thuật (Slate 100)') : t('Nền tối dịu mắt (Slate 900)') }}</span>
-                            </div>
-                            <div class="flex gap-1">
-                                <button @click="setBackgroundTheme(true)"
-                                    :class="isLightBackground ? 'bg-blue-600 text-white font-bold' : 'bg-slate-800 text-slate-400'"
-                                    class="px-2 py-1 rounded text-[11px] transition">
-                                    {{ t('Sáng') }}
-                                </button>
-                                <button @click="setBackgroundTheme(false)"
-                                    :class="!isLightBackground ? 'bg-blue-600 text-white font-bold' : 'bg-slate-800 text-slate-400'"
-                                    class="px-2 py-1 rounded text-[11px] transition">
-                                    {{ t('Tối') }}
-                                </button>
+                <!-- 1.3 Camera, nền, viền & lưới -->
+                <details open class="ui-sec">
+                    <summary><i class="ph-bold ph-caret-right ui-caret"></i><h2>{{ t('Không gian & Góc chiếu') }}</h2></summary>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">{{ t('Chế độ góc chiếu (Camera)') }}</span>
+                            <div class="ui-seg grid grid-cols-2 w-40 shrink-0">
+                                <button type="button" :aria-pressed="!isOrthographic" @click="isOrthographic && toggleCameraProjection()">{{ t('Phối cảnh') }}</button>
+                                <button type="button" :aria-pressed="isOrthographic" @click="!isOrthographic && toggleCameraProjection()">{{ t('Trực giao') }}</button>
                             </div>
                         </div>
-
-                        <!-- Lưới mặt sàn & Viền mép -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">{{ t('Màu nền View 3D') }}</span>
+                            <div class="ui-seg grid grid-cols-2 w-40 shrink-0">
+                                <button type="button" :aria-pressed="isLightBackground" @click="setBackgroundTheme(true)">{{ t('Sáng') }}</button>
+                                <button type="button" :aria-pressed="!isLightBackground" @click="setBackgroundTheme(false)">{{ t('Tối') }}</button>
+                            </div>
+                        </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <button @click="toggleEdges" 
-                                :class="showEdges ? 'bg-amber-600/30 border-amber-400 text-amber-200' : 'bg-slate-800/80 border-slate-700/60 text-slate-300'"
-                                class="p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition">
-                                <i class="ph-bold ph-bounding-box text-lg text-amber-400"></i>
-                                <span class="font-medium">{{ t('Viền đen mỏng') }}</span>
-                                <span class="text-[10px] text-slate-500">{{ showEdges ? t('BẬT') : t('TẮT') }}</span>
+                            <button @click="toggleEdges" :aria-pressed="showEdges" class="ui-toggle">
+                                <span class="flex items-center gap-1.5"><i class="ph-bold ph-bounding-box"></i>{{ t('Viền đen mỏng') }}</span>
+                                <span class="ui-pill">{{ showEdges ? t('BẬT') : t('TẮT') }}</span>
                             </button>
-
-                            <button @click="toggleGrid" 
-                                :class="showGrid ? 'bg-blue-600/30 border-blue-400 text-blue-300' : 'bg-slate-800/80 border-slate-700/60 text-slate-300'"
-                                class="p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition">
-                                <i class="ph-bold ph-grid-four text-lg text-blue-400"></i>
-                                <span class="font-medium">{{ t('Lưới mặt sàn') }}</span>
-                                <span class="text-[10px] text-slate-500">{{ showGrid ? t('BẬT') : t('TẮT') }}</span>
+                            <button @click="toggleGrid" :aria-pressed="showGrid" class="ui-toggle">
+                                <span class="flex items-center gap-1.5"><i class="ph-bold ph-grid-four"></i>{{ t('Lưới mặt sàn') }}</span>
+                                <span class="ui-pill">{{ showGrid ? t('BẬT') : t('TẮT') }}</span>
                             </button>
-                        </div>
-
-                        <!-- Ngưỡng góc nếp gấp: viền hiển thị và cạnh bắt điểm khi đo (áp dụng khi thả thanh kéo) -->
-                        <div class="p-2.5 rounded-xl border border-slate-800 bg-slate-950/60 space-y-2.5">
-                            <div>
-                                <div class="flex justify-between text-slate-300 text-[11px] mb-1">
-                                    <span>{{ t('Viền nếp gấp: góc tối thiểu') }}</span>
-                                    <span class="font-mono text-amber-400">{{ modelEdgeAngleDeg }}°</span>
-                                </div>
-                                <input type="range" min="1" max="45" step="1" v-model.number="modelEdgeAngleDeg" @change="applyModelEdgeAngle"
-                                    class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-slate-300 text-[11px] mb-1">
-                                    <span>{{ t('Bắt cạnh khi đo: góc tối thiểu') }}</span>
-                                    <span class="font-mono text-red-400">{{ snapEdgeAngleDeg }}°</span>
-                                </div>
-                                <input type="range" min="1" max="45" step="1" v-model.number="snapEdgeAngleDeg" @change="applySnapEdgeAngle"
-                                    class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-red-500">
-                            </div>
-                            <p class="text-[10px] leading-relaxed text-slate-500">{{ t('Góc nhỏ: thấy/bắt được cả nếp gấp nhẹ (đổi dốc sàn), nhưng mặt cong hiện thêm sọc. Góc lớn: chỉ cạnh gấp rõ.') }}</p>
                         </div>
                     </div>
-                </div>
+                </details>
 
-                <!-- 1.4 Chiếu sáng kiến trúc & Tối ưu hóa file nặng -->
-                <div>
-                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                        <i class="ph-bold ph-sun text-amber-400"></i> {{ t('Chiếu sáng & Hiệu năng cao') }}
-                    </h3>
-                    <div class="space-y-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs">
-                        <button @click="toggleFlatShading" :aria-pressed="isFlatShading"
-                            :class="isFlatShading ? 'bg-emerald-600/30 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-700 text-slate-300'"
-                            class="w-full p-2 rounded-lg border flex items-center justify-between transition"
+                <!-- 1.4 Ngưỡng góc nếp gấp: viền hiển thị và cạnh bắt điểm khi đo (áp dụng khi thả thanh kéo) -->
+                <details class="ui-sec">
+                    <summary><i class="ph-bold ph-caret-right ui-caret"></i><h2>{{ t('Viền nếp gấp & bắt cạnh') }}</h2></summary>
+                    <div class="space-y-2.5">
+                        <div>
+                            <div class="flex justify-between text-slate-300 text-[11px] mb-1">
+                                <span>{{ t('Viền nếp gấp: góc tối thiểu') }}</span>
+                                <span class="font-mono text-slate-100">{{ modelEdgeAngleDeg }}°</span>
+                            </div>
+                            <input type="range" min="1" max="45" step="1" v-model.number="modelEdgeAngleDeg" @change="applyModelEdgeAngle"
+                                class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-300 text-[11px] mb-1">
+                                <span>{{ t('Bắt cạnh khi đo: góc tối thiểu') }}</span>
+                                <span class="font-mono text-slate-100">{{ snapEdgeAngleDeg }}°</span>
+                            </div>
+                            <input type="range" min="1" max="45" step="1" v-model.number="snapEdgeAngleDeg" @change="applySnapEdgeAngle"
+                                class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500">
+                        </div>
+                        <p class="text-[11px] leading-relaxed text-slate-400">{{ t('Góc nhỏ: thấy/bắt được cả nếp gấp nhẹ (đổi dốc sàn), nhưng mặt cong hiện thêm sọc. Góc lớn: chỉ cạnh gấp rõ.') }}</p>
+                    </div>
+                </details>
+
+                <!-- 1.5 Chiếu sáng & giảm tải -->
+                <details class="ui-sec">
+                    <summary><i class="ph-bold ph-caret-right ui-caret"></i><h2>{{ t('Chiếu sáng & Hiệu năng cao') }}</h2></summary>
+                    <div class="space-y-3 text-xs">
+                        <button @click="toggleFlatShading" :aria-pressed="isFlatShading" class="ui-toggle"
                             :title="t('Dùng vật liệu không tính ánh sáng để giảm tải GPU')">
                             <span>{{ t('Bề mặt đơn giản (giảm tải)') }}</span>
-                            <span>{{ isFlatShading ? t('BẬT') : t('TẮT') }}</span>
+                            <span class="ui-pill">{{ isFlatShading ? t('BẬT') : t('TẮT') }}</span>
                         </button>
-                        <p class="text-[10px] text-slate-400">{{ t('Bỏ hiệu ứng ánh sáng trên cấu kiện; màu sắc vẫn được giữ lại.') }}</p>
+                        <p class="text-[11px] text-slate-400">{{ t('Bỏ hiệu ứng ánh sáng trên cấu kiện; màu sắc vẫn được giữ lại.') }}</p>
                         <div>
                             <span class="text-[11px] text-slate-300 block mb-1">{{ t('Góc chiếu đổ bóng:') }}</span>
-                            <div class="grid grid-cols-3 gap-1">
-                                <button @click="setLightAngle('morning')" 
-                                    :class="lightPreset === 'morning' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'"
-                                    class="py-1 rounded text-[11px] font-medium transition text-center">
-                                    {{ t('Sáng sớm') }}
-                                </button>
-                                <button @click="setLightAngle('noon')" 
-                                    :class="lightPreset === 'noon' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'"
-                                    class="py-1 rounded text-[11px] font-medium transition text-center">
-                                    {{ t('Chính ngọ') }}
-                                </button>
-                                <button @click="setLightAngle('isometric')" 
-                                    :class="lightPreset === 'isometric' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'"
-                                    class="py-1 rounded text-[11px] font-medium transition text-center">
-                                    {{ t('Vát 45°') }}
-                                </button>
+                            <div class="ui-seg grid grid-cols-3">
+                                <button type="button" :aria-pressed="lightPreset === 'morning'" @click="setLightAngle('morning')">{{ t('Sáng sớm') }}</button>
+                                <button type="button" :aria-pressed="lightPreset === 'noon'" @click="setLightAngle('noon')">{{ t('Chính ngọ') }}</button>
+                                <button type="button" :aria-pressed="lightPreset === 'isometric'" @click="setLightAngle('isometric')">{{ t('Vát 45°') }}</button>
                             </div>
                         </div>
-
                         <div>
                             <div class="flex justify-between text-slate-300 text-[11px] mb-1">
                                 <span>{{ t('Cường độ sáng (Exposure)') }}</span>
-                                <span class="font-mono text-blue-400">{{ lightExposure.toFixed(2) }}</span>
+                                <span class="font-mono text-slate-100">{{ lightExposure.toFixed(2) }}</span>
                             </div>
                             <input type="range" min="0.8" max="2.5" step="0.05" v-model.number="lightExposure" @input="updateLighting"
-                                class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500">
-                        </div>
-
-                        <div class="p-2 rounded-lg bg-emerald-950/40 border border-emerald-800/40 text-[10px] text-emerald-300">
-                            <i class="ph-bold ph-lightning"></i> <span v-html="t('<strong>Đã tối ưu hóa file nặng:</strong> Tắt bóng đổ thời gian thực, tái sử dụng vật liệu dùng chung & tự động bỏ qua viền nét với cấu kiện nhỏ để đạt 60 FPS mượt mà.')"></span>
+                                class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500">
                         </div>
                     </div>
-                </div>
-
-                <!-- Thống kê tổng quan -->
-                <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-800 text-xs space-y-2 text-slate-400">
-                    <div class="flex justify-between">
-                        <span>{{ t('Đang chọn:') }}</span>
-                        <strong class="text-amber-400 font-mono">{{ t('{0} đối tượng', [selectedMeshes.length]) }}</strong>
-                    </div>
-                    <div class="pt-2 border-t border-slate-800/80 space-y-1 text-[11px]">
-                        <p class="text-slate-300 font-medium">{{ t('Thao tác thông minh:') }}</p>
-                        <p v-html="t('<strong class=\'text-amber-400\'>Viền chọn:</strong> Mỗi đối tượng được chọn có một viền nét đứt riêng, luôn hiển thị trên mô hình')"></p>
-                        <p v-html="t('<strong class=\'text-blue-400\'>Pan chuột giữa:</strong> Nhấn giữ chuột giữa rê để pan không trôi')"></p>
-                    </div>
-                </div>
+                </details>
 
             </div>
 
@@ -615,42 +541,42 @@
 
                     <div class="grid grid-cols-4 gap-1 p-1 bg-slate-900 rounded-lg border border-slate-800 text-[11px]">
                         <button @click="groupCriterion = 'pos'" @contextmenu.prevent="openGroupTabMenu($event, 'pos')" :title="t('Chuột phải: tô màu model theo nhóm')" 
-                            :class="groupCriterion === 'pos' ? 'bg-amber-600 text-white font-bold' : 'text-slate-400 hover:text-white'"
+                            :class="groupCriterion === 'pos' ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:text-white'"
                             class="py-1 rounded transition text-center truncate">
                             <i v-if="groupColorScheme === 'pos'" class="ph-fill ph-palette mr-0.5"></i>{{ t('Pos Thép') }}
                         </button>
                         <button @click="groupCriterion = 'name'" @contextmenu.prevent="openGroupTabMenu($event, 'name')" :title="t('Chuột phải: tô màu model theo nhóm')" 
-                            :class="groupCriterion === 'name' ? 'bg-blue-600 text-white font-bold' : 'text-slate-400 hover:text-white'"
+                            :class="groupCriterion === 'name' ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:text-white'"
                             class="py-1 rounded transition text-center truncate">
                             <i v-if="groupColorScheme === 'name'" class="ph-fill ph-palette mr-0.5"></i>{{ t('Tên (Name)') }}
                         </button>
                         <button @click="groupCriterion = 'objectType'" @contextmenu.prevent="openGroupTabMenu($event, 'objectType')" :title="t('Chuột phải: tô màu model theo nhóm')" 
-                            :class="groupCriterion === 'objectType' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white'"
+                            :class="groupCriterion === 'objectType' ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:text-white'"
                             class="py-1 rounded transition text-center truncate">
                             <i v-if="groupColorScheme === 'objectType'" class="ph-fill ph-palette mr-0.5"></i>{{ t('ObjType') }}
                         </button>
                         <button @click="groupCriterion = 'entity'" @contextmenu.prevent="openGroupTabMenu($event, 'entity')" :title="t('Chuột phải: tô màu model theo nhóm')" 
-                            :class="groupCriterion === 'entity' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-400 hover:text-white'"
+                            :class="groupCriterion === 'entity' ? 'bg-blue-600 text-white font-semibold' : 'text-slate-400 hover:text-white'"
                             class="py-1 rounded transition text-center truncate">
                             <i v-if="groupColorScheme === 'entity'" class="ph-fill ph-palette mr-0.5"></i>{{ t('IFC Type') }}
                         </button>
                     </div>
 
                     <div class="relative">
-                        <i class="ph-bold ph-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <i class="ph-bold ph-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                         <input type="text" v-model="groupSearchQuery" :placeholder="t('Tìm kiếm trong nhóm...')" 
-                            class="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                            class="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-blue-500">
                     </div>
                 </div>
 
                 <div ref="groupListContainer" class="flex-1 overflow-y-auto p-2 space-y-1.5">
-                    <div v-for="grp in filteredGroups" :key="grp.id" 
-                        class="rounded-lg border transition-all text-xs overflow-hidden"
-                        :class="[
-                            grp.visible ? 'border-slate-800/80 bg-slate-800/30' : 'border-slate-800/40 bg-slate-900/40 opacity-50',
-                            grp.isRebarGroup ? 'border-l-4 border-l-amber-500' : ''
-                        ]">
-                        <div class="flex items-center justify-between p-2 hover:bg-slate-800/60 cursor-pointer"
+                    <!-- Không dùng overflow-hidden ở thẻ nhóm: nó làm hỏng position: sticky của tiêu đề -->
+                    <div v-for="grp in filteredGroups" :key="grp.id"
+                        class="rounded-lg border transition-all text-xs"
+                        :class="grp.visible ? 'border-slate-700/80 bg-slate-800/80' : 'border-slate-700/50 bg-slate-800/40 opacity-60'">
+                        <!-- Tiêu đề nhóm dính ở đầu danh sách khi cuộn giữa nhóm dài; hết nhóm thì bị nhóm sau đẩy lên -->
+                        <div data-group-header class="sticky top-0 z-10 flex items-center justify-between p-2 bg-slate-800 hover:bg-slate-700 cursor-pointer"
+                            :class="grp.expanded ? 'rounded-t-lg border-b border-slate-700/80 shadow-[0_4px_6px_-2px_rgba(2,6,23,0.6)]' : 'rounded-lg'"
                             @click="grp.expanded = !grp.expanded"
                             @dblclick.stop="zoomToGroup(grp)"
                             @mouseenter="onGroupMouseEnter(grp)"
@@ -662,9 +588,9 @@
                                 <div class="truncate">
                                     <div class="font-semibold text-slate-200 flex items-center gap-1 truncate" :title="grp.name">
                                         <span class="truncate">{{ t(grp.name) }}</span>
-                                        <span v-if="grp.isRebarGroup" class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold shrink-0">{{ t('Thép') }}</span>
+                                        <span v-if="grp.isRebarGroup" class="text-[11px] px-1 py-px rounded bg-slate-700 text-slate-200 font-semibold shrink-0">{{ t('Thép') }}</span>
                                     </div>
-                                    <div class="text-[10px] text-slate-400 truncate">{{ t(grp.subText) }}</div>
+                                    <div class="text-[11px] text-slate-400 truncate">{{ t(grp.subText) }}</div>
                                 </div>
                             </div>
 
@@ -673,44 +599,44 @@
                                     class="p-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-700/60 transition">
                                     <i class="ph-bold ph-check-square"></i>
                                 </button>
-                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] font-mono text-slate-300">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-950/70 text-[11px] font-mono text-slate-200">
                                     {{ grp.count }}
                                 </span>
                                 <button @click.stop="toggleSingleGroupVisibility(grp)" 
                                     :title="grp.visible ? t('Ẩn nhóm này') : t('Hiện nhóm này')"
-                                    :class="grp.visible ? 'text-blue-400 hover:text-blue-300' : 'text-slate-500 hover:text-slate-300'"
+                                    :class="grp.visible ? 'text-blue-400 hover:text-blue-300' : 'text-slate-400 hover:text-slate-300'"
                                     class="p-1 rounded hover:bg-slate-700/60 transition">
                                     <i :class="grp.visible ? 'ph-bold ph-eye' : 'ph-bold ph-eye-slash'" class="text-sm"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <div v-if="grp.expanded" class="bg-slate-950/60 border-t border-slate-800/80 divide-y divide-slate-800/40">
+                        <div v-if="grp.expanded" class="bg-slate-950/60 rounded-b-lg overflow-hidden divide-y divide-slate-800/40">
                             <div v-for="mesh in grp.objects" :key="mesh.uuid" :data-mesh-uuid="mesh.uuid"
                                 @click.stop="onItemClick(mesh, $event)"
                                 @dblclick.stop="onItemDblClick(mesh)"
                                 @mouseenter="onItemMouseEnter(mesh)"
                                 @mouseleave="onItemMouseLeave(mesh)"
                                 :class="[
-                                    isMeshPendingRemoval(mesh) ? 'opacity-40 pointer-events-none text-slate-500' : (isMeshSelected(mesh) ? 'bg-amber-500/20 text-amber-200 border-l-2 border-l-amber-400' : 'hover:bg-slate-800/40 text-slate-300'),
+                                    isMeshPendingRemoval(mesh) ? 'opacity-40 pointer-events-none text-slate-400' : (isMeshSelected(mesh) ? 'bg-amber-500/20 text-amber-100' : 'hover:bg-slate-800/40 text-slate-300'),
                                     isMeshManuallyHidden(mesh) ? 'opacity-40' : ''
                                 ]"
                                 class="pl-8 pr-3 py-1.5 flex items-center justify-between text-[11px] cursor-pointer transition select-none">
                                 <div class="truncate flex items-center gap-1.5">
-                                    <span class="font-mono text-[10px] text-slate-500">#{{ mesh.userData.expressID }}</span>
+                                    <span class="font-mono text-[11px] text-slate-400">#{{ mesh.userData.expressID }}</span>
                                     <span class="truncate">{{ mesh.userData.name || t('Chưa đặt tên') }}</span>
-                                    <span v-if="isMeshManuallyHidden(mesh)" class="shrink-0 rounded bg-slate-700 px-1 text-[9px] text-slate-400">{{ t('Ẩn') }}</span>
-                                    <span v-if="isMeshPendingRemoval(mesh)" class="shrink-0 rounded bg-rose-900/60 px-1 text-[9px] text-rose-300">{{ t('Đã xóa') }}</span>
+                                    <span v-if="isMeshManuallyHidden(mesh)" class="shrink-0 rounded bg-slate-700 px-1 text-[11px] text-slate-400">{{ t('Ẩn') }}</span>
+                                    <span v-if="isMeshPendingRemoval(mesh)" class="shrink-0 rounded bg-rose-900/60 px-1 text-[11px] text-rose-300">{{ t('Đã xóa') }}</span>
                                 </div>
-                                <span v-if="mesh.userData.sourceFileName" class="max-w-20 truncate text-[9px] text-slate-500" :title="mesh.userData.sourceFileName">{{ mesh.userData.sourceFileName }}</span>
-                                <span v-if="mesh.userData.tag" class="text-[10px] font-mono text-amber-400/80 shrink-0 ml-1">
+                                <span v-if="mesh.userData.sourceFileName" class="max-w-20 truncate text-[11px] text-slate-400" :title="mesh.userData.sourceFileName">{{ mesh.userData.sourceFileName }}</span>
+                                <span v-if="mesh.userData.tag" class="text-[11px] font-mono text-amber-400/80 shrink-0 ml-1">
                                     {{ mesh.userData.tag }}
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <div v-if="filteredGroups.length === 0" class="p-6 text-center text-xs text-slate-500">
+                    <div v-if="filteredGroups.length === 0" class="p-6 text-center text-xs text-slate-400">
                         {{ t('Không có nhóm nào phù hợp.') }}
                     </div>
                 </div>
@@ -720,30 +646,30 @@
             <div v-if="showBarScheduleTab" v-show="leftActiveTab === 'schedule'" class="flex-1 flex flex-col overflow-hidden">
                 <div class="p-3 border-b border-slate-800 bg-slate-950/40 space-y-2">
                     <div>
-                        <h3 class="text-xs font-bold text-orange-300 flex items-center gap-2"><i class="ph-bold ph-table"></i> {{ t('Bảng thống kê thép') }}</h3>
-                        <p class="mt-1 text-[10px] leading-relaxed text-slate-400">{{ t('Gom thép theo Pos và đường kính. Chiều dài lấy từ BarLength trong IFC, thiếu thì tính từ hình học (≈). Click một hàng để chọn và zoom, Ctrl+click để thêm vào vùng chọn.') }}</p>
+                        <h2 class="text-xs font-bold text-slate-200 flex items-center gap-2"><i class="ph-bold ph-table"></i> {{ t('Bảng thống kê thép') }}</h2>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-400">{{ t('Gom thép theo Pos và đường kính. Chiều dài lấy từ BarLength trong IFC, thiếu thì tính từ hình học (≈). Click một hàng để chọn và zoom, Ctrl+click để thêm vào vùng chọn.') }}</p>
                     </div>
-                    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-300">
+                    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-300">
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" v-model="barScheduleVisibleOnly" class="accent-orange-500"> {{ t('Chỉ thép đang hiện') }}</label>
                         <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" v-model="barScheduleSplitByFile" class="accent-orange-500"> {{ t('Tách theo file') }}</label>
                     </div>
                     <div class="grid grid-cols-3 gap-1.5">
                         <button @click="computeBarSchedule" :disabled="isLoading"
-                            class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-semibold flex items-center justify-center gap-1 disabled:opacity-40">
+                            class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1 disabled:opacity-40">
                             <i class="ph-bold ph-arrows-clockwise"></i> {{ t('Lập lại') }}
                         </button>
                         <button @click="exportBarScheduleCsv" :disabled="isLoading || !barScheduleRows.length"
-                            class="p-1.5 rounded-lg bg-orange-700 hover:bg-orange-600 text-white text-[10px] font-semibold flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+                            class="p-1.5 rounded-lg bg-orange-700 hover:bg-orange-600 text-white text-[11px] font-semibold flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
                             <i class="ph-bold ph-file-csv"></i> CSV
                         </button>
                         <button @click="exportBarScheduleExcel" :disabled="isLoading || !barScheduleRows.length"
-                            class="p-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+                            class="p-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
                             <i class="ph-bold ph-microsoft-excel-logo"></i> Excel
                         </button>
                     </div>
                 </div>
                 <div class="flex-1 overflow-auto">
-                    <table v-if="barScheduleRows.length" class="w-full text-[10px] tabular-nums">
+                    <table v-if="barScheduleRows.length" class="w-full text-[11px] tabular-nums">
                         <thead class="sticky top-0 bg-slate-900 text-slate-400 z-10">
                             <tr class="border-b border-slate-800">
                                 <th v-if="barScheduleSplitByFile" class="px-2 py-1.5 text-left font-semibold">{{ t('File') }}</th>
@@ -759,12 +685,12 @@
                             <tr v-for="row in barScheduleRows" :key="row.key" @click="selectBarScheduleRow(row, $event)"
                                 class="border-b border-slate-800/60 cursor-pointer hover:bg-orange-950/40 text-slate-200">
                                 <td v-if="barScheduleSplitByFile" class="px-2 py-1 max-w-[90px] truncate text-slate-400" :title="row.file">{{ row.file }}</td>
-                                <td class="px-2 py-1 font-semibold" :class="row.pos ? 'text-orange-200' : 'text-slate-500 italic'">{{ row.pos || t('(không Pos)') }}</td>
+                                <td class="px-2 py-1 font-semibold" :class="row.pos ? 'text-orange-200' : 'text-slate-400 italic'">{{ row.pos || t('(không Pos)') }}</td>
                                 <td class="px-1 py-1 text-right">{{ row.diameter || '?' }}</td>
                                 <td class="px-1 py-1 text-right">{{ row.count }}</td>
                                 <td class="px-1 py-1 text-right" :class="row.lengthVaries ? 'text-amber-300' : ''"
                                     :title="row.lengthVaries ? t('Cùng Pos nhưng chiều dài khác nhau') : (row.estimated ? t('Tính từ hình học') : 'IFC BarLength')">
-                                    <span v-if="row.estimated" class="text-slate-500">≈</span>{{ formatScheduleLength(row) }}
+                                    <span v-if="row.estimated" class="text-slate-400">≈</span>{{ formatScheduleLength(row) }}
                                 </td>
                                 <td class="px-1 py-1 text-right">{{ row.totalLength.toFixed(2) }}</td>
                                 <td class="px-2 py-1 text-right font-semibold">{{ row.weight.toFixed(2) }}</td>
@@ -772,9 +698,9 @@
                         </tbody>
                     </table>
                     <div v-if="barScheduleRows.length" class="p-2 space-y-1">
-                        <div class="text-[10px] font-semibold text-slate-400 px-1 pt-1">{{ t('Theo đường kính') }}</div>
+                        <div class="text-[11px] font-semibold text-slate-400 px-1 pt-1">{{ t('Theo đường kính') }}</div>
                         <div v-for="item in barScheduleDiameters" :key="item.diameter"
-                            class="flex items-center justify-between rounded border border-slate-800 bg-slate-800/30 px-2 py-1 text-[10px] tabular-nums">
+                            class="flex items-center justify-between rounded border border-slate-700/80 bg-slate-800/80 px-2 py-1 text-[11px] tabular-nums">
                             <span class="font-semibold text-slate-200">Ø{{ item.diameter || '?' }}</span>
                             <span class="text-slate-400">{{ item.count }} {{ t('thanh') }} · {{ item.totalLength.toFixed(1) }} m</span>
                             <span class="font-semibold text-slate-100">{{ item.weight.toFixed(1) }} kg</span>
@@ -785,7 +711,7 @@
                             <span class="text-white">{{ barScheduleTotals.weight.toFixed(1) }} kg</span>
                         </div>
                     </div>
-                    <p v-if="!barScheduleRows.length" class="p-5 text-center text-xs text-slate-500">{{ t('Không có thanh thép nào để thống kê.') }}</p>
+                    <p v-if="!barScheduleRows.length" class="p-5 text-center text-xs text-slate-400">{{ t('Không có thanh thép nào để thống kê.') }}</p>
                 </div>
             </div>
 
@@ -802,12 +728,12 @@
                         class="flex items-center justify-between gap-2 p-2 rounded-lg border border-rose-900/50 bg-rose-950/20 text-xs">
                         <div class="min-w-0">
                             <div class="truncate text-slate-200">{{ item.name || t('Chưa đặt tên') }}</div>
-                            <div class="text-[10px] text-slate-500">#{{ item.expressID }} · {{ item.type }} · {{ item.fileName }}</div>
+                            <div class="text-[11px] text-slate-400">#{{ item.expressID }} · {{ item.type }} · {{ item.fileName }}</div>
                         </div>
                         <button @click="restoreRemovedItem(item.key)" :title="t('Hoàn tác xóa')"
                             class="shrink-0 p-1 text-slate-400 hover:text-emerald-400"><i class="ph-bold ph-arrow-counter-clockwise"></i></button>
                     </div>
-                    <p v-if="deletedItems.length === 0" class="p-5 text-center text-xs text-slate-500">{{ t('Chưa có đối tượng nào được đánh dấu xóa.') }}</p>
+                    <p v-if="deletedItems.length === 0" class="p-5 text-center text-xs text-slate-400">{{ t('Chưa có đối tượng nào được đánh dấu xóa.') }}</p>
                 </div>
             </div>
 
@@ -821,11 +747,11 @@
                 </div>
                 <div class="flex-1 overflow-y-auto p-2 space-y-1">
                     <div v-for="item in visibleExportItems" :key="item.key"
-                        class="p-2 rounded-lg border border-slate-800 bg-slate-800/30 text-xs">
+                        class="p-2 rounded-lg border border-slate-700/80 bg-slate-800/80 text-xs">
                         <div class="truncate text-slate-200">{{ item.name || t('Chưa đặt tên') }}</div>
-                        <div class="text-[10px] text-slate-500">#{{ item.expressID }} · {{ item.type }} · {{ item.fileName }}</div>
+                        <div class="text-[11px] text-slate-400">#{{ item.expressID }} · {{ item.type }} · {{ item.fileName }}</div>
                     </div>
-                    <p v-if="visibleExportItems.length === 0" class="p-5 text-center text-xs text-slate-500">{{ t('Không có cấu kiện nào đang hiển thị.') }}</p>
+                    <p v-if="visibleExportItems.length === 0" class="p-5 text-center text-xs text-slate-400">{{ t('Không có cấu kiện nào đang hiển thị.') }}</p>
                 </div>
             </div>
 
@@ -844,17 +770,17 @@
                 </div>
                 <div class="flex-1 overflow-y-auto p-2 space-y-1.5">
                     <div v-for="source in sourceFiles" :key="source.id"
-                        class="rounded-lg border border-slate-800 bg-slate-800/30 text-xs overflow-hidden">
+                        class="rounded-lg border border-slate-700/80 bg-slate-800/80 text-xs overflow-hidden">
                         <div class="flex items-center gap-1.5 p-2">
                             <button @click="toggleSourceVisibility(source)" :title="source.visible ? t('Ẩn file trên view 3D') : t('Hiện file trên view 3D')"
-                                :class="source.visible ? 'text-cyan-400 hover:text-cyan-300' : 'text-slate-500 hover:text-slate-300'"
+                                :class="source.visible ? 'text-cyan-400 hover:text-cyan-300' : 'text-slate-400 hover:text-slate-300'"
                                 class="shrink-0 p-1 rounded hover:bg-slate-700/60">
                                 <i :class="source.visible ? 'ph-bold ph-eye' : 'ph-bold ph-eye-slash'"></i>
                             </button>
                             <div class="min-w-0 flex-1">
                                 <div class="truncate text-slate-200" :title="source.name">{{ source.name }}</div>
-                                <div class="text-[10px] text-cyan-300/80 truncate" :title="source.schemaName">{{ t('Schema: {0} · {1} loại', [source.schemaName, source.schemaRows.length]) }}</div>
-                                <div class="text-[10px] text-slate-500">{{ t('{0} đối tượng · {1} thép', [source.meshCount, source.rebarCount]) }}</div>
+                                <div class="text-[11px] text-cyan-300/80 truncate" :title="source.schemaName">{{ t('Schema: {0} · {1} loại', [source.schemaName, source.schemaRows.length]) }}</div>
+                                <div class="text-[11px] text-slate-400">{{ t('{0} đối tượng · {1} thép', [source.meshCount, source.rebarCount]) }}</div>
                             </div>
                             <button @click.stop="source.schemaExpanded = !source.schemaExpanded" :title="t('Xem cấu trúc schema')"
                                 class="shrink-0 p-1 rounded text-slate-400 hover:text-cyan-300 hover:bg-slate-700/60">
@@ -866,38 +792,38 @@
                             </button>
                         </div>
                         <div v-if="source.schemaExpanded" class="max-h-36 overflow-y-auto border-t border-slate-800/80 bg-slate-950/40 px-3 py-2 space-y-1">
-                            <div v-for="row in source.schemaRows" :key="row.type" class="flex items-center justify-between gap-2 text-[10px]">
+                            <div v-for="row in source.schemaRows" :key="row.type" class="flex items-center justify-between gap-2 text-[11px]">
                                 <span class="truncate font-mono text-slate-400">{{ row.type }}</span>
                                 <span class="shrink-0 font-mono text-slate-300">{{ row.count }}</span>
                             </div>
-                            <p v-if="source.schemaRows.length === 0" class="text-[10px] text-slate-500">{{ t('Không có entity 3D.') }}</p>
+                            <p v-if="source.schemaRows.length === 0" class="text-[11px] text-slate-400">{{ t('Không có entity 3D.') }}</p>
                         </div>
                     </div>
-                    <p v-if="sourceFiles.length === 0" class="p-5 text-center text-xs text-slate-500">{{ t('Chưa có file IFC nào được mở.') }}</p>
+                    <p v-if="sourceFiles.length === 0" class="p-5 text-center text-xs text-slate-400">{{ t('Chưa có file IFC nào được mở.') }}</p>
                 </div>
             </div>
 
             <div v-show="leftActiveTab === 'transport'" class="flex-1 flex flex-col overflow-hidden">
                 <div class="flex-1 overflow-y-auto p-3 space-y-3">
-                    <p class="rounded-lg border border-sky-900/60 bg-sky-950/30 px-3 py-2 text-[10px] leading-relaxed text-sky-200">
+                    <p class="rounded-lg border border-sky-900/60 bg-sky-950/30 px-3 py-2 text-[11px] leading-relaxed text-sky-200">
                         <i class="ph-bold ph-info align-[-1px]"></i> {{ t('Dịch chuyển dùng để điều chỉnh vị trí toàn bộ mô hình của các file IFC đang mở. Thứ tự thực hiện: xoay quanh trục Z qua tâm xoay trước, sau đó mới dịch chuyển theo vector.') }}
                     </p>
 
                     <section class="rounded-lg border border-slate-800 bg-slate-950/40 p-3 space-y-2.5">
-                        <h3 class="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
+                        <h2 class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
                             <i class="ph-bold ph-arrows-clockwise"></i> {{ t('Xoay quanh trục Z của IFC') }}
-                        </h3>
+                        </h2>
                         <div class="grid grid-cols-1 gap-1.5">
                             <number-field v-for="axis in ['X', 'Y', 'Z']" :key="axis" v-model="transportInputs['center' + axis]" :prefix="axis" unit="cm" :step="1" :aria-label="t('Tâm xoay') + ' ' + axis + ' (cm)'"></number-field>
                         </div>
                         <number-field v-model="transportInputs.angleDegrees" unit="°" :step="1" :aria-label="t('Góc quay quanh trục Z của IFC (độ, theo chiều kim đồng hồ)')"></number-field>
-                        <p class="text-[9px] text-slate-500">{{ t('Góc quay quanh Z (độ, theo chiều kim đồng hồ)') }}</p>
+                        <p class="text-[11px] text-slate-400">{{ t('Góc quay quanh Z (độ, theo chiều kim đồng hồ)') }}</p>
                     </section>
 
                     <section class="rounded-lg border border-slate-800 bg-slate-950/40 p-3 space-y-2">
-                        <h3 class="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
+                        <h2 class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
                             <i class="ph-bold ph-arrows-out-line-horizontal"></i> {{ t('Vector dịch chuyển') }}
-                        </h3>
+                        </h2>
                         <div class="grid grid-cols-1 gap-1.5">
                             <number-field v-for="axis in ['X', 'Y', 'Z']" :key="axis" v-model="transportInputs['vector' + axis]" :prefix="axis" unit="cm" :step="1" :aria-label="t('Dịch chuyển') + ' ' + axis + ' (cm)'"></number-field>
                         </div>
@@ -913,17 +839,17 @@
                             <i class="ph-bold ph-rocket-launch text-base"></i> {{ t('Dịch chuyển mô hình') }}
                         </button>
                     </div>
-                    <p class="text-[10px] leading-relaxed text-slate-500">{{ t('Tâm xoay và vector dịch tính bằng cm theo tọa độ IFC. Trục theo hệ xây dựng (Z hướng lên). Góc dương xoay theo chiều kim đồng hồ quanh trục Z.') }}</p>
+                    <p class="text-[11px] leading-relaxed text-slate-400">{{ t('Tâm xoay và vector dịch tính bằng cm theo tọa độ IFC. Trục theo hệ xây dựng (Z hướng lên). Góc dương xoay theo chiều kim đồng hồ quanh trục Z.') }}</p>
 
                     <div class="grid grid-cols-2 border-b border-slate-800">
                         <button @click="transportInnerTab = 'profiles'"
-                            :class="transportInnerTab === 'profiles' ? 'text-emerald-300 border-b-2 border-emerald-400' : 'text-slate-500 hover:text-slate-300'"
-                            class="py-2 text-[10px] font-semibold flex items-center justify-center gap-1.5">
+                            :class="transportInnerTab === 'profiles' ? 'text-sky-300 border-b-2 border-sky-400' : 'text-slate-400 hover:text-slate-300'"
+                            class="py-2 text-[11px] font-semibold flex items-center justify-center gap-1.5">
                             <i class="ph-bold ph-folder-open"></i> {{ t('Profile đã lưu') }}
                         </button>
                         <button @click="transportInnerTab = 'history'"
-                            :class="transportInnerTab === 'history' ? 'text-amber-300 border-b-2 border-amber-400' : 'text-slate-500 hover:text-slate-300'"
-                            class="py-2 text-[10px] font-semibold flex items-center justify-center gap-1.5">
+                            :class="transportInnerTab === 'history' ? 'text-sky-300 border-b-2 border-sky-400' : 'text-slate-400 hover:text-slate-300'"
+                            class="py-2 text-[11px] font-semibold flex items-center justify-center gap-1.5">
                             <i class="ph-bold ph-clock-counter-clockwise"></i> {{ t('Lịch sử') }}
                             <span v-if="transportHistory.length" class="rounded-full bg-slate-800 px-1">{{ transportHistory.length }}</span>
                         </button>
@@ -932,43 +858,43 @@
                     <div v-show="transportInnerTab === 'profiles'" class="space-y-2">
                         <div class="grid grid-cols-2 gap-2">
                             <button @click="exportTransportProfiles" :disabled="transportProfiles.length === 0"
-                                class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-[10px] font-semibold">
+                                class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-[11px] font-semibold">
                                 <i class="ph-bold ph-download-simple"></i> {{ t('Xuất JSON') }}
                             </button>
-                            <label class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold text-center cursor-pointer">
+                            <label class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold text-center cursor-pointer">
                                 <i class="ph-bold ph-upload-simple"></i> {{ t('Nhập JSON') }}
                                 <input type="file" accept=".json,application/json" @change="importTransportProfiles" class="hidden">
                             </label>
                         </div>
                         <div v-for="profile in transportProfiles" :key="profile.id"
-                            class="flex items-center gap-2 p-2 rounded-lg border border-slate-800 bg-slate-950/30">
+                            class="flex items-center gap-2 p-2 rounded-lg border border-slate-700/80 bg-slate-800/80">
                             <div class="min-w-0 flex-1">
                                 <div class="truncate text-[11px] text-slate-200" :title="profile.name">{{ profile.name }}</div>
-                                <div class="text-[9px] text-slate-500">{{ t('{0}° · Δ {1}, {2}, {3} cm', [profile.angleDegrees, profile.vectorX, profile.vectorY, profile.vectorZ]) }}</div>
+                                <div class="text-[11px] text-slate-400">{{ t('{0}° · Δ {1}, {2}, {3} cm', [profile.angleDegrees, profile.vectorX, profile.vectorY, profile.vectorZ]) }}</div>
                             </div>
                             <button @click="useTransportProfile(profile)" :title="t('Dùng profile')"
-                                class="shrink-0 rounded px-2 py-1 text-[10px] font-semibold text-cyan-300 hover:bg-slate-800">{{ t('Dùng') }}</button>
+                                class="shrink-0 rounded px-2 py-1 text-[11px] font-semibold text-cyan-300 hover:bg-slate-800">{{ t('Dùng') }}</button>
                             <button @click="deleteTransportProfile(profile)" :title="t('Xóa profile')"
-                                class="shrink-0 p-1 text-slate-500 hover:text-rose-400"><i class="ph-bold ph-x"></i></button>
+                                class="shrink-0 p-1 text-slate-400 hover:text-rose-400"><i class="ph-bold ph-x"></i></button>
                         </div>
-                        <p v-if="transportProfiles.length === 0" class="py-5 text-center text-[10px] text-slate-500">{{ t('Chưa có profile được lưu.') }}</p>
+                        <p v-if="transportProfiles.length === 0" class="py-5 text-center text-[11px] text-slate-400">{{ t('Chưa có profile được lưu.') }}</p>
                     </div>
 
                     <div v-show="transportInnerTab === 'history'" class="space-y-2">
                         <div v-for="(entry, index) in transportHistory" :key="entry.id"
-                            class="p-2 rounded-lg border border-slate-800 bg-slate-950/30">
+                            class="p-2 rounded-lg border border-slate-700/80 bg-slate-800/80">
                             <div class="flex items-start gap-2">
                                 <div class="min-w-0 flex-1">
-                                    <div class="text-[10px] font-semibold text-slate-200">{{ entry.timestamp }}</div>
-                                    <div class="truncate text-[9px] text-slate-500" :title="entry.files">{{ entry.files }}</div>
-                                    <div class="text-[9px] text-slate-400">{{ t('Tâm {0}, {1}, {2} cm · Góc {3}°', [entry.centerX, entry.centerY, entry.centerZ, entry.angleDegrees]) }}</div>
-                                    <div class="text-[9px] text-slate-400">{{ t('Δ {0}, {1}, {2} cm', [entry.vectorX, entry.vectorY, entry.vectorZ]) }}</div>
+                                    <div class="text-[11px] font-semibold text-slate-200">{{ entry.timestamp }}</div>
+                                    <div class="truncate text-[11px] text-slate-400" :title="entry.files">{{ entry.files }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ t('Tâm {0}, {1}, {2} cm · Góc {3}°', [entry.centerX, entry.centerY, entry.centerZ, entry.angleDegrees]) }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ t('Δ {0}, {1}, {2} cm', [entry.vectorX, entry.vectorY, entry.vectorZ]) }}</div>
                                 </div>
                                 <button @click="undoTransport(entry)" :disabled="index !== 0" :title="t('Hoàn tác lần dịch chuyển này')"
-                                    class="shrink-0 px-2 py-1 rounded text-[10px] font-semibold text-amber-300 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed">{{ t('Hoàn tác') }}</button>
+                                    class="shrink-0 px-2 py-1 rounded text-[11px] font-semibold text-sky-300 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed">{{ t('Hoàn tác') }}</button>
                             </div>
                         </div>
-                        <p v-if="transportHistory.length === 0" class="py-5 text-center text-[10px] text-slate-500">{{ t('Chưa có lịch sử dịch chuyển.') }}</p>
+                        <p v-if="transportHistory.length === 0" class="py-5 text-center text-[11px] text-slate-400">{{ t('Chưa có lịch sử dịch chuyển.') }}</p>
                     </div>
                 </div>
             </div>
@@ -976,29 +902,29 @@
             <div v-show="leftActiveTab === 'clash'" class="flex-1 flex flex-col overflow-hidden">
                 <div class="p-3 border-b border-slate-800 bg-slate-950/40 space-y-3">
                     <div>
-                        <h3 class="text-xs font-bold text-blue-300 flex items-center gap-2"><i class="ph-bold ph-intersect-three"></i> {{ t('Kiểm tra xung đột mô hình') }}</h3>
-                        <p class="mt-1 text-[10px] leading-relaxed text-slate-400">{{ t('Bấm một cặp clash để zoom. Khối được chọn sẽ nhấp nháy vàng/đỏ rồi giữ màu vàng, có viền nét đứt và nhãn chỉ vị trí.') }}</p>
+                        <h2 class="text-xs font-bold text-slate-200 flex items-center gap-2"><i class="ph-bold ph-intersect-three"></i> {{ t('Kiểm tra xung đột mô hình') }}</h2>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-400">{{ t('Bấm một cặp clash để zoom. Khối được chọn sẽ nhấp nháy vàng/đỏ rồi giữ màu vàng, có viền nét đứt và nhãn chỉ vị trí.') }}</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <label class="min-w-0 space-y-1">
-                            <span class="block text-[10px] font-semibold text-slate-400">{{ t('Loại cấu kiện A') }}</span>
-                            <select v-model="clashTypeA" class="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-[10px] text-slate-200 outline-none focus:border-blue-500">
+                            <span class="block text-[11px] font-semibold text-slate-400">{{ t('Loại cấu kiện A') }}</span>
+                            <select v-model="clashTypeA" class="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-blue-500">
                                 <option value="*">{{ t('Tất cả loại') }}</option>
                                 <option v-for="type in clashTypeOptions" :key="type.value" :value="type.value">{{ type.label }}</option>
                             </select>
                         </label>
                         <label class="min-w-0 space-y-1">
-                            <span class="block text-[10px] font-semibold text-slate-400">{{ t('Loại cấu kiện B') }}</span>
-                            <select v-model="clashTypeB" class="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-[10px] text-slate-200 outline-none focus:border-blue-500">
+                            <span class="block text-[11px] font-semibold text-slate-400">{{ t('Loại cấu kiện B') }}</span>
+                            <select v-model="clashTypeB" class="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-blue-500">
                                 <option value="*">{{ t('Tất cả loại') }}</option>
                                 <option v-for="type in clashTypeOptions" :key="type.value" :value="type.value">{{ type.label }}</option>
                             </select>
                         </label>
                     </div>
                     <label class="block space-y-1">
-                        <span class="flex items-center justify-between text-[10px] font-semibold text-slate-400"><span>{{ t('Dung sai kiểm tra') }}</span><span class="text-blue-300">mm</span></span>
+                        <span class="flex items-center justify-between text-[11px] font-semibold text-slate-400"><span>{{ t('Dung sai kiểm tra') }}</span><span class="text-blue-300">mm</span></span>
                         <number-field v-model="clashToleranceMm" size="md" unit="mm" :min="0" :max="1000" :step="0.5"></number-field>
-                        <span class="block text-[9px] leading-relaxed text-slate-500">{{ t('0 = chỉ tìm phần giao thực tế. Dung sai lớn hơn 0 sẽ nới mỗi cấu kiện một nửa giá trị để phát hiện cả khe hở nhỏ.') }}</span>
+                        <span class="block text-[11px] leading-relaxed text-slate-400">{{ t('0 = chỉ tìm phần giao thực tế. Dung sai lớn hơn 0 sẽ nới mỗi cấu kiện một nửa giá trị để phát hiện cả khe hở nhỏ.') }}</span>
                     </label>
                     <button @click="onClashButtonClick" :disabled="!clashBusy && (isLoading || stats.meshes < 2)"
                         :title="clashBusy ? t('Bấm lần nữa để hủy kiểm tra') : ''"
@@ -1027,16 +953,16 @@
                         </button>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <div class="rounded-lg border border-slate-800 bg-slate-900 p-2"><div class="text-[10px] text-slate-500">{{ t('Cặp xung đột') }}</div><div class="text-lg font-bold text-blue-300">{{ clashCount }}</div></div>
-                        <div class="rounded-lg border border-slate-800 bg-slate-900 p-2"><div class="text-[10px] text-slate-500">{{ t('Thể tích giao nhau') }}</div><div class="text-lg font-bold text-blue-300">{{ clashVolume.toFixed(4) }} m³</div></div>
+                        <div class="rounded-lg border border-slate-800 bg-slate-900 p-2"><div class="text-[11px] text-slate-400">{{ t('Cặp xung đột') }}</div><div class="text-lg font-bold text-blue-300">{{ clashCount }}</div></div>
+                        <div class="rounded-lg border border-slate-800 bg-slate-900 p-2"><div class="text-[11px] text-slate-400">{{ t('Thể tích giao nhau') }}</div><div class="text-lg font-bold text-blue-300">{{ clashVolume.toFixed(4) }} m³</div></div>
                     </div>
-                    <div v-if="clashResultsReady && (clashConnectorCount || clashDuplicateCount)" class="rounded-lg border border-slate-800 bg-slate-900 p-2 text-[10px] leading-relaxed text-slate-400 space-y-0.5">
+                    <div v-if="clashResultsReady && (clashConnectorCount || clashDuplicateCount)" class="rounded-lg border border-slate-800 bg-slate-900 p-2 text-[11px] leading-relaxed text-slate-400 space-y-0.5">
                         <div v-if="clashDuplicateCount" class="font-semibold text-orange-300"><i class="ph-bold ph-copy"></i> {{ t('{0} cặp thép trùng lặp (xếp đầu danh sách)', [clashDuplicateCount]) }}</div>
                         <div v-if="clashConnectorCount"><i class="ph-bold ph-link"></i> {{ t('{0} liên kết thép (coupler, đầu ren): bỏ qua {1} cặp liên kết ↔ thép chủ', [clashConnectorCount, clashSkippedConnectionPairs]) }}</div>
                     </div>
-                    <div v-if="clashError" class="rounded-lg border border-rose-800/60 bg-rose-950/30 p-2 text-[10px] text-rose-300">{{ clashError }}</div>
+                    <div v-if="clashError" class="rounded-lg border border-rose-800/60 bg-rose-950/30 p-2 text-[11px] text-rose-300">{{ clashError }}</div>
                     <div v-if="clashModeActive" class="space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-300">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300">
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm border border-black bg-red-500"></span> {{ t('Khối clash') }}</span>
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm border border-black bg-yellow-400"></span> {{ t('Đang chọn') }}</span>
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-blue-500/60"></span> {{ t('Đối tượng A') }}</span>
@@ -1044,25 +970,25 @@
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm border border-slate-500 bg-slate-400/40"></span> {{ t('Cấu kiện có va chạm') }}</span>
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-400/15 border border-slate-600/40"></span> {{ t('Mô hình nền (mờ)') }}</span>
                         </div>
-                        <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer">
+                        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
                             <input type="checkbox" :checked="clashHideOtherRebar" @change="toggleClashHideOtherRebar" class="accent-blue-500">
                             {{ t('Ẩn thép không có va chạm') }}
                         </label>
                     </div>
                 </div>
                 <div class="flex-1 overflow-y-auto p-2 space-y-1.5">
-                    <div v-if="clashItems.length" class="px-1 pb-1 text-[9px] text-slate-500">{{ clashDuplicateCount ? t('Thép trùng lặp ở trên cùng, còn lại theo thể tích giao nhau: lớn nhất ở trên') : t('Sắp xếp theo thể tích giao nhau: lớn nhất ở trên') }}</div>
+                    <div v-if="clashItems.length" class="px-1 pb-1 text-[11px] text-slate-400">{{ clashDuplicateCount ? t('Thép trùng lặp ở trên cùng, còn lại theo thể tích giao nhau: lớn nhất ở trên') : t('Sắp xếp theo thể tích giao nhau: lớn nhất ở trên') }}</div>
                     <button v-for="(item, index) in clashItems" :key="item.id" :data-clash-id="item.id" @click="zoomToClash(item)"
-                        :class="selectedClashId === item.id ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-500/60' : (item.duplicate ? 'border-orange-700/70 bg-orange-950/20 hover:border-orange-500 hover:bg-orange-950/40' : 'border-slate-800 bg-slate-800/30 hover:border-blue-500/70 hover:bg-blue-950/30')"
-                        class="w-full rounded-lg border p-2 text-left text-[10px] transition focus:outline-none focus:ring-1 focus:ring-amber-400">
+                        :class="selectedClashId === item.id ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-500/60' : (item.duplicate ? 'border-orange-700/70 bg-orange-950/20 hover:border-orange-500 hover:bg-orange-950/40' : 'border-slate-700/80 bg-slate-800/80 hover:border-blue-500/70 hover:bg-blue-950/30')"
+                        class="w-full rounded-lg border p-2 text-left text-[11px] transition focus:outline-none focus:ring-1 focus:ring-amber-400">
                         <div class="flex items-center justify-between gap-2"><span class="font-semibold" :class="selectedClashId === item.id ? 'text-amber-300' : 'text-red-300'">{{ t('Va chạm #{0}', [index + 1]) }}</span><span class="text-slate-400">{{ formatClashVolume(item.volume) }}</span></div>
-                        <div v-if="item.duplicate" class="mt-1 inline-flex items-center gap-1 rounded border border-orange-500/60 bg-orange-950/60 px-1.5 py-0.5 text-[9px] font-semibold text-orange-300"><i class="ph-bold ph-copy"></i>{{ formatClashDuplicate(item) }}</div>
+                        <div v-if="item.duplicate" class="mt-1 inline-flex items-center gap-1 rounded border border-orange-500/60 bg-orange-950/60 px-1.5 py-0.5 text-[11px] font-semibold text-orange-300"><i class="ph-bold ph-copy"></i>{{ formatClashDuplicate(item) }}</div>
                         <div class="mt-1 flex items-center gap-1.5 text-slate-200"><span class="w-2 h-2 rounded-sm bg-blue-500 shrink-0"></span>{{ describeClashElement(item.sourceA) }}</div>
                         <div class="flex items-center gap-1.5 text-slate-200"><span class="w-2 h-2 rounded-sm bg-purple-500 shrink-0"></span>{{ describeClashElement(item.sourceB) }}</div>
-                        <div class="mt-1 text-[9px] text-slate-500">{{ t('{0} ↔ {1} · Bấm để zoom vùng clash', [item.typeA, item.typeB]) }}</div>
+                        <div class="mt-1 text-[11px] text-slate-400">{{ t('{0} ↔ {1} · Bấm để zoom vùng clash', [item.typeA, item.typeB]) }}</div>
                     </button>
                     <p v-if="clashModeActive && clashCount === 0" class="p-5 text-center text-xs text-emerald-300">{{ t('Không phát hiện vùng thể tích giao nhau theo điều kiện đã chọn.') }}</p>
-                    <p v-if="!clashModeActive && !clashBusy" class="p-5 text-center text-xs text-slate-500">{{ t('Chọn loại cấu kiện A/B, dung sai rồi nhấn Kiểm tra va chạm mô hình.') }}</p>
+                    <p v-if="!clashModeActive && !clashBusy" class="p-5 text-center text-xs text-slate-400">{{ t('Chọn loại cấu kiện A/B, dung sai rồi nhấn Kiểm tra va chạm mô hình.') }}</p>
                 </div>
             </div>
 
@@ -1070,8 +996,8 @@
             <div v-show="leftActiveTab === 'dimension'" class="flex-1 flex flex-col overflow-hidden">
                 <div class="p-3 border-b border-slate-800 bg-slate-950/40 space-y-3">
                     <div>
-                        <h3 class="text-xs font-bold text-red-300 flex items-center gap-2"><i class="ph-bold ph-ruler"></i> {{ t('Đo khoảng cách') }}</h3>
-                        <p class="mt-1 text-[10px] leading-relaxed text-slate-400">{{ t('Bấm phím D để bật/tắt chế độ đo. Click chuột trái để chọn điểm đo 1, click lần 2 để chọn điểm đo 2. Esc để hủy điểm đang chọn.') }}</p>
+                        <h2 class="text-xs font-bold text-slate-200 flex items-center gap-2"><i class="ph-bold ph-ruler"></i> {{ t('Đo khoảng cách') }}</h2>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-400">{{ t('Bấm phím D để bật/tắt chế độ đo. Click chuột trái để chọn điểm đo 1, click lần 2 để chọn điểm đo 2. Esc để hủy điểm đang chọn.') }}</p>
                     </div>
                     <button @click="toggleDimensionMode"
                         :class="dimModeActive ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'"
@@ -1081,8 +1007,8 @@
                 </div>
                 <div class="flex-1 overflow-y-auto p-2 space-y-1.5">
                     <div v-for="(item, index) in dimItems" :key="item.id" @click="zoomToDimension(item)"
-                        :class="selectedDimId === item.id ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-500/60' : 'border-slate-800 bg-slate-800/30 hover:border-red-500/70 hover:bg-red-950/30'"
-                        class="w-full cursor-pointer rounded-lg border p-2 text-[10px] transition">
+                        :class="selectedDimId === item.id ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-500/60' : 'border-slate-700/80 bg-slate-800/80 hover:border-red-500/70 hover:bg-red-950/30'"
+                        class="w-full cursor-pointer rounded-lg border p-2 text-[11px] transition">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-semibold" :class="selectedDimId === item.id ? 'text-amber-300' : 'text-red-200'">{{ t('Đo #{0}', [item.id]) }}</span>
                             <span class="flex items-center gap-2">
@@ -1091,12 +1017,12 @@
                                     class="rounded p-1 text-slate-400 hover:bg-rose-900/60 hover:text-rose-300"><i class="ph-bold ph-x"></i></button>
                             </span>
                         </div>
-                        <div class="mt-1 font-mono text-[9px] text-slate-500">
+                        <div class="mt-1 font-mono text-[11px] text-slate-400">
                             <div>P1 ({{ formatDimCoords(item.p1) }})</div>
                             <div>P2 ({{ formatDimCoords(item.p2) }})</div>
                         </div>
                     </div>
-                    <p v-if="!dimItems.length" class="p-5 text-center text-xs text-slate-500">{{ t('Chưa có phép đo nào. Bấm D rồi click 2 điểm trên mô hình.') }}</p>
+                    <p v-if="!dimItems.length" class="p-5 text-center text-xs text-slate-400">{{ t('Chưa có phép đo nào. Bấm D rồi click 2 điểm trên mô hình.') }}</p>
                 </div>
             </div>
 
@@ -1183,7 +1109,7 @@
                         <div class="mt-3 pt-2.5 border-t border-slate-300/60 grid grid-cols-3 gap-2 text-[11px]" :class="isLightBackground ? 'text-slate-500' : 'text-slate-400'">
                             <div class="flex items-center gap-1"><i class="ph-bold ph-mouse-left-click text-blue-500"></i> {{ t('Xoay: Trái') }}</div>
                             <div class="flex items-center gap-1"><i class="ph-bold ph-mouse-middle-click text-blue-500"></i> {{ t('Pan: Giữa') }}</div>
-                            <div class="flex items-center gap-1"><i class="ph-bold ph-mouse-right-click text-blue-500"></i> {{ t('Dịch: Phải') }}</div>
+                            <div class="flex items-center gap-1"><i class="ph-bold ph-mouse-right-click text-blue-500"></i> {{ t('Pan: Phải') }}</div>
                         </div>
                     </div>
                 </div>
@@ -1221,13 +1147,13 @@
                     class="pointer-events-auto w-6 h-6 -mx-1 flex items-center justify-center rounded-md text-sm leading-none cursor-pointer transition active:scale-90"
                     :class="isLightBackground ? 'hover:bg-slate-200' : 'hover:bg-slate-700'"
                     :title="isLightBackground ? t('Nền sáng - bấm để chuyển sang nền tối') : t('Nền tối - bấm để chuyển sang nền sáng')"
-                    :aria-label="isLightBackground ? t('Chuyển sang nền tối') : t('Chuyển sang nền sáng')">{{ isLightBackground ? '☀️' : '🌚' }}</button>
+                    :aria-label="isLightBackground ? t('Chuyển sang nền tối') : t('Chuyển sang nền sáng')"><i class="ph-bold text-base" :class="isLightBackground ? 'ph-sun' : 'ph-moon'"></i></button>
                 <!-- Nút chuyển Perspective / Orthographic -->
                 <button type="button" @click="toggleCameraProjection"
                     class="pointer-events-auto px-2.5 py-0.5 rounded-md border text-[11px] font-semibold cursor-pointer transition active:scale-95"
                     :class="isOrthographic
-                        ? (isLightBackground ? 'bg-indigo-100 border-indigo-300 text-indigo-700 hover:bg-indigo-200' : 'bg-indigo-900/60 border-indigo-500/60 text-indigo-300 hover:bg-indigo-800/70')
-                        : (isLightBackground ? 'bg-blue-100 border-blue-300 text-blue-700 hover:bg-blue-200' : 'bg-blue-900/60 border-blue-500/60 text-blue-300 hover:bg-blue-800/70')"
+                        ? (isLightBackground ? 'bg-slate-100 border-slate-300 text-slate-800 hover:bg-slate-200' : 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700')
+                        : (isLightBackground ? 'bg-slate-100 border-slate-300 text-slate-800 hover:bg-slate-200' : 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700')"
                     :title="isOrthographic ? t('Đang Orthographic - bấm để chuyển sang Perspective') : t('Đang Perspective - bấm để chuyển sang Orthographic')">
                     {{ isOrthographic ? t('Trực giao') : t('Phối cảnh') }}
                 </button>
@@ -1270,7 +1196,7 @@
         </div>
 
         <aside v-show="showRightPanel" :style="{ width: `${rightPanelWidth}px` }"
-            class="min-w-[240px] max-w-[640px] bg-slate-900/80 border-l border-slate-800 flex flex-col z-20 shadow-2xl absolute right-0 top-0 bottom-0 select-text">
+            class="min-w-[240px] max-w-[640px] bg-slate-900 border-l border-slate-800 flex flex-col z-20 shadow-2xl absolute right-0 top-0 bottom-0 select-text">
             
             <div class="h-11 px-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
                 <div class="flex items-center gap-2">
@@ -1282,7 +1208,7 @@
                 <div class="flex items-center gap-2">
                     <button v-if="selectedObject && isEditingAttributes" @click="saveAttributeChanges" 
                         :disabled="!hasAttributeChanges"
-                        class="text-xs bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white px-2 py-1 rounded flex items-center gap-1 font-medium transition">
+                        class="text-xs bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white px-2 py-1 rounded flex items-center gap-1 font-medium transition">
                         <i class="ph-bold ph-check"></i> {{ t('Lưu sửa') }}
                     </button>
                     <button v-if="selectedMeshes.length > 0" @click="clearSelection" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 bg-slate-800 px-2 py-1 rounded">
@@ -1297,7 +1223,7 @@
                 <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border"
+                            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border"
                                 :class="selectedObject.isRebar ? 'text-amber-400 bg-amber-500/10 border-amber-500/30' : 'text-blue-400 bg-blue-500/10 border-blue-500/20'">
                                 {{ selectedObject.type }}
                             </span>
@@ -1331,7 +1257,7 @@
                     <h4 class="text-xs font-bold text-pink-300 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="ph-bold ph-link"></i>
                         <span>{{ conn.role === 'bar' ? t('Liên kết thép của thanh') : (conn.role === 'connector' ? t('Liên kết thép') : t('Nhận diện liên kết thép')) }}</span>
-                        <span v-if="conn.role === 'bar'" class="ml-auto text-[10px] font-mono text-pink-200 bg-pink-500/10 px-1.5 py-0.5 rounded border border-pink-500/20">{{ conn.connectors.length }}</span>
+                        <span v-if="conn.role === 'bar'" class="ml-auto text-[11px] font-mono text-pink-200 bg-pink-500/10 px-1.5 py-0.5 rounded border border-pink-500/20">{{ conn.connectors.length }}</span>
                     </h4>
 
                     <!-- Đang chọn thép: các coupler / đầu ren nhận thanh làm thép chủ -->
@@ -1346,16 +1272,16 @@
                                     <span class="min-w-0 flex items-center gap-1.5 font-semibold text-pink-100 truncate">
                                         <i class="ph-bold ph-nut text-pink-400 shrink-0"></i>
                                         <span class="truncate">{{ item.label }}</span>
-                                        <i v-if="item.hidden" class="ph-bold ph-eye-slash text-slate-500 shrink-0" :title="t('Đang ẩn')"></i>
+                                        <i v-if="item.hidden" class="ph-bold ph-eye-slash text-slate-400 shrink-0" :title="t('Đang ẩn')"></i>
                                     </span>
-                                    <span class="shrink-0 font-mono text-[10px] text-slate-400">{{ item.dims }}</span>
+                                    <span class="shrink-0 font-mono text-[11px] text-slate-400">{{ item.dims }}</span>
                                 </div>
-                                <div class="text-[10px] text-slate-500 truncate">
+                                <div class="text-[11px] text-slate-400 truncate">
                                     #{{ item.expressID }}<template v-if="item.name"> · {{ item.name }}</template> · {{ t('{0} thép chủ', [item.hostCount]) }}<template v-if="item.via"> · {{ t('thanh {0}', [item.via]) }}</template>
                                 </div>
                             </div>
                         </div>
-                        <p v-else class="text-[11px] text-slate-500">{{ t('Không có coupler / đầu ren nào nhận thanh này là thép chủ.') }}</p>
+                        <p v-else class="text-[11px] text-slate-400">{{ t('Không có coupler / đầu ren nào nhận thanh này là thép chủ.') }}</p>
                     </template>
 
                     <!-- Đang chọn liên kết: thép chủ và các liên kết cùng mối nối -->
@@ -1364,7 +1290,7 @@
                             <span class="text-slate-400">{{ t('Hình dạng (lăng trụ tròn)') }}</span>
                             <span class="font-mono text-slate-200">{{ conn.dims }}</span>
                         </div>
-                        <div class="text-[10px] font-semibold text-pink-300/80 uppercase tracking-wider">{{ t('Thép chủ ({0})', [conn.hosts.length]) }}</div>
+                        <div class="text-[11px] font-semibold text-pink-300/80 uppercase tracking-wider">{{ t('Thép chủ ({0})', [conn.hosts.length]) }}</div>
                         <div v-if="conn.hosts.length" class="rounded-lg border border-slate-800 bg-slate-950/60 divide-y divide-slate-800/80 overflow-hidden">
                             <div v-for="item in conn.hosts" :key="item.id"
                                 @mouseenter="onConnectionItemEnter(item)" @mouseleave="onConnectionItemLeave"
@@ -1374,18 +1300,18 @@
                                     <span class="min-w-0 flex items-center gap-1.5 font-semibold text-amber-200 truncate">
                                         <i class="ph-bold ph-cylinder text-amber-400 shrink-0"></i>
                                         <span class="truncate">{{ item.label }}</span>
-                                        <i v-if="item.hidden" class="ph-bold ph-eye-slash text-slate-500 shrink-0" :title="t('Đang ẩn')"></i>
+                                        <i v-if="item.hidden" class="ph-bold ph-eye-slash text-slate-400 shrink-0" :title="t('Đang ẩn')"></i>
                                     </span>
-                                    <span v-if="item.offsetMm !== null" class="shrink-0 font-mono text-[10px] text-slate-400" :title="t('Khoảng cách tâm thanh tới trục liên kết')">{{ t('lệch trục {0} mm', [item.offsetMm]) }}</span>
+                                    <span v-if="item.offsetMm !== null" class="shrink-0 font-mono text-[11px] text-slate-400" :title="t('Khoảng cách tâm thanh tới trục liên kết')">{{ t('lệch trục {0} mm', [item.offsetMm]) }}</span>
                                 </div>
-                                <div class="text-[10px] text-slate-500 truncate">
+                                <div class="text-[11px] text-slate-400 truncate">
                                     #{{ item.expressID }}<template v-if="item.name"> · {{ item.name }}</template><template v-if="item.part"> · {{ t('thanh {0} của cấu kiện', [item.part]) }}</template>
                                 </div>
                             </div>
                         </div>
                         <p v-else class="text-[11px] text-amber-300 leading-relaxed">{{ t('Chưa tìm thấy thép chủ: không có thanh đồng trục đi qua lòng liên kết (hoặc chạm mặt đầu ≤ 4 mm) và kéo dài ra ngoài.') }}</p>
                         <template v-if="conn.joint.length">
-                            <div class="text-[10px] font-semibold text-pink-300/80 uppercase tracking-wider">{{ t('Liên kết cùng mối nối ({0})', [conn.joint.length]) }}</div>
+                            <div class="text-[11px] font-semibold text-pink-300/80 uppercase tracking-wider">{{ t('Liên kết cùng mối nối ({0})', [conn.joint.length]) }}</div>
                             <div class="rounded-lg border border-slate-800 bg-slate-950/60 divide-y divide-slate-800/80 overflow-hidden">
                                 <div v-for="item in conn.joint" :key="item.id"
                                     @mouseenter="onConnectionItemEnter(item)" @mouseleave="onConnectionItemLeave"
@@ -1395,11 +1321,11 @@
                                         <span class="min-w-0 flex items-center gap-1.5 font-semibold text-pink-100 truncate">
                                             <i class="ph-bold ph-nut text-pink-400 shrink-0"></i>
                                             <span class="truncate">{{ item.label }}</span>
-                                            <i v-if="item.hidden" class="ph-bold ph-eye-slash text-slate-500 shrink-0" :title="t('Đang ẩn')"></i>
+                                            <i v-if="item.hidden" class="ph-bold ph-eye-slash text-slate-400 shrink-0" :title="t('Đang ẩn')"></i>
                                         </span>
-                                        <span class="shrink-0 font-mono text-[10px] text-slate-400">{{ item.dims }}</span>
+                                        <span class="shrink-0 font-mono text-[11px] text-slate-400">{{ item.dims }}</span>
                                     </div>
-                                    <div class="text-[10px] text-slate-500 truncate">
+                                    <div class="text-[11px] text-slate-400 truncate">
                                         #{{ item.expressID }}<template v-if="item.name"> · {{ item.name }}</template> · {{ t('{0} thép chủ', [item.hostCount]) }}
                                     </div>
                                 </div>
@@ -1417,7 +1343,7 @@
                         </div>
                     </template>
 
-                    <p v-if="conn.role !== 'rejected'" class="text-[9px] leading-relaxed text-slate-500">{{ t('Rê chuột để tô sáng, click để chọn, Ctrl+click thêm vào vùng chọn, double-click để zoom.') }}</p>
+                    <p v-if="conn.role !== 'rejected'" class="text-[11px] leading-relaxed text-slate-400">{{ t('Rê chuột để tô sáng, click để chọn, Ctrl+click thêm vào vùng chọn, double-click để zoom.') }}</p>
                 </div></template>
 
                 <!-- CHỈNH SỬA THUỘC TÍNH ATTRIBUTES -->
@@ -1426,7 +1352,7 @@
                         <h4 class="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
                             <i class="ph-bold ph-pencil"></i> {{ t('Chỉnh sửa Attributes') }}
                         </h4>
-                        <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                        <span class="text-[11px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
                             {{ t('Có thể sửa') }}
                         </span>
                     </div>
@@ -1459,7 +1385,7 @@
                         <div class="pt-1 flex gap-2">
                             <button @click="saveAttributeChanges" 
                                 :disabled="!hasAttributeChanges"
-                                class="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition shadow">
+                                class="flex-1 bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition shadow">
                                 <i class="ph-bold ph-check"></i>
                                 <span>{{ t('Áp dụng vào IFC') }}</span>
                             </button>
@@ -1478,19 +1404,19 @@
                     </h4>
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <div class="bg-slate-900/80 border border-amber-500/20 rounded-lg p-2">
-                            <span class="text-[10px] text-amber-400/80 block uppercase font-medium">{{ t('Đường kính (Ø)') }}</span>
+                            <span class="text-[11px] text-amber-400/80 block uppercase font-medium">{{ t('Đường kính (Ø)') }}</span>
                             <span class="text-sm font-bold text-white font-mono">{{ selectedObject.rebarDetails.barDiameter || '—' }}</span>
                         </div>
                         <div class="bg-slate-900/80 border border-amber-500/20 rounded-lg p-2">
-                            <span class="text-[10px] text-amber-400/80 block uppercase font-medium">{{ t('Mác thép') }}</span>
+                            <span class="text-[11px] text-amber-400/80 block uppercase font-medium">{{ t('Mác thép') }}</span>
                             <span class="text-sm font-bold text-amber-200 truncate block">{{ selectedObject.rebarDetails.steelGrade || '—' }}</span>
                         </div>
                         <div class="bg-slate-900/80 border border-amber-500/20 rounded-lg p-2">
-                            <span class="text-[10px] text-amber-400/80 block uppercase font-medium">{{ t('Chiều dài (L)') }}</span>
+                            <span class="text-[11px] text-amber-400/80 block uppercase font-medium">{{ t('Chiều dài (L)') }}</span>
                             <span class="text-sm font-bold text-white font-mono">{{ selectedObject.rebarDetails.barLength || '—' }}</span>
                         </div>
                         <div class="bg-slate-900/80 border border-amber-500/20 rounded-lg p-2">
-                            <span class="text-[10px] text-amber-400/80 block uppercase font-medium">{{ t('Tag / Pos Mark') }}</span>
+                            <span class="text-[11px] text-amber-400/80 block uppercase font-medium">{{ t('Tag / Pos Mark') }}</span>
                             <span class="text-sm font-bold text-blue-300 truncate block">{{ selectedObject.rebarDetails.tagMark || '—' }}</span>
                         </div>
                     </div>
@@ -1503,15 +1429,15 @@
                     </h4>
                     <div class="grid grid-cols-3 gap-2 text-center">
                         <div class="bg-slate-800/50 border border-slate-800 rounded-lg p-2">
-                            <span class="text-[10px] text-slate-400 block">X</span>
+                            <span class="text-[11px] text-slate-400 block">X</span>
                             <span class="text-xs font-semibold text-white font-mono">{{ selectedObject.dimensions.x }} m</span>
                         </div>
                         <div class="bg-slate-800/50 border border-slate-800 rounded-lg p-2">
-                            <span class="text-[10px] text-slate-400 block">Y</span>
+                            <span class="text-[11px] text-slate-400 block">Y</span>
                             <span class="text-xs font-semibold text-white font-mono">{{ selectedObject.dimensions.y }} m</span>
                         </div>
                         <div class="bg-slate-800/50 border border-slate-800 rounded-lg p-2">
-                            <span class="text-[10px] text-slate-400 block">Z</span>
+                            <span class="text-[11px] text-slate-400 block">Z</span>
                             <span class="text-xs font-semibold text-white font-mono">{{ selectedObject.dimensions.z }} m</span>
                         </div>
                     </div>
@@ -1524,18 +1450,18 @@
                     </h4>
                     <div class="rounded-lg border border-slate-800 bg-slate-800/50 p-2 space-y-1 font-mono text-[11px]">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] text-slate-400 font-sans">{{ t('Tâm') }}</span>
+                            <span class="text-[11px] text-slate-400 font-sans">{{ t('Tâm') }}</span>
                             <span class="text-white">{{ coords.center.join(', ') }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] text-slate-400 font-sans">{{ t('Nhỏ nhất (Min)') }}</span>
+                            <span class="text-[11px] text-slate-400 font-sans">{{ t('Nhỏ nhất (Min)') }}</span>
                             <span class="text-white">{{ coords.min.join(', ') }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] text-slate-400 font-sans">{{ t('Lớn nhất (Max)') }}</span>
+                            <span class="text-[11px] text-slate-400 font-sans">{{ t('Lớn nhất (Max)') }}</span>
                             <span class="text-white">{{ coords.max.join(', ') }}</span>
                         </div>
-                        <p class="text-[9px] leading-relaxed text-slate-500 font-sans">{{ t('Thứ tự X, Y, Z; Z hướng lên trời.') }}</p>
+                        <p class="text-[11px] leading-relaxed text-slate-400 font-sans">{{ t('Thứ tự X, Y, Z; Z hướng lên trời.') }}</p>
                     </div>
                 </div></template>
 
@@ -1553,7 +1479,7 @@
                                     <i class="ph-bold ph-folder"></i>
                                     {{ pset.name }}
                                 </span>
-                                <span class="text-[10px] text-slate-500 font-mono">{{ t('{0} thuộc tính', [pset.properties.length]) }}</span>
+                                <span class="text-[11px] text-slate-400 font-mono">{{ t('{0} thuộc tính', [pset.properties.length]) }}</span>
                             </div>
                             <div class="divide-y divide-slate-800/60 text-xs">
                                 <div v-for="(prop, pIdx) in pset.properties" :key="pIdx" 
@@ -1565,7 +1491,7 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else class="p-3 bg-slate-950/40 border border-slate-800 rounded-xl text-xs text-slate-500 text-center">
+                    <div v-else class="p-3 bg-slate-950/40 border border-slate-800 rounded-xl text-xs text-slate-400 text-center">
                         {{ t('Không có Property Set nào liên kết qua IfcRelDefinesByProperties.') }}
                     </div>
                 </div>
@@ -1605,18 +1531,18 @@
                         </h4>
                         <div class="rounded-lg border border-slate-800 bg-slate-800/50 p-2 space-y-1 font-mono text-[11px]">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] text-slate-400 font-sans">{{ t('Tâm') }}</span>
+                                <span class="text-[11px] text-slate-400 font-sans">{{ t('Tâm') }}</span>
                                 <span class="text-white">{{ coords.center.join(', ') }}</span>
                             </div>
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] text-slate-400 font-sans">{{ t('Nhỏ nhất (Min)') }}</span>
+                                <span class="text-[11px] text-slate-400 font-sans">{{ t('Nhỏ nhất (Min)') }}</span>
                                 <span class="text-white">{{ coords.min.join(', ') }}</span>
                             </div>
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] text-slate-400 font-sans">{{ t('Lớn nhất (Max)') }}</span>
+                                <span class="text-[11px] text-slate-400 font-sans">{{ t('Lớn nhất (Max)') }}</span>
                                 <span class="text-white">{{ coords.max.join(', ') }}</span>
                             </div>
-                            <p class="text-[9px] leading-relaxed text-slate-500 font-sans">{{ t('Thứ tự X, Y, Z; Z hướng lên trời.') }}</p>
+                            <p class="text-[11px] leading-relaxed text-slate-400 font-sans">{{ t('Thứ tự X, Y, Z; Z hướng lên trời.') }}</p>
                         </div>
                     </div></template>
                     <details v-for="section in currentProjectInfo.sections" :key="section.key" :open="section.open"
@@ -1625,9 +1551,9 @@
                         <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between gap-2 hover:bg-slate-800">
                             <span class="min-w-0">
                                 <span class="block text-[11px] font-bold text-emerald-300">{{ t(section.title) }}</span>
-                                <span v-if="section.subtitle" class="block text-[10px] text-slate-400 truncate">{{ section.subtitle }}</span>
+                                <span v-if="section.subtitle" class="block text-[11px] text-slate-400 truncate">{{ section.subtitle }}</span>
                             </span>
-                            <span v-if="section.expressID !== null" class="shrink-0 font-mono text-[10px] text-amber-400">#{{ section.expressID }}</span>
+                            <span v-if="section.expressID !== null" class="shrink-0 font-mono text-[11px] text-amber-400">#{{ section.expressID }}</span>
                         </summary>
                         <div class="p-3 space-y-2.5 border-t border-slate-700/60 text-xs">
                             <div v-for="field in section.fields" :key="field.id">
@@ -1644,7 +1570,7 @@
                 </div>
                 <div class="p-3 border-t border-slate-800 bg-slate-900/80 flex gap-2">
                     <button @click="applyProjectInfoChanges" :disabled="!projectInfoDirty"
-                        class="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
+                        class="flex-1 bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
                         <i class="ph-bold ph-check"></i> {{ t('Áp dụng vào IFC') }}
                     </button>
                     <button @click="resetProjectInfo" :disabled="!projectInfoDirty" :title="t('Khôi phục giá trị ban đầu')"
@@ -1655,12 +1581,12 @@
             </div>
 
             <!-- Panel trống khi chưa chọn đối tượng -->
-            <div v-else class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-500">
+            <div v-else class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400">
                 <div class="w-14 h-14 rounded-full bg-slate-800/60 flex items-center justify-center mb-3 border border-slate-800">
                     <i class="ph-duotone ph-cursor-click text-2xl text-slate-400"></i>
                 </div>
                 <p class="text-sm font-medium text-slate-300">{{ t('Chưa chọn cấu kiện nào') }}</p>
-                <p class="text-xs text-slate-500 mt-1 max-w-[220px] leading-relaxed">
+                <p class="text-xs text-slate-400 mt-1 max-w-[220px] leading-relaxed">
                     {{ t('Nhấp vào thanh thép, dầm, cột, sàn hoặc giữ Ctrl để chọn thêm đối tượng. Chuột phải vào thuộc tính bất kỳ để mở menu ngữ cảnh.') }}
                 </p>
             </div>
@@ -1675,11 +1601,9 @@
                         <div class="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-blue-500/10 blur-2xl"></div>
                         <div class="absolute -left-12 bottom-[-5rem] h-40 w-40 rounded-full bg-emerald-500/10 blur-2xl"></div>
                         <div class="relative flex items-start gap-4">
-                            <div class="shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 flex items-center justify-center shadow-lg">
-                                <i class="ph-bold ph-cube text-2xl text-white"></i>
-                            </div>
+                            <app-logo class="shrink-0 w-12 h-12 drop-shadow-[0_4px_10px_rgba(37,99,235,0.4)]" :title="t('Phiên bản {0}', [appVersion])"></app-logo>
                             <div class="min-w-0">
-                                <div class="mb-1 text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400">{{ t(introPanelContent.badge) }}</div>
+                                <div class="mb-1 text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-400">{{ t(introPanelContent.badge) }}</div>
                                 <h2 class="text-xl sm:text-2xl font-bold text-white">{{ t(introPanelContent.title) }}</h2>
                                 <p class="mt-2 max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-300">{{ t(introPanelContent.subtitle) }}</p>
                             </div>
@@ -1718,10 +1642,10 @@
                             <button type="button" @click="toggleLanguage" :title="t('Chuyển ngôn ngữ giao diện')" :aria-label="t('Chuyển ngôn ngữ giao diện')"
                                 class="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700">
                                 <i class="ph-bold ph-translate text-sm text-emerald-400"></i>
-                                <span>[<span :class="lang === 'vi' ? 'text-emerald-400' : 'text-slate-500'">VI</span>/<span :class="lang === 'en' ? 'text-emerald-400' : 'text-slate-500'">EN</span>]</span>
+                                <span>[<span :class="lang === 'vi' ? 'text-sky-300' : 'text-slate-400'">VI</span>/<span :class="lang === 'en' ? 'text-sky-300' : 'text-slate-400'">EN</span>]</span>
                             </button>
                             <button type="button" @click="closeIntroPanel"
-                                class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-lg hover:bg-emerald-500">
+                                class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-lg hover:bg-emerald-600">
                                 {{ t('Bắt đầu sử dụng') }}
                             </button>
                         </div>
@@ -1776,11 +1700,11 @@
                     <div class="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-[11px] space-y-0.5">
                         <div class="text-blue-400 font-bold truncate">{{ psetEditDialog.psetName }}</div>
                         <div class="text-slate-300 truncate">{{ psetEditDialog.propName }}</div>
-                        <div class="text-slate-500 font-mono break-all">{{ t('Giá trị cũ:') }} {{ psetEditDialog.original }}</div>
+                        <div class="text-slate-400 font-mono break-all">{{ t('Giá trị cũ:') }} {{ psetEditDialog.original }}</div>
                     </div>
                     <label class="block text-[11px] text-slate-400">
                         {{ t('Giá trị mới') }}
-                        <span class="text-slate-500">({{ t(psetEditDialog.kind === 'boolean' ? 'đúng/sai' : (psetEditDialog.kind === 'integer' ? 'số nguyên' : (psetEditDialog.kind === 'number' ? 'số' : 'văn bản'))) }})</span>
+                        <span class="text-slate-400">({{ t(psetEditDialog.kind === 'boolean' ? 'đúng/sai' : (psetEditDialog.kind === 'integer' ? 'số nguyên' : (psetEditDialog.kind === 'number' ? 'số' : 'văn bản'))) }})</span>
                         <select v-if="psetEditDialog.kind === 'boolean'" v-model="psetEditDialog.value"
                             class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
                             <option value="true">TRUE</option>
@@ -1789,7 +1713,7 @@
                         <input v-else id="psetEditInput" v-model="psetEditDialog.value" type="text" autocomplete="off"
                             class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-cyan-500">
                     </label>
-                    <p class="text-[10px] leading-relaxed text-slate-500">{{ t('Áp dụng cho {0} cấu kiện đang chọn có thuộc tính này. Cấu kiện khác dùng chung Pset giữ nguyên giá trị cũ.', [psetEditDialog.targetCount]) }}</p>
+                    <p class="text-[11px] leading-relaxed text-slate-400">{{ t('Áp dụng cho {0} cấu kiện đang chọn có thuộc tính này. Cấu kiện khác dùng chung Pset giữ nguyên giá trị cũ.', [psetEditDialog.targetCount]) }}</p>
                     <div class="flex justify-end gap-2">
                         <button type="button" @click="psetEditDialog.visible = false" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs">{{ t('Hủy') }}</button>
                         <button type="submit" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-semibold">{{ t('Áp dụng') }}</button>
@@ -1801,7 +1725,7 @@
         :style="{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }"
         class="fixed z-50 w-56 bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl overflow-hidden py-1 text-xs select-none">
         <div class="px-3 py-1.5 border-b border-slate-800 bg-slate-950/50">
-            <span class="text-[10px] text-slate-400 block">{{ t('Thuộc tính:') }}</span>
+            <span class="text-[11px] text-slate-400 block">{{ t('Thuộc tính:') }}</span>
             <span class="font-bold text-amber-300 truncate block">{{ contextMenu.attrKey }}: {{ contextMenu.attrValue }}</span>
         </div>
         <button v-if="contextMenu.psetName" @click="contextMenuAction('editValue')" :disabled="!contextMenu.editable"

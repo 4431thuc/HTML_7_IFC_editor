@@ -1,10 +1,10 @@
-// Style nút kiểu "3D": viền đáy dày màu đậm hơn chính nút, chữ in hoa giãn chữ, nhấn xuống khi bấm.
+// Style nút kiểu "3D": viền đáy dày màu đậm hơn chính nút, nhấn xuống khi bấm.
 // Màu nút giữ nguyên theo Tailwind; JS chỉ đọc màu nền thật của nút để tính màu viền đáy (--btn-edge) và gắn
 // data-btn3d cho các nút có nền đặc (nút trong suốt như tab, icon, menu không bị gắn). CSS nằm trong index.html.
 const EDGE_FACTOR = 0.62;
 // Nút thật và nhãn đóng vai nút (Mở IFC, Thêm IFC)
 const TARGET_SELECTOR = 'button, label.cursor-pointer';
-const EXCLUDE_SELECTOR = '.left-tabs, .num-field, .vc-wrap, .vc-cell, [class*="rounded-t"], [class*="active:scale"]';
+const EXCLUDE_SELECTOR = '.left-tabs, .ui-seg, .num-field, .vc-wrap, .vc-cell, [class*="rounded-t"], [class*="active:scale"]';
 
 const colorCanvas = document.createElement('canvas');
 colorCanvas.width = colorCanvas.height = 1;

@@ -18,14 +18,15 @@ import { handleKeyDown, handleKeyUp, onPointerLeave } from './selection/input.js
 import { clearSelection, isMeshManuallyHidden, isMeshPendingRemoval, isMeshSelected, onGroupMouseEnter, onGroupMouseLeave, onItemClick, onItemDblClick, onItemMouseEnter, onItemMouseLeave, selectGroupMeshes, zoomToGroup } from './selection/selection.js';
 import { duplicateFilePrompt, currentProjectInfo, projectInfoDirty, projectInfoSourceId, allGroups, axisGizmoXLabel, axisGizmoXLine, axisGizmoXPoint, axisGizmoYLabel, axisGizmoYLine, axisGizmoYPoint, axisGizmoZLabel, axisGizmoZLine, axisGizmoZPoint, canvasContainer, clashBusy, clashCount, clashError, clashItems, clashModeActive, clashProgress, clashToleranceMm, clashTypeA, clashTypeB, clashVolume, contextMenu, deletedItems, dimItems, dimModeActive, deletedObjectCount, dontShowIntroAgain, editHistoryCount, editableAttributes, faultyCount, fileName, filterFaultyBars, groupCriterion, groupListContainer, groupSearchQuery, hasAttributeChanges, hasLoadedIfc, hasUnsavedChanges, hiddenObjectCount, hoveredType, introPanelContent, introPanelStorageKey, isBoxSelecting, isCropBoxActive, isEditingAttributes, isFlatShading, isIfcDragOver, isLightBackground, isLoading, isOrthographic, isRebarOnly, isSampleModel, isWireframe, isXRayMode, leftActiveTab, leftPanelWidth, lightExposure, lightPreset, loadingText, modelOpacityPercent, openFileCount, rightPanelWidth, rt, selectedClashId, selectedDimId, selectedMeshes, statusIndicator, selectedObject, selectionOutlineMaterial, selectionOutlines, showClashPairObjects, showEdges, showGrid, showIntroPanel, showLeftPanel, showOutsideCropEdges, showRightPanel, showTransportProfileModal, sourceFiles, stats, toastMessage, toastTitle, toastType, transportHistory, transportInnerTab, transportInputs, transportProfileName, transportProfileNameInput, transportProfiles, wasmReady, xrayOpacity } from './state/state.js';
 import { hoverViewDir, viewCubeEl } from './state/state.js';
-import { SHOW_BAR_SCHEDULE_TAB, VIEW_CUBE_FACES } from './state/constants.js';
+import { APP_VERSION, SHOW_BAR_SCHEDULE_TAB, VIEW_CUBE_FACES } from './state/constants.js';
 import { clashCancelPrompt, clashConnectorCount, clashDuplicateCount, clashHideOtherRebar, clashResultsReady, clashSkippedConnectionPairs } from './state/state.js';
 import { applyGroupColorScheme, openGroupTabMenu, resetGroupColorScheme } from './ifc/color-scheme.js';
 import { closeContextMenu, contextMenuAction, handleContextMenuEscape, handleContextMenuOutsidePointer, openContextMenu } from './ui/context-menu.js';
-import { adjustPanelWidth, boxSelectionStyle, closeIntroPanel, endPanelResize, persistModelOpacity, playUiPop, startPanelResize, togglePropertiesPanel, updateModelOpacity, updatePanelResize } from './ui/panels.js';
+import { LEFT_TAB_GROUPS, leftActiveGroup, selectLeftTabGroup, adjustPanelWidth, boxSelectionStyle, closeIntroPanel, endPanelResize, persistModelOpacity, playUiPop, startPanelResize, togglePropertiesPanel, updateModelOpacity, updatePanelResize } from './ui/panels.js';
 import { resetEditableAttributes, saveAttributeChanges } from './ui/properties.js';
 import { applyProjectInfoChanges, resetProjectInfo } from './ifc/project-info.js';
 import { NumberField } from './ui/number-field.js';
+import { AppLogo } from './ui/app-logo.js';
 import { initButtonStyle } from './ui/button-style.js';
 import { applyPsetEdit } from './ifc/pset-edit.js';
 import { computeBarSchedule, exportBarScheduleCsv, exportBarScheduleExcel, formatScheduleLength, scheduleBarScheduleRefresh, selectBarScheduleRow } from './ifc/bar-schedule.js';
@@ -154,6 +155,9 @@ createApp({
             endPanelResize,
             adjustPanelWidth,
             leftActiveTab,
+            leftTabGroups: LEFT_TAB_GROUPS,
+            leftActiveGroup,
+            selectLeftTabGroup,
             dimModeActive,
             dimItems,
             selectedDimId,
@@ -187,6 +191,7 @@ createApp({
             requestClearClashResults,
             answerClashCancelPrompt,
             showBarScheduleTab: SHOW_BAR_SCHEDULE_TAB,
+            appVersion: APP_VERSION,
             clashBusy,
             clashCount,
             clashVolume,
@@ -328,4 +333,4 @@ createApp({
             handleKeyUp
         };
     }
-}).component('number-field', NumberField).mount('#app');
+}).component('number-field', NumberField).component('app-logo', AppLogo).mount('#app');

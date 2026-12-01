@@ -228,7 +228,9 @@ export const revealMeshInGroups = async (mesh) => {
     if (!row) return;
     const rowRect = row.getBoundingClientRect();
     const listRect = container.getBoundingClientRect();
-    if (rowRect.top < listRect.top || rowRect.bottom > listRect.bottom) {
+    // Tiêu đề nhóm dính (sticky) che phần trên danh sách: dòng nằm dưới tiêu đề vẫn tính là bị che
+    const headerHeight = container.querySelector('[data-group-header]')?.offsetHeight ?? 0;
+    if (rowRect.top < listRect.top + headerHeight || rowRect.bottom > listRect.bottom) {
         container.scrollTop += rowRect.top - listRect.top - (container.clientHeight - rowRect.height) / 2;
     }
 };
