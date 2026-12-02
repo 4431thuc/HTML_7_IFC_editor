@@ -12,7 +12,10 @@ const MIN_LEG = 0.06;         // đoạn bẻ ngang ngắn nhất
 const FLAT_DZ = 0.06;         // thanh có chênh Z nhỏ hơn mức này coi là nằm phẳng
 const DIR_TOL = 20;           // độ lệch tối đa so với trục X/Y (độ)
 const PROXY_REACH = 0.15;     // tâm proxy cách đầu thanh tối đa (m)
-const STRAIGHT_R = 0.025;     // thanh thẳng: đỉnh xa trục nhất không quá Ø50/2
+const STRAIGHT_R = 0.025;
+const JOIN_TOL = 0.005;       // hai đoạn của một cây bẻ: đầu đường tim trùng nhau
+const RAMP_GAP = 0.016;       // khe hở tối đa giữa hai thanh coi là tì nhau ở vùng bậc
+const LONG_LEG = 1.5;         // đoạn ngang dài hơn mức này là thân thép chính của lớp, không phải đoạn móc
 
 const HAND = ['Auskreuzungsbewehrung', 'Anschlussbewehrung', 'Konstruktionbewehrung', 'Konsolbewehrung', 'Übergreifungsstoß Bewehrung', 'Randbewehrung'];
 const KEEP = ['oberste Lage'];
@@ -23,7 +26,7 @@ export const isDefaultName = (name) => !String(name || '').trim() || /^TTS\d*$/i
 export const prefixOf = (name) => {
     const s = String(name || '').trim();
     if (!s || isDefaultName(s)) return '';
-    if (/^oberste Lage/i.test(s)) return 'oberste Lage';
+    if (/^(Rundstahlbew\.\s*)?oberste Lage/i.test(s)) return 'oberste Lage';
     if (/^Anschlussbew/i.test(s)) return 'Anschlussbewehrung';
     const hand = HAND.find(h => s.toLowerCase().startsWith(h.toLowerCase()));
     if (hand) return hand;
@@ -59,7 +62,8 @@ const planExtent = (pts, zlo, zhi) => {
         const t = (pts[i] - cx) * c + (pts[i + 1] - cy) * s;
         if (t < t0) t0 = t; if (t > t1) t1 = t;
     }
-    return { len: t1 - t0, angle: ((th * 180 / Math.PI) % 180 + 180) % 180, z: (z0 + z1) / 2, r: (z1 - z0) / 2, cx, cy };
+    const z = (z0 + z1) / 2;
+    return { len: t1 - t0, angle: ((th * 180 / Math.PI) % 180 + 180) % 180, z, r: (z1 - z0) / 2, cx, cy, p0: [cx + c * t0, cy + s * t0, z], p1: [cx + c * t1, cy + s * t1, z] };
 };
 
 export const analyzeBar = (pts) => {
@@ -104,7 +108,7 @@ export const analyzeBar = (pts) => {
     const bot = bb && bb.len > MIN_LEG ? bb : null, top = tb && tb.len > MIN_LEG ? tb : null;
     if (bb) ends.push([bb.cx, bb.cy, zmin]);
     if (tb) ends.push([tb.cx, tb.cy, zmax]);
-    return { ...f, shape: bot && top ? 'C' : bot || top ? 'L' : 'bent', bot, top, r: (bot || top || {}).r ?? rMax };
+    return { ...f, shape: bot && top ? 'C' : bot || top ? 'L' : 'bent', bot, top, bb, tb, r: (bot || top || {}).r ?? rMax };
 };
 
 // Phương X/Y theo hệ trục bản (frameAngle = góc của trục X, độ)
@@ -117,14 +121,15 @@ const dirOf = (angle, frameAngle) => {
 
 // --- Bảng lớp: gom thanh chính nằm phẳng theo Z, đánh số từ ngoài vào trong, chẵn = Y, lẻ = X ---
 // Gom riêng từng phương rồi mới xếp chung: thanh X và Y cách nhau dưới 4 mm vẫn là hai lớp khác nhau.
-const buildLayers = (bars, side) => {
+// zOf: cao độ dùng để xếp (vùng bậc truyền vào khoảng cách dọc pháp tuyến mặt dốc); dirKey: thuộc tính phương
+const buildLayers = (bars, side, zOf = b => b.f.center[2], dirKey = 'dir') => {
     const outward = side === 'unten' ? 1 : -1;
     const clusters = [];
     for (const dir of ['X', 'Y']) {
-        const sorted = bars.filter(b => b.dir === dir).sort((p, q) => outward * (p.f.center[2] - q.f.center[2]));
+        const sorted = bars.filter(b => b[dirKey] === dir).sort((p, q) => outward * (zOf(p) - zOf(q)));
         let cur = null;
         for (const b of sorted) {
-            const z = b.f.center[2];
+            const z = zOf(b);
             if (cur && Math.abs(z - cur.zs[cur.zs.length - 1]) <= TOL) { cur.zs.push(z); cur.items.push(b); }
             else clusters.push(cur = { dir, zs: [z], items: [b] });
         }
@@ -169,6 +174,19 @@ const near = (layers, z, reach) => {
     return best && best.l;
 };
 
+// Điểm gần nhau nhất giữa hai đoạn thẳng p1q1, p2q2 (Ericson, Real-Time Collision Detection 5.1.9)
+const segmentClosest = (p1, q1, p2, q2) => {
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const d1 = sub(q1, p1), d2 = sub(q2, p2), r = sub(p1, p2);
+    const a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r), c = dot(d1, r), b = dot(d1, d2), den = a * e - b * b;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    let s = den > 1e-12 ? clamp((b * f - c * e) / den) : 0;
+    let t = (b * s + f) / e;
+    if (t < 0) { t = 0; s = clamp(-c / a); } else if (t > 1) { t = 1; s = clamp((b - c) / a); }
+    const pa = [p1[0] + d1[0] * s, p1[1] + d1[1] * s, p1[2] + d1[2] * s], pb = [p2[0] + d2[0] * t, p2[1] + d2[1] * t, p2[2] + d2[2] * t];
+    return { d: Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]), pa, pb };
+};
+
 const fmtDir = (dir) => dir ? ` - ${dir}-Richtung` : '';
 
 // --- Gán ---
@@ -196,18 +214,41 @@ const autoFrame = (bars, files) => {
 
 export const assignLayers = (items, files, opts = {}) => {
     const all = items.map(it => {
-        const f = it.kind === 'mesh' ? null : it.f || analyzeBar(it.pts); // it.f: đặc trưng tính sẵn theo lát thời gian
+        let f = it.kind === 'mesh' ? null : it.f || analyzeBar(it.pts); // it.f: đặc trưng tính sẵn theo lát thời gian
         return { ...it, f, prefix: prefixOf(it.name), out: null };
     });
     const bars = all.filter(b => b.kind === 'bar');
     const frame = opts.frameAngleDeg ?? autoFrame(bars, files);
     bars.forEach(b => { b.dir = b.f.shape === 'flat' ? dirOf(b.f.angle, frame) : null; });
 
-    // 0. Vùng bậc cao độ: thanh xiên dốc 10-28° (Auskreuzung dốc hơn); thanh phẳng nằm sát chúng là thanh rải trên mặt dốc
+    // 0. Vùng bậc cao độ: thanh xiên dốc 10-28° (Auskreuzung dốc hơn); thanh phẳng gần chúng không dùng để lập bảng lớp
     const RAMP_CELL = 0.3, RAMP_REACH = 1, RAMP_DZ = 0.15, ramp = new Map();
-    bars.filter(b => b.f.shape === 'incl' && !HAND.includes(b.prefix)).forEach(b => {
+    const rampIncl = bars.filter(b => {
+        if (b.f.shape !== 'incl' || HAND.includes(b.prefix) || KEEP.includes(b.prefix)) return false;
         const slope = Math.asin(Math.min(1, Math.abs(b.f.axis[2]))) * 180 / Math.PI;
+        return slope >= 10 && slope <= 28;
+    });
+    // Thép chính bẻ theo bậc (Platte B1: cây Y dài ~11 m nằm ngang rồi bẻ xiên xuống mặt dốc): đoạn ngang dài là thanh
+    // của lớp, đoạn xiên tách thành một "đoạn dốc" ảo để vùng bậc nhận ra mặt dốc và đánh số thanh X nằm trên nó.
+    const slopeSegs = [];
+    bars.forEach(b => {
+        if (!['L', 'C', 'bent'].includes(b.f.shape) || (b.prefix && b.prefix !== 'Rundstahlbew')) return;
+        if (Math.abs(b.f.axis[2]) > Math.sin(10 * Math.PI / 180)) return; // thân xiên: cây bẻ vùng bậc kiểu C-West
+        const leg = [b.f.top, b.f.bot].filter(g => g && g.len >= LONG_LEG).sort((p, q) => q.len - p.len)[0];
+        if (!leg) return;
+        b.mainLeg = leg;
+        const other = leg === b.f.top ? b.f.bb : b.f.tb;
+        if (!other) return;
+        const hd = (p) => Math.hypot(p[0] - other.cx, p[1] - other.cy);
+        const p = hd(leg.p0) < hd(leg.p1) ? leg.p0 : leg.p1, q = [other.cx, other.cy, other.z];
+        const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], len = Math.hypot(...d);
+        const slope = Math.asin(Math.min(1, Math.abs(d[2]) / (len || 1))) * 180 / Math.PI;
         if (slope < 10 || slope > 28) return;
+        const angle = ((Math.atan2(d[1], d[0]) * 180 / Math.PI) % 180 + 180) % 180;
+        slopeSegs.push({ ...b, seg: b, f: { shape: 'incl', ends: [p, q], center: p.map((v, i) => (v + q[i]) / 2), axis: d.map(v => v / len), len, r: leg.r, angle } });
+    });
+    rampIncl.push(...slopeSegs);
+    rampIncl.forEach(b => {
         const [p, q] = b.f.ends, steps = Math.ceil(b.f.len / 0.1);
         for (let i = 0; i <= steps; i++) {
             const t = i / steps, x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t, z = p[2] + (q[2] - p[2]) * t;
@@ -224,14 +265,60 @@ export const assignLayers = (items, files, opts = {}) => {
         }
         return false;
     };
-    bars.forEach(b => { b.ramp = b.f.shape === 'flat' && ramp.size > 0 && onRamp(b); });
+    bars.forEach(b => { b.nearRamp = b.f.shape === 'flat' && ramp.size > 0 && onRamp(b); });
+    rampIncl.forEach(b => { b.rdir = dirOf(b.f.angle, frame); });
+    // Cây bẻ có thân xiên theo mặt dốc (thân xiên + đoạn bẻ ngang móc vào lớp, ví dụ Pos 1222 ở C-West): là đầu chuỗi
+    const rampBent = bars.filter(b => {
+        if (!['L', 'C'].includes(b.f.shape) || HAND.includes(b.prefix) || KEEP.includes(b.prefix)) return false;
+        const slope = Math.asin(Math.min(1, Math.abs(b.f.axis[2]))) * 180 / Math.PI;
+        return slope >= 10 && slope <= 28;
+    });
+    rampBent.forEach(b => { b.rdir = dirOf(b.f.angle, frame); });
+    bars.forEach(b => { if (b.f.shape === 'flat') b.rdir = b.dir; });
+
+    // Lưới băm theo đoạn tim thanh quanh vùng bậc, để tìm thanh chạm nhau mà không so từng cặp
+    const near3 = bars.filter(b => b.nearRamp || rampIncl.includes(b) || rampBent.includes(b)).concat(slopeSegs);
+    const CC = 0.3, cgrid = new Map();
+    const cells = (b) => {
+        const [p, q] = b.f.ends, steps = Math.max(1, Math.ceil(b.f.len / 0.15)), out = new Set();
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            out.add(`${Math.floor((p[0] + (q[0] - p[0]) * t) / CC)},${Math.floor((p[1] + (q[1] - p[1]) * t) / CC)},${Math.floor((p[2] + (q[2] - p[2]) * t) / CC)}`);
+        }
+        return out;
+    };
+    near3.forEach(b => cells(b).forEach(k => { if (!cgrid.has(k)) cgrid.set(k, []); cgrid.get(k).push(b); }));
+    const contacts = (b) => {
+        if (b.contacts) return b.contacts;
+        const seen = new Set([b]), out = [];
+        cells(b).forEach(k => {
+            const [x, y, z] = k.split(',').map(Number);
+            for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let m = -1; m <= 1; m++) {
+                for (const o of cgrid.get(`${x + i},${y + j},${z + m}`) || []) {
+                    if (seen.has(o)) continue;
+                    seen.add(o);
+                    if (!o.rdir || o.rdir === b.rdir) continue;
+                    const c = segmentClosest(b.f.ends[0], b.f.ends[1], o.f.ends[0], o.f.ends[1]);
+                    // Hai thanh vuông góc chạm nhau: khoảng cách hai đường tim bằng tổng bán kính. Cho hở tới RAMP_GAP
+                    // vì 3D của Allplan đã trừ theo hệ số gân (như con kê), nhưng không cho lồng vào nhau quá LEG_TOL.
+                    const gap = c.d - (b.f.r + o.f.r);
+                    if (gap >= -LEG_TOL && gap <= RAMP_GAP) out.push({ o, gap, below: c.pa[2] < c.pb[2] });
+                }
+            }
+        });
+        return (b.contacts = out);
+    };
+    // Thanh phẳng nằm trên mặt dốc = chạm một thanh xiên của vùng bậc
+    bars.forEach(b => { b.ramp = b.nearRamp && contacts(b).some(c => rampIncl.includes(c.o) || rampBent.includes(c.o)); });
 
     // 1. Mặt của thanh phẳng chính trong các file lớp trên/dưới
-    const isMain = (b) => b.f.shape === 'flat' && !b.ramp && (b.prefix === 'Rundstahlbew' || !b.prefix);
+    const isMain = (b) => b.f.shape === 'flat' && !b.nearRamp &&(b.prefix === 'Rundstahlbew' || !b.prefix);
     const sideOf = {};
     const layerSrc = { unten: [], oben: [] };
     for (const [sid, kind] of Object.entries(files)) {
         const main = bars.filter(b => b.sourceId === sid && isMain(b));
+        // Đoạn ngang dài của thép chính bẻ theo bậc cũng là thanh của lớp
+        bars.filter(b => b.sourceId === sid && b.mainLeg).forEach(b => main.push({ key: `${b.key}#leg`, f: { center: [b.mainLeg.cx, b.mainLeg.cy, b.mainLeg.z], r: b.mainLeg.r, len: b.mainLeg.len }, dir: dirOf(b.mainLeg.angle, frame) }));
         if (kind === 'unten' || kind === 'oben') { main.forEach(b => { sideOf[b.key] = kind; layerSrc[kind].push(b); }); }
         if (kind === 'both') {
             const cut = splitZ(main);
@@ -262,7 +349,7 @@ export const assignLayers = (items, files, opts = {}) => {
             continue;
         }
         if (f.shape === 'flat') {
-            if (b.ramp) { b.out = unknown('Bereich mit Höhensprung'); continue; }
+            if (b.ramp) { b.out = unknown('Bereich mit Höhensprung'); b.pending = true; continue; }
             if (!b.dir) { b.out = unknown('Richtung unklar'); continue; }
             const pool = sideOf[b.key] ? layers.filter(l => l.side === sideOf[b.key]) : layers;
             let l = near(pool, f.center[2], x => x.dir === b.dir ? Math.max(TOL, x.r + f.r - 0.001) : TOL);
@@ -272,6 +359,20 @@ export const assignLayers = (items, files, opts = {}) => {
                 const up = cross.filter(x => x.z > f.center[2]).sort((p, q) => p.z - q.z)[0];
                 const down = cross.filter(x => x.z < f.center[2]).sort((p, q) => q.z - p.z)[0];
                 if (up && down && up.side === down.side && Math.abs(up.n - down.n) === 2) l = { side: up.side, n: (up.n + down.n) / 2, dir: b.dir };
+                // Tì sát một lớp vuông góc n (mặt thanh chạm nhau): phía trong là lớp n+1, phía ngoài là lớp n-1.
+                // Gặp ở vùng bậc: lớp 32 vùng dày nằm ngay dưới lớp 31, còn lớp 32 vùng mỏng nằm thấp hơn nhiều.
+                if (!l) {
+                    let best = null;
+                    for (const x of cross) {
+                        const d = Math.abs(Math.abs(x.z - f.center[2]) - (x.r + f.r));
+                        if (d <= TOL && (!best || d < best.d)) best = { x, d };
+                    }
+                    if (best) {
+                        const { x } = best, inner = x.side === 'oben' ? f.center[2] < x.z : f.center[2] > x.z;
+                        const n = inner ? x.n + 1 : x.n - 1;
+                        if (n >= 0) l = { side: x.side, n, dir: b.dir };
+                    }
+                }
             }
             // Thanh phẳng thuộc thép chịu cắt / lắp dựng giữ tiền tố loại, còn lại là thép chính
             const prefix = ['Montageeisen', 'Schub'].includes(b.prefix) ? b.prefix : 'Rundstahlbew';
@@ -287,18 +388,28 @@ export const assignLayers = (items, files, opts = {}) => {
             if (!l) { b.out = unknown('keine Lage in Toleranz'); continue; }
             if (l.dir !== b.dir) { b.out = unknown('Richtung passt nicht zur Lage'); continue; }
             b.out = { name: `${prefix}.${l.side} ${l.n}.Lage${fmtDir(b.dir)}` };
+            b.lay = l;
             continue;
         }
-        if (f.shape === 'incl') { b.out = unknown('Bereich mit Höhensprung'); continue; }
+        if (f.shape === 'incl') { b.out = unknown('Bereich mit Höhensprung'); b.pending = rampIncl.includes(b); continue; }
         // Thẳng đứng không đoạn bẻ = nối coupler với thanh khác: chỉ ghi tiền tố loại
         if (f.shape === 'straight') { b.out = b.prefix ? { name: b.prefix } : unknown('Typ unbekannt'); continue; }
-        if (!b.prefix) { b.out = unknown('Typ unbekannt'); continue; }
+        // Thanh bẻ tên trống móc vào lớp: như thanh phẳng tên trống, coi là thép chính
+        const prefix = b.prefix || 'Rundstahlbew';
         // Ưu tiên lớp cùng phương với đoạn bẻ (đoạn bẻ thường nằm dọc lớp nó móc), không có thì lấy lớp gần nhất
         const legLayer = (g) => {
             if (!g) return null;
             const reach = l => g.r + l.r + LEG_TOL;
             return near(layers.filter(l => l.dir === dirOf(g.angle, frame)), g.z, reach) || near(layers, g.z, reach);
         };
+        if (b.mainLeg) {
+            // Thép chính bẻ theo bậc: một lớp, theo đoạn ngang dài
+            const l = legLayer(b.mainLeg);
+            if (!l) { b.out = unknown('keine Lage in Toleranz'); continue; }
+            b.out = { name: `${prefix}.${l.side} ${l.n}.Lage${fmtDir(dirOf(b.mainLeg.angle, frame))}` };
+            b.lay = { side: l.side, n: l.n, hook: true };
+            continue;
+        }
         const lb = legLayer(f.bot), lt = legLayer(f.top);
         const hit = [lb, lt].filter(Boolean);
         if (!hit.length) { b.out = unknown('keine Lage in Toleranz'); continue; }
@@ -306,10 +417,161 @@ export const assignLayers = (items, files, opts = {}) => {
         const dir = dirOf(leg.angle, frame);
         if (f.shape === 'C' && hit.length === 2) {
             const [lo, hi] = lb.z <= lt.z ? [lb, lt] : [lt, lb];
-            b.out = { name: `${b.prefix}.${lo.side} ${lo.n}.Lage-${hi.side} ${hi.n}.Lage${fmtDir(dir)}` };
+            b.out = { name: `${prefix}.${lo.side} ${lo.n}.Lage-${hi.side} ${hi.n}.Lage${fmtDir(dir)}` };
         } else {
-            b.out = { name: `${b.prefix}.${hit[0].side} ${hit[0].n}.Lage${fmtDir(dir)}` };
+            b.out = { name: `${prefix}.${hit[0].side} ${hit[0].n}.Lage${fmtDir(dir)}` };
+            if (rampBent.includes(b) && dir === b.rdir) b.lay = { side: hit[0].side, n: hit[0].n, hook: true };
         }
+    }
+
+    // Đoạn dốc ảo mang lớp của cây gốc, làm mốc cho vùng bậc
+    slopeSegs.forEach(s => { s.lay = s.seg.lay; });
+
+    // 2b. Vùng bậc: lan số lớp qua điểm tiếp xúc. Hai thanh vuông góc chạm nhau lệch đúng 1 lớp, thanh nằm phía trong
+    // (dưới với mặt trên, trên với mặt dưới) mang số lớn hơn. Lớp đếm theo pháp tuyến mặt dốc nên Z một mình không đủ.
+    const pending = bars.filter(b => b.pending && b.rdir);
+    for (let pass = 0, changed = true; changed && pass < 60; pass++) {
+        changed = false;
+        for (const b of pending) {
+            if (b.lay) continue;
+            const votes = new Map();
+            for (const { o, below, gap } of contacts(b)) {
+                if (!o.lay) continue;
+                const inner = o.lay.side === 'oben' ? below : !below;
+                const n = o.lay.n + (inner ? 1 : -1);
+                if (n < 0 || (n % 2 === 0) !== (b.rdir === 'Y')) continue;
+                const k = `${o.lay.side}|${n}`;
+                votes.set(k, (votes.get(k) || 0) + (gap <= LEG_TOL ? 1 : 0.5));
+            }
+            const top = [...votes.entries()].sort((p, q) => q[1] - p[1])[0];
+            if (!top) continue;
+            const [side, n] = top[0].split('|');
+            b.lay = { side, n: +n };
+            const prefix = ['Montageeisen', 'Schub'].includes(b.prefix) ? b.prefix : 'Rundstahlbew';
+            b.out = { name: `${prefix}.${side} ${n}.Lage${fmtDir(b.rdir)}` };
+            changed = true;
+        }
+    }
+
+    // 2c. Mỗi mặt dốc: thanh xếp thành một chồng đều theo pháp tuyến mặt dốc. Đánh số liên tiếp dọc pháp tuyến
+    // (chẵn Y, lẻ X) rồi dời cả chồng theo đa số phiếu tiếp xúc ở 2b, để cả chồng nhất quán thay vì từng thanh lẻ.
+    const groups = new Map();
+    rampIncl.forEach(b => {
+        const a = b.f.axis, hl = Math.hypot(a[0], a[1]) || 1, h = [-a[1] / hl, a[0] / hl, 0];
+        let nv = [a[1] * h[2] - a[2] * h[1], a[2] * h[0] - a[0] * h[2], a[0] * h[1] - a[1] * h[0]];
+        const nl = Math.hypot(...nv) * (nv[2] < 0 ? -1 : 1);
+        nv = nv.map(v => v / nl);
+        const k = `${Math.round(Math.atan2(nv[1], nv[0]) * 36 / Math.PI)}|${Math.round(Math.acos(nv[2]) * 90 / Math.PI)}`;
+        if (!groups.has(k)) groups.set(k, { n: nv, members: new Set() });
+        b.rampGroup = groups.get(k);
+        b.rampGroup.members.add(b);
+    });
+    bars.filter(b => b.ramp).forEach(b => {
+        const c = contacts(b).find(x => x.gap <= LEG_TOL && x.o.rampGroup);
+        if (c) { b.rampGroup = c.o.rampGroup; b.rampGroup.members.add(b); }
+    });
+    for (const g of groups.values()) {
+        const list = [...g.members].filter(b => b.rdir);
+        const voted = list.filter(b => b.lay);
+        if (!voted.length) continue;
+        const side = voted.filter(b => b.lay.side === 'oben').length * 2 >= voted.length ? 'oben' : 'unten';
+        const sOf = b => g.n[0] * b.f.center[0] + g.n[1] * b.f.center[1] + g.n[2] * b.f.center[2];
+        const stack = buildLayers(list, side, sOf, 'rdir');
+        const relOf = (b) => {
+            const z = sOf(b);
+            let best = null;
+            for (const l of stack) {
+                if (l.dir !== b.rdir) continue;
+                const d = Math.min(...l.zs.map(v => Math.abs(v - z)));
+                if (d <= Math.max(TOL, l.r + b.f.r) && (!best || d < best.d)) best = { l, d };
+            }
+            return best ? best.l.n : null;
+        };
+        const offsets = new Map();
+        voted.forEach(b => { const r = relOf(b); if (r !== null && b.lay.side === side) offsets.set(b.lay.n - r, (offsets.get(b.lay.n - r) || 0) + 1); });
+        const top = [...offsets.entries()].sort((p, q) => q[1] - p[1])[0];
+        if (!top || top[0] % 2) continue;
+        list.forEach(b => {
+            const r = relOf(b);
+            if (r === null || !b.pending) return;
+            const n = r + top[0];
+            if (n < 0) return;
+            b.lay = { side, n };
+            const prefix = ['Montageeisen', 'Schub'].includes(b.prefix) ? b.prefix : 'Rundstahlbew';
+            b.out = { name: `${prefix}.${side} ${n}.Lage${fmtDir(b.rdir)}` };
+        });
+    }
+
+    // 2d. Cây thép nối nhau (cùng phương, đầu chạm đầu ở chỗ bẻ, hoặc nối chồng) là một cây nên cùng một lớp.
+    // Đoạn xiên nằm trong chuỗi có đoạn phẳng đã biết lớp thì lấy lớp đó (ưu tiên hơn số theo chồng pháp tuyến ở 2c).
+    const parent = new Map();
+    const root = (b) => { while (parent.get(b) !== b) { parent.set(b, parent.get(parent.get(b))); b = parent.get(b); } return b; };
+    const chain = near3.filter(b => b.rdir);
+    chain.forEach(b => parent.set(b, b));
+    // Nối tiếp = hai đoạn của cùng một đường tim bẻ gãy: đầu đường tim trùng nhau (không dùng nối chồng, vì ở mặt dốc
+    // các lớp cùng phương xếp chồng sát nhau và dễ bị gộp nhầm)
+    const linked = (a, o) => {
+        for (const e of a.f.ends.slice(0, 2)) for (const g of o.f.ends.slice(0, 2)) {
+            if (Math.hypot(e[0] - g[0], e[1] - g[1], e[2] - g[2]) <= JOIN_TOL) return true;
+        }
+        return false;
+    };
+    chain.forEach(b => {
+        const seen = new Set([b]);
+        cells(b).forEach(k => {
+            const [x, y, z] = k.split(',').map(Number);
+            for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let m = -1; m <= 1; m++) {
+                for (const o of cgrid.get(`${x + i},${y + j},${z + m}`) || []) {
+                    if (seen.has(o)) continue;
+                    seen.add(o);
+                    if (o.rdir === b.rdir && parent.has(o) && root(o) !== root(b) && linked(b, o)) parent.set(root(b), root(o));
+                }
+            }
+        });
+    });
+    // Các thanh cùng một thực thể (một bộ rải) chung một lớp. Không gộp theo Pos: cùng Pos có thể ở hai chuỗi khác lớp
+    // (C-West: Pos 1221 bộ trên nối 1222 lớp 18, bộ dưới nối 1226 lớp 22)
+    const firstOfElem = new Map();
+    chain.forEach(b => {
+        const k = `${b.sourceId}:${b.expressID}`;
+        if (!firstOfElem.has(k)) firstOfElem.set(k, b);
+        else if (root(b) !== root(firstOfElem.get(k))) parent.set(root(b), root(firstOfElem.get(k)));
+    });
+    const comps = new Map();
+    chain.forEach(b => { const r = root(b); if (!comps.has(r)) comps.set(r, []); comps.get(r).push(b); });
+    comps.forEach(members => {
+        const votes = new Map();
+        // Đầu chuỗi móc vào lớp (cây bẻ) quyết định trước, đoạn phẳng nối tiếp chỉ là phiếu phụ
+        members.filter(b => b.lay && !b.pending).forEach(b => { const k = `${b.lay.side}|${b.lay.n}`; votes.set(k, (votes.get(k) || 0) + (b.lay.hook ? 1000 : 1)); });
+        const top = [...votes.entries()].sort((p, q) => q[1] - p[1])[0];
+        if (!top) return;
+        const [side, n] = top[0].split('|');
+        members.filter(b => b.pending && (+n % 2 === 0) === (b.rdir === 'Y')).forEach(b => {
+            b.lay = { side, n: +n };
+            const prefix = ['Montageeisen', 'Schub'].includes(b.prefix) ? b.prefix : 'Rundstahlbew';
+            b.out = { name: `${prefix}.${side} ${n}.Lage${fmtDir(b.rdir)}` };
+        });
+    });
+
+    // 2e. Thanh phương X trên mặt dốc: đặt lại theo các lớp Y đã chốt ở 2d. Thanh X tì lên thanh Y lớp n từ phía trong
+    // là lớp n+1, từ phía ngoài là lớp n-1; nằm giữa Y n-1 và Y n+1 thì cả hai phía cùng cho ra n.
+    for (const b of pending) {
+        if (b.rdir !== 'X') continue;
+        const votes = new Map();
+        for (const { o, below, gap } of contacts(b)) {
+            if (o.rdir !== 'Y' || !o.lay) continue;
+            const inner = o.lay.side === 'oben' ? below : !below;
+            const n = o.lay.n + (inner ? 1 : -1);
+            if (n < 0 || n % 2 !== 1) continue;
+            const k = `${o.lay.side}|${n}`;
+            votes.set(k, (votes.get(k) || 0) + (gap <= LEG_TOL ? 2 : 1));
+        }
+        const top = [...votes.entries()].sort((p, q) => q[1] - p[1])[0];
+        if (!top) continue;
+        const [side, n] = top[0].split('|');
+        b.lay = { side, n: +n };
+        const prefix = ['Montageeisen', 'Schub'].includes(b.prefix) ? b.prefix : 'Rundstahlbew';
+        b.out = { name: `${prefix}.${side} ${n}.Lage${fmtDir('X')}` };
     }
 
     // 3. Đồng bộ tên gán tay: học chữ ký hình học từ đối tượng đã mang tên riêng
@@ -329,16 +591,54 @@ export const assignLayers = (items, files, opts = {}) => {
     const CELL = 0.25, grid = new Map();
     const cellKey = (p) => `${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)},${Math.floor(p[2] / CELL)}`;
     bars.forEach(b => b.f.ends.forEach(p => { const k = cellKey(p); if (!grid.has(k)) grid.set(k, []); grid.get(k).push({ p, b }); }));
-    // shortcut: thép hình U nhận theo tên mặc định Allplan "U Profile"; nâng cấp nếu gặp U đặt tên khác
-    const isU = (x) => x.kind === 'proxy' && /^U[\s-]?Profil/i.test(String(x.name).trim());
+    // Thép hình U/C (cây kê giữa hai lớp) nhận theo tên Allplan: "U Profile", dạng cũ "C60", "C65", "C100" (số là chiều cao mm),
+    // hoặc theo hình học khi Allplan đặt tên thép (C-West BW03 #308447 "Rundstahlbew..."): proxy dài nằm ngang, cao 30-120 mm
+    const isU = (x) => x.kind === 'proxy' && (/^(U[\s-]?Profil|C\d{2,3}\*?$)/i.test(String(x.name).trim())
+        || (x.f && x.f.len > 0.3 && Math.abs(x.f.axis[2]) < 0.2 && x.f.dz >= 0.03 && x.f.dz <= 0.12));
     const uParts = new Map();
     all.filter(isU).forEach(x => { const k = `${x.sourceId}:${x.expressID}`; if (!uParts.has(k)) uParts.set(k, []); uParts.get(k).push(x); });
+    // Lưới mặt bằng của thanh đã có lớp, để tìm thanh tì lên mặt trên / mặt dưới của thép U
+    const LG = 0.5, layGrid = new Map();
+    bars.concat(slopeSegs).forEach(b => {
+        // oberste Lage giữ tên riêng, không có số lớp, nhưng vẫn là lớp ngoài cùng U có thể kê vào
+        if (b.prefix === 'oberste Lage' && !b.lay) b.lay = { oberste: true };
+        if (!b.lay || b.f.shape === 'straight') return;
+        const [p, q] = b.f.ends, steps = Math.max(1, Math.ceil(b.f.len / LG)), ks = new Set();
+        for (let i = 0; i <= steps; i++) ks.add(`${Math.floor((p[0] + (q[0] - p[0]) * i / steps) / LG)},${Math.floor((p[1] + (q[1] - p[1]) * i / steps) / LG)}`);
+        ks.forEach(k => { if (!layGrid.has(k)) layGrid.set(k, []); layGrid.get(k).push(b); });
+    });
+    // Thanh vuông góc tì vào mặt (trên: side = 1, dưới: -1) của thép U, cách đường tim U một khoảng half theo phương đứng
+    const restOn = (main, half, side) => {
+        const [p, q] = main.f.ends, seen = new Set();
+        let best = null;
+        for (let i = 0; i <= 4; i++) {
+            const cx = Math.floor((p[0] + (q[0] - p[0]) * i / 4) / LG), cy = Math.floor((p[1] + (q[1] - p[1]) * i / 4) / LG);
+            for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const o of layGrid.get(`${cx + a},${cy + c}`) || []) {
+                if (seen.has(o)) continue;
+                seen.add(o);
+                const a = main.f.axis, b = o.f.axis;
+                if (Math.abs(a[0] * b[0] + a[1] * b[1]) / (Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]) || 1) > 0.5) continue; // chỉ thanh vuông góc U
+                const r = segmentClosest(p, q, o.f.ends[0], o.f.ends[1]), dz = (r.pb[2] - r.pa[2]) * side;
+                if (dz <= 0 || dz < 0.7 * r.d) continue;
+                const miss = Math.abs(dz - half - o.f.r);
+                if (miss <= RAMP_GAP + LEG_TOL && (!best || miss < best.miss)) best = { miss, l: o.lay };
+            }
+        }
+        return best && best.l;
+    };
     const uName = new Map();
     uParts.forEach((parts, k) => {
-        // U kê giữa hai lớp: đỉnh U chạm lớp trên kế, đáy chạm lớp dưới kế (U* có thép lá +5 mm là một phần của thực thể)
+        // U kê giữa hai lớp: đỉnh U chạm lớp trên kế, đáy chạm lớp dưới kế (U* có thép lá +5 mm là một phần của thực thể).
+        // Ưu tiên thanh thật sự tì vào U (đúng cả ở mặt dốc), không có mới lấy lớp kế theo cao độ Z.
         const zmin = Math.min(...parts.map(p => p.f.zmin)), zmax = Math.max(...parts.map(p => p.f.zmax));
-        const up = above(zmax), down = below(zmin);
         const main = parts.reduce((p, q) => q.f.len > p.f.len ? q : p);
+        let up = restOn(main, zmax - main.f.center[2], 1), down = restOn(main, main.f.center[2] - zmin, -1);
+        // Kê dưới oberste Lage: lớp trên là lớp cùng phương kế tiếp phía ngoài của lớp dưới
+        if (up && up.oberste) up = down && down.side === 'oben' && down.n >= 2 ? { side: 'oben', n: down.n - 2 } : null;
+        if (down && down.oberste) down = null;
+        if (!up || !down || up.side !== down.side || Math.abs(up.n - down.n) < 2) { up = above(zmax); down = below(zmin); }
+        // Mặt trên không còn lớp đánh số phía trên: U kê dưới lớp ngoài cùng (oberste Lage, lớp 0)
+        if (!up && down && down.side === 'oben' && down.n >= 2) up = { n: down.n - 2 };
         const dir = dirOf(main.f.angle, frame);
         uName.set(k, up && down ? { name: `zwischen Lagen ${Math.min(up.n, down.n)}.-${Math.max(up.n, down.n)}.L${fmtDir(dir)}` } : unknown('keine Lage in Toleranz'));
     });

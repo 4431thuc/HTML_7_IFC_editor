@@ -42,4 +42,15 @@ assert.equal(byId[3].newName, 'Rundstahlbew.unten 2.Lage - Y-Richtung');
 assert.equal(byId[10].newName, 'Schub.unten 1.Lage - X-Richtung');
 assert.equal(byId[11].newName, 'Schub.unten 1.Lage - X-Richtung'); // proxy theo thanh chủ
 assert.equal(byId[12].newName, 'N94');
+
+// Cây C (proxy) Allplan đặt tên thép, kê giữa lớp 0 Y và lớp 2 Y: là thép kê, ghi hai lớp
+items.length = 0;
+for (let i = 0; i < 3; i++) {
+    add('', 'bar', bar([[i * 0.125, 0, 0.006], [i * 0.125, 3, 0.006]], 0.006));
+    add('', 'bar', bar([[0, i * 0.125 + 2, 0.020], [3, i * 0.125 + 2, 0.020]], 0.008));
+    add('', 'bar', bar([[i * 0.125, 0, 0.100], [i * 0.125, 3, 0.100]], 0.014));
+}
+add('Rundstahlbew.unten 5.Lage - X-Richtung', 'proxy', bar([[0, 1.5, 0.049], [1, 1.5, 0.049]], 0.037));
+const c = assignLayers(items, { f: 'unten' }).elements.find(e => e.expressID === id);
+assert.equal(c.newName, 'zwischen Lagen 0.-2.L - X-Richtung');
 console.log('rebar-layers: OK');

@@ -1,7 +1,13 @@
 ## 02.12.2026 - V1.5.0
+- Gán lớp thép: tính lớp vùng bậc cao độ (thép bẻ xiên) theo chồng thanh dọc pháp tuyến mặt dốc, neo số theo điểm tiếp xúc với lớp phẳng; C-West C1 BW03 hết thanh "Bereich mit Höhensprung".
+- Gán lớp thép: nhận thêm thép U dạng cũ tên "C60", "C65", "C100" (gán "zwischen Lagen a.-b.L"); vùng bậc: các đoạn cùng phương nối đầu đường tim (≤ 5 mm) hoặc cùng thực thể thành một chuỗi, lấy lớp theo cây bẻ có thân xiên móc vào lớp (C-West: 1222 → 1221 → 1224 lớp 18; 1226 → 1221 → 1229 lớp 22).
+- Gán lớp thép: thanh phương X trên mặt dốc lấy lớp theo các lớp Y đã chốt (tì lớp Y n từ phía trong là n+1, phía ngoài là n-1); thanh phẳng chạm cây xiên hoặc cây bẻ thân xiên đều tính là thanh mặt dốc. C-West: 63/63 thanh X nằm đúng giữa hai lớp Y.
+- Gán lớp thép: thép hình C/U nhận theo hình học (proxy dài nằm ngang, cao 30-120 mm) kể cả khi Allplan đặt tên thép (C-West BW03 #308447, #310431), ghi `zwischen Lagen a.-b.L`; lớp a, b lấy theo thanh thật sự tì vào mặt trên/dưới (đúng cả ở mặt dốc, kê dưới `oberste Lage` thì lớp trên = lớp dưới - 2), không có mới lấy theo cao độ Z.
+- Gán lớp thép: thanh bẻ (L/C) tên trống có đầu bẻ móc vào lớp được gán `Rundstahlbew` theo lớp của đoạn bẻ (C-West BW03 Pos 1209-1211, 1238), như thanh phẳng tên trống.
+- Gán lớp thép (Platte B1): thép chính bẻ theo bậc (đoạn ngang ≥ 1,5 m rồi bẻ xiên) được dùng để lập bảng lớp theo đoạn ngang, đoạn xiên làm mặt dốc để đánh số thanh X trên dốc; tên `Rundstahlbew.oberste Lage, …` được giữ nguyên như `oberste Lage`.
 - Nút Mở IFC chọn được nhiều file một lần: file đầu thay mô hình hiện tại, các file còn lại mở chung.
 - Gán lớp thép (bước 2): tab "Gán lớp" trong nhóm Kiểm tra, chỉ hiện khi mở file "32R..." (dự án S21): chọn kiểu bản vẽ từng file, công tắc ghi đè, Phân tích theo lát thời gian, danh sách kết quả ngay trong tab (Sẽ gán / Ghi đè sai / Không xác định / Giữ nguyên), click dòng để chọn và zoom trên 3D. Module tự nhận hệ trục bản (lớp 0 là Y).
-- Gán lớp thép: thanh phẳng không trùng cao độ lớp nào nhưng nằm giữa hai lớp vuông góc n-1 và n+1 được nhận là lớp n (Pos 511 ở BW33); thanh phẳng Schub giữ tiền tố Schub.
+- Gán lớp thép: thanh phẳng không trùng cao độ lớp nào nhưng nằm giữa hai lớp vuông góc n-1 và n+1 được nhận là lớp n (Pos 511 ở BW33); thanh tì sát một lớp vuông góc n nhận lớp n+1 (phía trong) hoặc n-1 (phía ngoài) (Pos 1509 ở C-West BW02, lớp 32 vùng dày); thanh phẳng Schub giữ tiền tố Schub.
 - Gán lớp thép (bước 3): nút "Gán N đối tượng vào IFC" ghi Name mới và Description "Lage unbekannt - ..." cho thanh không xác định, một mục hoàn tác (Ctrl+Z/Y), bật nút lưu IFC.
 - Gán lớp thép (bước 1): thêm module src/ifc/rebar-layers.js (tính lớp, phương, thép U, con kê, M.-E., thép chờ, proxy theo thanh chủ, đồng bộ tên gán tay) và scripts/check-rebar-layers.mjs; chưa có giao diện.
 - Logo: xuất bản SVG tĩnh public/app-logo.svg (cùng hình với component <app-logo>), dùng được ngoài app.

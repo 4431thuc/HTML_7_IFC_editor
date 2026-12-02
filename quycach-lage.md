@@ -257,7 +257,7 @@ Nguồn: `260828_C-West C1(revise)` (IFC BW01 lớp dưới, BW02 Querkraftbew./
   2. Xác định **vùng bậc** (nơi có thanh xiên) và **mặt ngoài cục bộ**.
   3. Tính lớp theo **khoảng cách vuông góc đến mặt ngoài** (theo pháp tuyến mặt dốc) trong vùng bậc; thanh xiên cùng lớp với thanh phẳng ở hai đầu dốc.
   4. Thanh nào không khớp thì để Description `Lage unbekannt` như mục 9.
-- BW02 (Querkraftbew. và Höhensprung) có tên khác BW33 của Platte A6: `Schubb.unten/oben N.Lage-Richtung X` (hai chữ b), `M.E.oben N.Lage - Richtung X` (viết tắt khác `Montageeisen`), tên trống `" "`; BW05: `Konsolbewehrung`, `Übergreifungsstoß Bewehrung`, `Anschlussbewehrung`; BW03: `oberste Lage, X-Richtung` / `oberste Lage, Y-Richtung`. Cần nhận cả các biến thể chính tả này.
+- BW02 (Querkraftbew. và Höhensprung) có tên khác BW33 của Platte A6: `Schubb.unten/oben N.Lage-Richtung X` (hai chữ b), `M.E.oben N.Lage - Richtung X` (viết tắt khác `Montageeisen`), tên trống `" "`; BW05: `Konsolbewehrung`, `Übergreifungsstoß Bewehrung`, `Anschlussbewehrung`; BW03: `oberste Lage, X-Richtung` / `oberste Lage, Y-Richtung`. Cần nhận cả các biến thể chính tả này. Thanh tên trống (phẳng hoặc bẻ L/C móc vào lớp) coi là thép chính `Rundstahlbew`; thanh đứng thẳng tên trống vẫn ghi `Lage unbekannt - Typ unbekannt`.
 
 ## 13. Logic code đã kiểm chứng và yêu cầu hiệu năng
 
@@ -307,6 +307,17 @@ Ví dụ: `Schub.unten 1.Lage-oben 1.Lage - X-Richtung`.
 ### 13.4 Mặt ngoài cục bộ ở vùng bậc
 
 Theo đề xuất: dùng **mặt phẳng đi qua lớp 0 của vùng đó, theo hướng mặt dốc**; lớp trong vùng bậc tính theo khoảng cách vuông góc đến mặt này.
+
+**Đã làm (kiểm chứng trên C-West C1 BW03):**
+- Thanh xiên dốc 10 đến 28° tạo mặt dốc; thanh phẳng tì lên chúng là thanh rải trên mặt dốc.
+- Dọc pháp tuyến mặt dốc các thanh xếp thành chồng đều (Y28, X28, Y8, X28, Y28...), đánh số liên tiếp như thép phẳng (chẵn Y, lẻ X).
+- Số đầu chồng neo theo đa số điểm tiếp xúc với lớp phẳng đã biết: hai thanh vuông góc tì nhau lệch đúng 1 lớp (cho hở tới 16 mm vì 3D đã trừ theo hệ số gân).
+- Kết quả C-West: lớp Y xiên 26, 28, 30, 32, 34, 36 và lớp X trên mặt dốc 27, 29, 31, 33, tăng đều từ ngoài vào.
+- **Cây nối nhau cùng một lớp** (theo người dùng): các đoạn cùng phương có đầu đường tim trùng nhau (≤ 5 mm, hai đoạn của một cây bẻ) hoặc thuộc cùng một thực thể được gộp thành một chuỗi. Không dùng nối chồng (ở mặt dốc các lớp cùng phương xếp sát nhau, dễ gộp nhầm) và không gộp theo Pos (cùng Pos có thể ở hai chuỗi khác lớp).
+- Lớp của chuỗi lấy theo **cây bẻ có thân xiên móc vào lớp** (đoạn bẻ ngang, ví dụ Pos 1222 móc lớp 18); không có thì theo đoạn phẳng đã biết lớp trong chuỗi; cuối cùng mới theo chồng pháp tuyến. Ví dụ C-West: 1222 → 1221 (bộ trên) → 1224 là lớp 18; 1226 → 1221 (bộ dưới) → 1229 là lớp 22.
+- **Phương X trên mặt dốc** lấy theo các lớp Y đã chốt: thanh X tì lên thanh Y lớp n từ phía trong là lớp n+1, từ phía ngoài là lớp n-1 (nằm giữa Y n-1 và Y n+1 thì là n). Thanh phẳng chạm cây xiên hoặc cây bẻ thân xiên (khe ≤ 16 mm) đều tính là thanh mặt dốc.
+- Thép U dạng cũ đặt tên `C60`, `C65`, `C100` (số là chiều cao mm) được nhận như `U Profile`. Cây C/U luôn là **cây kê, ghi hai lớp** `zwischen Lagen a.-b.L`, kể cả khi Allplan đặt tên thép (`Rundstahlbew.oben 17.Lage…`): nhận theo hình học (proxy dài > 0,3 m, nằm ngang, cao 30–120 mm). Lớp a, b là lớp của thanh vuông góc thật sự tì vào mặt trên và mặt dưới cây C (đúng cả trên mặt dốc); tì dưới `oberste Lage` thì lớp trên = lớp dưới − 2; không tìm được thanh tì thì lấy lớp kế trên/dưới theo cao độ Z.
+- **Thép chính bẻ theo bậc** (Platte B1: cây Y dài ~11 m nằm ngang rồi bẻ xiên 10–28° xuống vùng thấp): đoạn ngang ≥ 1,5 m là thanh của lớp, nên được dùng để lập bảng lớp, và cây lấy **một lớp** theo đoạn ngang đó (không ghi hai lớp như cây C móc). Đoạn xiên được coi là thanh mặt dốc, nên thanh X rải theo dốc nhận lớp theo các quy tắc trên. Tên `Rundstahlbew.oberste Lage, …` giữ nguyên như `oberste Lage`.
 
 ### 13.5 Hiệu năng (bắt buộc)
 
