@@ -1,3 +1,7 @@
+## 02.12.2026 - V1.4.1
+- Logo: xuất bản SVG tĩnh public/app-logo.svg (cùng hình với component <app-logo>), dùng được ngoài app.
+- ROADMAP: mở rộng mục tour hướng dẫn ban đầu (chọn người mới bắt đầu / hướng dẫn từng chức năng / bỏ qua hết).
+
 ## 01.12.2026 - V1.4.0
 - Tab Nhóm: nhóm theo Pos / ObjType / IFC Type sắp theo tên tự nhiên (Segmente 08, 09, 10, 11) thay vì theo số lượng; nhóm thép vẫn lên trước, nhóm "Chưa có ObjectType" xuống cuối.
 - Logo: tách thành component dùng chung `<app-logo>` (src/ui/app-logo.js), panel giới thiệu dùng cùng logo với header; rê chuột vào logo hiện mã phiên bản mới nhất, đọc từ tiêu đề history-log.md lúc build (APP_VERSION trong constants.js).

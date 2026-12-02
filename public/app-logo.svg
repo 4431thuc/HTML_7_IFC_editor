@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512">
+    <!-- Logo IFC Editor (bản tĩnh của src/ui/app-logo.js) -->
+    <defs>
+        <linearGradient id="appLogoTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#a8d3f2"/>
+        </linearGradient>
+        <clipPath id="appLogoLeft"><path d="M3.5 9.5 L16 16.5 L16 30 L3.5 23 Z"/></clipPath>
+        <clipPath id="appLogoRight"><path d="M16 16.5 L28.5 9.5 L28.5 23 L16 30 Z"/></clipPath>
+    </defs>
+    <path d="M16 2.5 L28.5 9.5 L16 16.5 L3.5 9.5 Z" fill="url(#appLogoTop)"/>
+    <g clip-path="url(#appLogoLeft)">
+        <rect x="0" y="0" width="32" height="32" fill="#8ccbf1"/>
+        <circle cx="16" cy="30" r="21" fill="#5cb0ea"/>
+        <circle cx="16" cy="30" r="16" fill="#3796df"/>
+        <circle cx="16" cy="30" r="11" fill="#1f7ccd"/>
+        <circle cx="16" cy="30" r="6" fill="#1363b5"/>
+    </g>
+    <g clip-path="url(#appLogoRight)">
+        <rect x="0" y="0" width="32" height="32" fill="#4a9be0"/>
+        <circle cx="16" cy="30" r="21" fill="#2c82d2"/>
+        <circle cx="16" cy="30" r="16" fill="#1a6cc0"/>
+        <circle cx="16" cy="30" r="11" fill="#1159aa"/>
+        <circle cx="16" cy="30" r="6" fill="#0a4690"/>
+    </g>
+    <path d="M3.5 9.5 L16 16.5 L28.5 9.5 M16 16.5 L16 30" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round"/>
+</svg>

@@ -38,7 +38,11 @@ Danh sách việc cần làm rút ra từ buổi rà soát code. Đánh dấu `[
 - [ ] Phân loại cấu kiện ở `src/ifc/loader.js` (đoạn `combined.includes('BAR')`...) đang dò chuỗi, dễ nhận nhầm ("BARRIER" thành thép, "PADDING" thành móng). Ưu tiên loại IFC thật, chỉ dò chuỗi khi là `IfcBuildingElementProxy`.
 - [ ] Restore all trong mục remove
 - [ ] Xoay CropBox
-- [ ] Tour hướng dẫn từng chức năng
+- [ ] **Tour hướng dẫn ban đầu** (onboarding): lần đầu mở app hiện hộp chọn 3 hướng:
+  - [ ] **Người mới bắt đầu**: tour tuần tự qua các bước chính (mở IFC > xoay/zoom > chọn cấu kiện > thuộc tính > nhóm > CropBox > đo đạc > lưu IFC), làm nổi vùng giao diện đang nói tới, có nút Tiếp / Quay lại / Thoát.
+  - [ ] **Xem hướng dẫn từng chức năng**: danh sách chức năng (Nhóm, Transport, Clash, Đo đạc, Chia tách, Thông tin dự án, Sửa Pset...), chọn cái nào chạy tour ngắn của cái đó.
+  - [ ] **Bỏ qua hết**: không hiện lại; lưu lựa chọn và các tour đã xem trong `localStorage`.
+  - [ ] Mở lại được bất cứ lúc nào (nút `?` ở header hoặc panel giới thiệu); có bản dịch EN.
 
 ---
 
