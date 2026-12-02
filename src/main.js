@@ -38,6 +38,8 @@ import { coordVersion } from './state/state.js';
 import { groupColorScheme, groupTabMenu, modelEdgeAngleDeg, snapEdgeAngleDeg } from './state/state.js';
 import { applyModelEdgeAngle } from './scene/display.js';
 import { applySnapEdgeAngle } from './dimension/dimension.js';
+import { layerBusy, layerFileKinds, layerLogTab, layerOverwrite, layerProgress, layerResult, showLayerTab } from './state/state.js';
+import { applyLayerAssignment, layerKindOptions, layerLogLimit, layerLogList, layerSummary, layerWriteCount, runLayerAnalysis, selectLayerRow } from './ifc/rebar-layer-run.js';
 
 // Kích hoạt raycast/bounds tree tăng tốc bằng three-mesh-bvh
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -52,6 +54,8 @@ createApp({
         watch([leftActiveTab, barScheduleStale], ([tab, stale]) => {
             if (tab === 'schedule' && stale) scheduleBarScheduleRefresh();
         });
+        // Gán lớp: mở/đóng file thì kết quả cũ trỏ tới mesh không còn, bỏ đi
+        watch(() => sourceFiles.value.length, () => { layerResult.value = null; });
 
         // --- LIFECYCLE HOOKS ---
         onMounted(async () => {
@@ -241,6 +245,21 @@ createApp({
             exportBarScheduleExcel,
             formatScheduleLength,
             selectBarScheduleRow,
+            showLayerTab,
+            layerFileKinds,
+            layerOverwrite,
+            layerBusy,
+            layerProgress,
+            layerResult,
+            layerLogTab,
+            layerKindOptions,
+            layerLogLimit,
+            layerLogList,
+            layerSummary,
+            applyLayerAssignment,
+            layerWriteCount,
+            runLayerAnalysis,
+            selectLayerRow,
             undoLabel,
             redoLabel,
             undo,

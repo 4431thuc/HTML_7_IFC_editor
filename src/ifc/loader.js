@@ -19,10 +19,11 @@ import { findDuplicateConnectors, tagConnectorShapes } from './rebar-connections
 import { t } from '../i18n/index.js';
 
 // --- 4. TẢI IFC VÀO SCENE DÙNG CHUNG ---
+// Mở: file đầu thay mô hình hiện tại, các file chọn thêm được mở chung (như thêm file ở tab Gộp)
 export const handleFileUpload = async (event) => {
-    const file = event.target.files?.[0];
-    if (file) await loadIfcFile(file, true);
+    const files = Array.from(event.target.files || []);
     event.target.value = '';
+    for (let index = 0; index < files.length; index++) await loadIfcFile(files[index], index === 0);
 };
 
 export const handleAddIfcFiles = async (event) => {

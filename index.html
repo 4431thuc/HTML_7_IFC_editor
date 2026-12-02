@@ -254,7 +254,7 @@
             <label :title="t('Mở IFC')" class="cursor-pointer bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition shadow-sm">
                 <i class="ph-bold ph-folder-open text-base"></i>
                 <span class="hidden sm:inline">{{ t('Mở IFC') }}</span>
-                <input type="file" accept=".ifc" @change="handleFileUpload" class="hidden" :disabled="isLoading || !wasmReady">
+                <input type="file" accept=".ifc" multiple @change="handleFileUpload" class="hidden" :disabled="isLoading || !wasmReady">
             </label>
 
             <!-- Nút Lưu / Xuất IFC mới -->
@@ -364,6 +364,10 @@
                     <button v-show="leftActiveGroup === 'check'" @click="leftActiveTab = 'dimension'" :class="leftActiveTab === 'dimension' ? 'ui-subtab-active' : ''" class="ui-subtab">
                         <span>{{ t('Đo đạc') }}</span>
                         <span v-if="dimItems.length" class="ui-count">{{ dimItems.length }}</span>
+                    </button>
+                    <button v-if="showLayerTab" v-show="leftActiveGroup === 'check'" @click="leftActiveTab = 'layers'" :class="leftActiveTab === 'layers' ? 'ui-subtab-active' : ''" class="ui-subtab">
+                        <span>{{ t('Gán lớp') }}</span>
+                        <span v-if="layerResult && layerResult.counts.unknown" class="ui-count ui-count-danger">{{ layerResult.counts.unknown }}</span>
                     </button>
                     <button v-show="leftActiveGroup === 'file'" @click="leftActiveTab = 'remove'" :class="leftActiveTab === 'remove' ? 'ui-subtab-active' : ''" class="ui-subtab">
                         <span>{{ t('Xóa') }}</span>
@@ -1023,6 +1027,60 @@
                         </div>
                     </div>
                     <p v-if="!dimItems.length" class="p-5 text-center text-xs text-slate-400">{{ t('Chưa có phép đo nào. Bấm D rồi click 2 điểm trên mô hình.') }}</p>
+                </div>
+            </div>
+
+            <!-- TAB GÁN LỚP THÉP (dự án S21, file "32R...", quycach-lage.md, src/ifc/rebar-layer-run.js) -->
+            <div v-if="showLayerTab" v-show="leftActiveTab === 'layers'" class="flex-1 flex flex-col overflow-hidden">
+                <div class="p-3 border-b border-slate-800 bg-slate-950/40 space-y-2">
+                    <div>
+                        <h2 class="text-xs font-bold text-slate-200 flex items-center gap-2"><i class="ph-bold ph-stack"></i> {{ t('Gán lớp thép tự động') }}</h2>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-400">{{ t('Chọn kiểu bản vẽ cho từng file rồi bấm Phân tích. Lớp tính từ hình học, đếm từ mặt ngoài vào: số chẵn là Y, số lẻ là X.') }}</p>
+                    </div>
+                    <button @click="layerOverwrite = !layerOverwrite" :aria-pressed="layerOverwrite" class="ui-toggle">
+                        <span class="flex items-center gap-2"><i class="ph-bold ph-pencil-simple-line text-base"></i>{{ t('Ghi đè tên đã có') }}</span>
+                        <span class="ui-pill">{{ layerOverwrite ? t('BẬT') : t('TẮT') }}</span>
+                    </button>
+                    <button @click="runLayerAnalysis" :disabled="layerBusy || isLoading"
+                        class="w-full p-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                        <i class="ph-bold" :class="layerBusy ? 'ph-spinner animate-spin' : 'ph-magnifying-glass'"></i>
+                        {{ layerBusy ? t('Đang phân tích {0}%', [layerProgress]) : t('Phân tích') }}
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-2 space-y-1.5">
+                    <div class="text-[11px] font-semibold text-slate-400 px-1 pt-1">{{ t('Kiểu bản vẽ') }}</div>
+                    <div v-for="source in sourceFiles" :key="source.id" class="rounded-lg border border-slate-700/80 bg-slate-800/80 p-2 text-xs space-y-1.5">
+                        <div class="truncate text-slate-200" :title="source.name">{{ source.name }}</div>
+                        <select v-model="layerFileKinds[source.id]" :disabled="layerBusy"
+                            class="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-blue-500">
+                            <option :value="undefined">{{ t('Bỏ qua file này') }}</option>
+                            <option v-for="option in layerKindOptions" :key="option.value" :value="option.value">{{ t(option.label) }}</option>
+                        </select>
+                    </div>
+                    <template v-if="layerResult">
+                        <div class="text-[11px] font-semibold text-slate-400 px-1 pt-2">{{ t('Kết quả ({0} đối tượng)', [layerResult.rows.length]) }}</div>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button v-for="item in layerSummary" :key="item.tab" @click="layerLogTab = item.tab" :aria-pressed="layerLogTab === item.tab"
+                                :class="layerLogTab === item.tab ? 'border-sky-400/70 bg-sky-500/15 text-sky-100' : 'border-slate-700/80 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200'"
+                                class="flex items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-[11px]">
+                                <span class="flex items-center gap-1.5 truncate"><i class="ph-bold" :class="item.icon"></i>{{ t(item.label) }}</span>
+                                <span class="ui-count" :class="item.tab === 'unknown' && item.count ? 'ui-count-danger' : ''">{{ item.count }}</span>
+                            </button>
+                        </div>
+                        <button @click="applyLayerAssignment" :disabled="layerBusy || !layerWriteCount"
+                            class="w-full p-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-pencil-simple"></i> {{ t('Gán {0} đối tượng vào IFC', [layerWriteCount]) }}
+                        </button>
+                        <div v-for="row in layerLogList.slice(0, layerLogLimit)" :key="row.key" @click="selectLayerRow(row, $event)"
+                            :class="row.meshes.length && isMeshSelected(row.meshes[0]) ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-500/60' : 'border-slate-700/80 bg-slate-800/80 hover:bg-slate-700/80'"
+                            class="cursor-pointer rounded-lg border p-2 text-[11px] space-y-0.5" :title="t('Click để chọn và zoom, Ctrl+click để thêm vào vùng chọn')">
+                            <div class="truncate text-slate-400">{{ row.file }} · #{{ row.expressID }}</div>
+                            <div class="break-all" :class="row.oldName ? 'text-slate-300' : 'text-slate-400 italic'">{{ row.oldName || t('(trống)') }}</div>
+                            <div v-if="row.status !== 'same'" class="break-all" :class="row.status === 'unknown' ? 'text-rose-300' : 'text-sky-200'">→ {{ row.newName || row.description }}</div>
+                        </div>
+                        <p v-if="layerLogList.length > layerLogLimit" class="px-1 text-[11px] text-slate-400">{{ t('Chỉ hiện {0} dòng đầu trong {1} dòng.', [layerLogLimit, layerLogList.length]) }}</p>
+                        <p v-if="!layerLogList.length" class="p-3 text-center text-[11px] text-slate-400">{{ t('Không có dòng nào.') }}</p>
+                    </template>
                 </div>
             </div>
 

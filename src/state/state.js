@@ -199,6 +199,15 @@ export const barScheduleVisibleOnly = ref(false);
 export const barScheduleSplitByFile = ref(false);
 export const barScheduleStale = ref(true);
 
+// Gán lớp thép tự động (tab Gán lớp, src/ifc/rebar-layer-run.js); chỉ hiện với dự án S21 (file "32R...")
+export const showLayerTab = computed(() => sourceFiles.value.some(file => /^32R/i.test(file.name)));
+export const layerFileKinds = reactive({}); // sourceId -> 'unten' | 'oben' | 'both' | 'rand' | 'anschluss'
+export const layerOverwrite = ref(true);
+export const layerBusy = ref(false);
+export const layerProgress = ref(0);
+export const layerResult = shallowRef(null); // { rows, counts, frame }
+export const layerLogTab = ref('set');
+
 export const selectedMeshes = ref([]);
 export const selectedObject = ref(null);
 // Mesh đang hiện ở panel thuộc tính, để panel tìm liên kết thép ↔ thép chủ (src/ui/connection-info.js)

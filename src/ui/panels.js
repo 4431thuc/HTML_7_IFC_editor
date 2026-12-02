@@ -153,7 +153,7 @@ export const boxSelectionStyle = computed(() => {
 // Đổi nhóm thì quay về tab con dùng gần nhất của nhóm đó.
 export const LEFT_TAB_GROUPS = [
     { id: 'view', label: 'Xem', icon: 'ph-eye', tabs: ['display', 'groups'] },
-    { id: 'check', label: 'Kiểm tra', icon: 'ph-magnifying-glass', tabs: ['schedule', 'clash', 'dimension'].filter(tab => tab !== 'schedule' || SHOW_BAR_SCHEDULE_TAB) },
+    { id: 'check', label: 'Kiểm tra', icon: 'ph-magnifying-glass', tabs: ['schedule', 'clash', 'dimension', 'layers'].filter(tab => tab !== 'schedule' || SHOW_BAR_SCHEDULE_TAB) },
     { id: 'file', label: 'File', icon: 'ph-file-arrow-up', tabs: ['remove', 'export', 'combine', 'transport'] }
 ];
 const lastTabByGroup = {};
