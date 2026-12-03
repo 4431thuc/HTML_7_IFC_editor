@@ -16,6 +16,8 @@
 - Lưu và Gộp IFC: cùng timeline; Lưu với nhiều file thì lưu mỗi file riêng.
 - Nút Mở IFC chọn được nhiều file một lần.
 - Tài liệu: quycach-lage.md (nguyên lý lớp, Pos cho member) và logic-gan-lop.md (logic app).
+- Segment (phân đoạn lắp thép): quycach-secment.md (quy cách) và nghiencuu-segment.md (logic, kết quả 12 block, ca lệch); script scripts/segment/.
+- Bản PDF quycach-lage.pdf (sơ đồ mermaid đã vẽ sẵn).
 - Video hướng dẫn quy cách lớp thép S21: public/video-S21-tenlopthep/ (lồng tiếng, phụ đề, 18 cảnh; chân chó, giằng chéo, thép U, thép chịu cắt vẽ theo detail).
 - Logo: thêm bản SVG tĩnh public/app-logo.svg.
 - ROADMAP: mở rộng mục tour hướng dẫn ban đầu.
