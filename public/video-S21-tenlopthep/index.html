@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S21 – Quy cách lớp thép, Pos và tên thép (video hướng dẫn)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#03060c;color:#e7edf7;font-family:Inter,"Segoe UI",Arial,sans-serif;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+  #view{flex:1;position:relative;min-height:0}
+  canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b1220;box-shadow:0 0 0 1px #1c2740}
+  #ctrl{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0a101c;border-top:1px solid #1c2740;flex-wrap:wrap}
+  #ctrl button,#ctrl select{border:1px solid #2c3a58;background:#111a2e;color:#e7edf7;border-radius:10px;padding:8px 12px;
+    font:600 14px Inter,"Segoe UI",sans-serif;cursor:pointer;height:38px}
+  #ctrl button:hover{background:#1a2640}
+  #ctrl button.on{background:#2563eb;border-color:#2563eb}
+  #ctrl select{max-width:260px}
+  #play{min-width:96px}
+  .seg{display:flex;gap:3px;flex:1;min-width:220px;height:20px;cursor:pointer}
+  .seg div{flex:1;background:#1c2740;border-radius:4px;position:relative;overflow:hidden}
+  .seg div i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#22d3ee,#3b82f6)}
+  .seg div b{position:absolute;inset:0;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#94a3b8;pointer-events:none}
+  .seg div.cur b,.seg div.done b{color:#fff}
+  .seg div:hover{background:#2a3a5c}
+  #sc{font:600 14px Inter,sans-serif;color:#94a3b8;min-width:54px;text-align:center}
+  #tm{font:600 14px Inter,sans-serif;color:#94a3b8;min-width:48px;text-align:center}
+  #warn{font-size:13px;color:#fbbf24;width:100%;display:none;line-height:1.4}
+  #start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+    background:radial-gradient(800px 500px at 50% 45%,rgba(37,99,235,.25),rgba(3,6,12,.75));cursor:pointer}
+  #start .btn{width:132px;height:132px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#2563eb);display:grid;place-items:center;
+    box-shadow:0 20px 60px rgba(37,99,235,.55);transition:transform .2s}
+  #start:hover .btn{transform:scale(1.06)}
+  #start .t{font-size:20px;font-weight:700;letter-spacing:.06em}
+  #start .s{font-size:14px;color:#94a3b8;max-width:560px;text-align:center;line-height:1.5}
+  body.fs #ctrl{position:fixed;left:0;right:0;bottom:0;opacity:0;transition:opacity .3s}
+  body.fs #ctrl:hover, body.fs.mouse #ctrl{opacity:1}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="view">
+    <canvas id="cv" width="1920" height="1080"></canvas>
+    <div id="start">
+      <div class="btn"><svg width="54" height="54" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></div>
+      <div class="t">BẤM ĐỂ PHÁT</div>
+      <div class="s">Giọng đọc dùng Web Speech API của trình duyệt. Nên mở bằng Microsoft Edge để có giọng tiếng Việt tự nhiên (HoaiMy / NamMinh). Phím: Space dừng/phát, ← → chuyển cảnh, C phụ đề, F toàn màn hình.</div>
+    </div>
+  </div>
+  <div id="ctrl">
+    <button id="play">▶ Phát</button>
+    <button id="prev" title="←">⏮</button>
+    <button id="next" title="→">⏭</button>
+    <span id="sc">1 / 18</span>
+    <div class="seg" id="seg"></div>
+    <span id="tm">0:00</span>
+    <select id="voice" title="Giọng đọc"></select>
+    <select id="rate" title="Tốc độ đọc">
+      <option value="0.85">0.85×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option>
+    </select>
+    <button id="cc" class="on" title="Phụ đề (C)">CC</button>
+    <button id="mus" class="on" title="Nhạc nền">♪</button>
+    <button id="fs" title="Toàn màn hình (F)">⛶</button>
+    <div id="warn"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ==================================================================================
+//  Lời thoại: t = phụ đề; say = lời đọc riêng (nếu không có, tự đổi từ t qua toSay)
+//  Nội dung theo quycach-lage.md (quy cách lớp thép / Pos / Name dự án S21)
+// ==================================================================================
+const SCENES = [
+  { id: 'intro', min: 8, lines: [
+    { t: 'Video này giải thích cách đánh số lớp thép, số Pos và cách đặt Name cho mô hình thép Allplan của dự án S21.' },
+    { t: 'Quy cách áp dụng cho bản lớp dưới, bản lớp trên, bản rand và bản thép chờ.' } ] },
+  { id: 'terms', lines: [
+    { t: 'Trước hết là vài từ tiếng Đức hay gặp.' },
+    { t: 'Lage là lớp thép. Oben là mặt trên, unten là mặt dưới.', say: 'La gơ là lớp thép. Ô bần là mặt trên, un tần là mặt dưới.' },
+    { t: 'X-Richtung, Y-Richtung: thanh chạy theo phương X hoặc phương Y của bản.' },
+    { t: 'M.-E. là thép lắp dựng, Abstandshalter là con kê, Schub là thép chịu cắt.', hold: 0.6 },
+    { t: 'Höhensprung là vùng bậc cao độ, có đoạn xiên.' } ] },
+  { id: 'faces', lines: [
+    { t: 'Mặt trên và mặt dưới được đánh số riêng.' },
+    { t: 'Mỗi mặt bắt đầu từ lớp 0 ở ngoài cùng, sát lớp bê tông bảo vệ, rồi tăng dần vào trong.', hold: 0.6 },
+    { t: 'Ở giữa là thép lắp dựng, con kê, giằng chéo và thép chịu cắt.' },
+    { t: 'Trên mặt cắt, thanh Y là thanh dài, thanh X là chấm tròn.' } ] },
+  { id: 'parity', lines: [
+    { t: 'Quy luật quan trọng nhất: lớp chẵn luôn là Y, lớp lẻ luôn là X.', hold: 0.5 },
+    { t: 'Lớp 0 luôn là Y và nằm ngoài cùng.' },
+    { t: 'Vì vậy ghi chú lớp 12 phương X là sai: lớp 12 phải là Y.', hold: 0.6 } ] },
+  { id: 'band', lines: [
+    { t: 'Số lớp tính theo dải cao độ của cả bản, không đánh lại theo từng vùng.', hold: 0.8 },
+    { t: 'Bản có bậc: vùng dày có thêm các lớp ngoài, vùng mỏng không có.' },
+    { t: 'Nhưng một lớp ở đâu cũng mang cùng số: lớp 4 ở hai vùng là cùng một lớp.', hold: 0.6 } ] },
+  { id: 'between', lines: [
+    { t: 'Thanh nằm giữa lớp n trừ 1 và n cộng 1 là lớp n: thanh Y giữa lớp 31 và 33 là lớp 32.' },
+    { t: 'Hai lớp Y sát nhau, không có lớp X xen giữa, thì bỏ qua một số: Y 2 rồi Y 4.',
+      say: 'Hai lớp i grếc sát nhau, không có lớp ích xen giữa, thì bỏ qua một số: i grếc 2 rồi i grếc 4.' },
+    { t: 'Một lớp có thể gồm nhiều thanh rời, ở nhiều vùng, vẫn chung một số.' },
+    { t: 'Thanh tì sát một lớp n vuông góc: tì từ phía trong là n cộng 1, từ phía ngoài là n trừ 1.', hold: 0.6 } ] },
+  { id: 'slope', lines: [
+    { t: 'Ở vùng bậc cao độ, Höhensprung, thép chính bẻ xiên khoảng 15 đến 20 độ.', hold: 0.6 },
+    { t: 'Lớp đi theo mặt dốc: bẻ xiên xuống vẫn giữ nguyên số lớp.' },
+    { t: 'Trên mặt dốc, lớp đếm vuông góc với mặt dốc, không theo cao độ đứng.' },
+    { t: 'Thanh X rải trên dốc thuộc hàng mà nó tiếp nối: hàng 11 xuống dốc vẫn là 11.' },
+    { t: 'Các đoạn nối nhau của cùng một cây là cùng một lớp, lấy theo đoạn có móc ngang vào lớp.' },
+    { t: 'Ví dụ C-West C1: Pos 1222 móc lớp 18, nên 1222, 1221, 1224 đều là lớp 18.',
+      say: 'Ví dụ bản xê vét xê một: Pốt 1222 móc lớp 18, nên 1222, 1221, 1224 đều là lớp 18.', hold: 0.8 } ] },
+  { id: 'me', lines: [
+    { t: 'M.-E. là thép lắp dựng, vuông góc với lớp trong cùng của nhóm.', hold: 0.5 },
+    { t: 'Nó nằm ngay bên trong lớp đó, để con kê đỡ được cả lớp.' },
+    { t: 'M.-E. mang số lớp kế tiếp: lớp trong cùng là 16, phương Y, thì M.-E. phương X là lớp 17.' },
+    { t: 'Name: Montageeisen.oben 17.Lage - X-Richtung.', hold: 1.0 } ] },
+  { id: 'uprofile', lines: [
+    { t: 'Cây U kê giữa hai lớp vuông góc với nó: U phương X kê giữa hai lớp Y.', hold: 0.5 },
+    { t: 'Số trên tên U là chiều cao tính bằng milimét, bằng khoảng hở giữa hai lớp.' },
+    { t: 'U 60 kê lớp 0 và 2. U 100 kê lớp 2 và 6, lớp 6 và 10.',
+      say: 'U sáu mươi kê lớp 0 và 2. U một trăm kê lớp 2 và 6, lớp 6 và 10.', hold: 0.6 },
+    { t: 'U 100* là U hàn thêm thép lá 5 mm, thành 105 mm.',
+      say: 'U một trăm sao là U hàn thêm thép lá năm mi li mét, thành một trăm linh năm mi li mét.' },
+    { t: 'Cây U, cây C luôn ghi hai lớp và mặt, không ghi như thép chính.', hold: 0.8 } ] },
+  { id: 'spacer', lines: [
+    { t: 'Con kê, Abstandshalter, còn gọi là chân chó, nối mặt dưới với mặt trên; giữa các chân chó có thanh giằng chéo.', hold: 0.6 },
+    { t: 'Mỗi đầu lấy lớp kế tiếp vào phía trong của thanh nó tì vào, tính cả M.-E.' },
+    { t: 'M.-E. dưới ở lớp 11, M.-E. trên ở lớp 35: con kê là unten 12, oben 36.' },
+    { t: 'Name: Abstandshalter.unten 12.Lage-oben 36.Lage.', hold: 0.8 } ] },
+  { id: 'schub', lines: [
+    { t: 'Thép bẻ ghi lớp theo lớp mà đoạn bẻ ngang móc vào; phương theo đoạn bẻ ngang.' },
+    { t: 'Thanh chữ L ghi một lớp: Schub.oben 1.Lage - X-Richtung.' },
+    { t: 'Thanh chữ C và đai trọn vòng ghi hai lớp, mỗi đầu một lớp.' },
+    { t: 'Ví dụ: Schub.unten 1.Lage-oben 1.Lage - X-Richtung.' },
+    { t: 'Thanh đứng thẳng nối bằng coupler chỉ ghi loại, như Schub.', hold: 0.6 } ] },
+  { id: 'rand', lines: [
+    { t: 'Thép rand, Randstahlbew, là cây đứng ở mép bản, móc ngang vào lớp thép chính.', hold: 0.6 },
+    { t: 'Phân biệt bằng đường kính: cây bẻ cùng đường kính với lớp nó móc vào là thép chính.' },
+    { t: 'Pos 1219 Ø14 móc lớp 0 Ø14: Rundstahlbew.oben 0.Lage - Y-Richtung.' },
+    { t: 'Khác đường kính, như Ø16 móc lớp Ø14 hay Ø28, mới là thép rand.' },
+    { t: 'Bản A4: Pos 1006 Ø16 móc lớp dưới 2, ghi Randstahlbew.unten 2.Lage - Y-Richtung.',
+      say: 'Bản a bốn: Pốt 1006 phi 16 móc lớp dưới 2, ghi ran stan bê vê un tần, 2 la gơ, i grếc rích tung.' },
+    { t: 'Đoạn đứng nối vào qua coupler, Pos 1109, chỉ ghi Randstahlbew.unten.', hold: 0.6 } ] },
+  { id: 'others', lines: [
+    { t: 'Thép lưới N94 nằm ngoài lớp 0, chỉ ghi N94, không ghi lớp.' },
+    { t: 'Thép chờ đứng ghi Anschlussbewehrung, không lớp, không phương.' },
+    { t: 'Thép chờ có đoạn nằm trong một lớp thì ghi thêm lớp và phương.' },
+    { t: 'Thanh đứng không đầu nối trong bản thép chờ là thanh hàn: angeschweißt.' },
+    { t: 'Giằng chéo ghi Auskreuzungsbewehrung, thép rand mép bản ghi Randbewehrung.' },
+    { t: 'Tên riêng như oberste Lage hay Konsolbewehrung thì giữ nguyên.' },
+    { t: 'Thanh ngang rải theo Z ở mép chéo mặt trên ghi Rundstahlbew.oberste.', say: 'Thanh ngang rải theo phương đứng ở mép chéo mặt trên ghi run stan bê vê, ô bớt xtơ.', hold: 0.6 } ] },
+  { id: 'coupler', lines: [
+    { t: 'Đầu nối ren, coupler hay muffen, mang cùng Name với thanh mà nó nối vào.', hold: 0.6 },
+    { t: 'Nhờ vậy, khi lọc theo lớp, đầu nối hiện cùng với thanh.' },
+    { t: 'Tên mặc định của Allplan như TTS28 hay 28 mm luôn phải đổi.' },
+    { t: 'Riêng muffen ở đầu thép chờ mang tên Anschlussbewehrung.', hold: 0.6 } ] },
+  { id: 'pos', lines: [
+    { t: 'Số Pos mã hóa mặt, phương và đầu ren.' },
+    { t: 'Chữ số hàng trăm: 0 là dưới Y, 1 là dưới X, 2 là trên Y, 3 là trên X.',
+      say: 'Chữ số hàng trăm: 0 là dưới i grếc, 1 là dưới ích, 2 là trên i grếc, 3 là trên ích.', hold: 1.0 },
+    { t: 'Hàng nghìn bằng 1 là có đầu ren: thép Y mặt trên có ren là 12XX, như Pos 1201.',
+      say: 'Hàng nghìn bằng 1 là có đầu ren: thép i grếc mặt trên có ren là mười hai ích ích, như Pốt một nghìn hai trăm linh một.' },
+    { t: 'Pos 100 cho thép Y mặt trên là sai: phải là 2XX hoặc 12XX.',
+      say: 'Pốt một trăm cho thép i grếc mặt trên là sai: phải là hai ích ích, hoặc mười hai ích ích.' },
+    { t: 'Ngoài ra, 5XX và 15XX là thép bản rand, 16XX là thép chờ.',
+      say: 'Ngoài ra, năm ích ích và mười lăm ích ích là thép bản rand, mười sáu ích ích là thép chờ.' },
+    { t: 'Một Pos có thể trải qua nhiều lớp, nhưng mỗi thanh chỉ thuộc một lớp.', hold: 0.8 } ] },
+  { id: 'name', lines: [
+    { t: 'Name thép chính gồm bốn phần: loại, mặt, số lớp và phương.', hold: 1.0 },
+    { t: 'Lớp 15 là số lẻ, nên phương là X.' },
+    { t: 'Phương luôn viết X-Richtung hoặc Y-Richtung, không viết Richtung X.' },
+    { t: 'Các loại khác dùng cùng khuôn: M.-E., thép bẻ, thép U và con kê.', hold: 1.2 } ] },
+  { id: 'errors', lines: [
+    { t: 'Các lỗi đặt tên hay gặp, cần tránh.' },
+    { t: 'Phương viết kiểu cũ, hoặc lớp chẵn mà ghi phương X.' },
+    { t: 'Thiếu phương, sai chính tả như obere, Schubb, M.E.', say: 'Thiếu phương, sai chính tả như ô bơ rơ, suýp hai chữ bê, em chấm e.' },
+    { t: 'M.-E. sai số lớp, hoặc cây U ghi như thép chính.' },
+    { t: 'Đầu nối giữ tên mặc định, hoặc một đối tượng chứa thanh của nhiều lớp: phải tách theo lớp.', hold: 0.6 } ] },
+  { id: 'outro', min: 8, tail: 3, lines: [
+    { t: 'Tóm lại: mỗi mặt đếm riêng từ ngoài vào trong, lớp chẵn là Y, lớp lẻ là X.' },
+    { t: 'Thanh bẻ theo đoạn bẻ ngang, M.-E. và con kê lấy lớp kế tiếp, đầu nối mang tên thanh nó nối vào.' },
+    { t: 'Khi gặp trường hợp khó, hãy xem lại tài liệu quy cách lớp thép dự án S21.' } ] }
+];
+
+// Đổi phụ đề thành lời đọc: từ Đức/ký hiệu sang cách đọc gần đúng cho giọng tiếng Việt
+const SAY = [
+  [/Rundstahlbew\.oberste/g, 'run stan bê vê, ô bớt xtơ'],
+  [/Rundstahlbew\.?/g, 'run stan bê vê '], [/Randstahlbew\.?/g, 'ran stan bê vê '],
+  [/Anschlussbewehrung/g, 'an slút bê vê rung'], [/Auskreuzungsbewehrung/g, 'ao xcroi xung bê vê rung'],
+  [/Konstruktionbewehrung/g, 'côn xtruc xi ôn bê vê rung'], [/Konsolbewehrung/g, 'côn sôn bê vê rung'],
+  [/Randbewehrung/g, 'ran bê vê rung'], [/Montageeisen/g, 'mon ta giơ ai dần'], [/Abstandshalter/g, 'áp stan han tơ'],
+  [/Höhensprung/g, 'hơ hần sprung'], [/angeschweißt/g, 'an ghê svai xt'], [/zwischen Lagen/g, 'xvi sần la gần'],
+  [/oberste Lage/g, 'ô bớt xtơ la gơ'], [/Schub/g, 'suýp'], [/M\.-E\./g, 'em e'],
+  [/X-Richtung/g, 'ích rích tung'], [/Y-Richtung/g, 'i grếc rích tung'], [/Richtung X/g, 'rích tung ích'],
+  [/(\d+)\.Lage-/g, '$1 la gơ, '], [/(\d+)\.Lage/g, '$1 la gơ'], [/\bLage\b/g, 'la gơ'],
+  [/\.oben\b/g, ' ô bần'], [/\.unten\b/g, ' un tần'], [/\boben\b/g, 'ô bần'], [/\bunten\b/g, 'un tần'],
+  [/Allplan/g, 'Ôn plan'], [/\bPos\b/g, 'Pốt'], [/coupler/g, 'cáp lơ'], [/muffen/g, 'mu phần'], [/\bName\b/g, 'nêm'],
+  [/TTS28/g, 'tê tê ét hai tám'], [/(\d+) mm\b/g, '$1 mi li mét'], [/Ø\s?/g, 'phi '], [/\bN94\b/g, 'en chín tư'],
+  [/S21/g, 'ét hai mốt'], [/ - /g, ', '], [/\bX\b/g, 'ích'], [/\bY\b/g, 'i grếc']
+];
+const toSay = (s) => SAY.reduce((acc, [re, rep]) => acc.replace(re, rep), s);
+
+// ==================================================================================
+//  Trạng thái phát
+// ==================================================================================
+const S = {
+  scene: 0, line: -1, clock: 0, sceneStart: 0, lineStarts: [], lineT0: 0,
+  playing: false, started: false, ended: false,
+  token: 0, speechTok: 0, speaking: false, needRespeak: false, utter: null,
+  tasks: [], subtitle: '', cc: true, rate: 1, music: true, elapsed: 0
+};
+
+const sceneT = () => S.clock - S.sceneStart;
+const L = (i) => (S.lineStarts[i] ?? Infinity);
+
+const at = (sec, fn) => { const tok = S.token; S.tasks.push({ t: S.clock + sec, fn, tok }); };
+const runTasks = () => {
+  const due = S.tasks.filter(k => k.t <= S.clock);
+  if (!due.length) return;
+  S.tasks = S.tasks.filter(k => k.t > S.clock);
+  due.forEach(k => { if (k.tok === S.token) k.fn(); });
+};
+
+// ==================================================================================
+//  Giọng đọc (Web Speech API)
+// ==================================================================================
+const synth = window.speechSynthesis;
+let voices = [];
+let chosenVoice = '';
+try { chosenVoice = localStorage.getItem('s21VideoVoice') || ''; } catch (e) {}
+
+const scoreVoice = (v) => {
+  let s = 0;
+  if (/natural|online|neural/i.test(v.name)) s += 4;
+  if (/hoaimy|namminh/i.test(v.name)) s += 3;
+  if (/google/i.test(v.name)) s += 1;
+  return s;
+};
+const viVoices = () => voices.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith('vi'));
+const currentVoice = () => {
+  const list = viVoices();
+  if (!list.length) return null;
+  return list.find(v => v.name === chosenVoice) || [...list].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+};
+const fillVoices = () => {
+  const warn = document.getElementById('warn');
+  if (!synth) { warn.style.display = 'block'; warn.textContent = 'Trình duyệt không hỗ trợ Web Speech API: video chạy theo phụ đề.'; return; }
+  voices = synth.getVoices();
+  const sel = document.getElementById('voice');
+  const list = viVoices(), cur = currentVoice();
+  sel.innerHTML = list.length
+    ? list.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}"${cur && v.name === cur.name ? ' selected' : ''}>${v.name}</option>`).join('')
+    : '<option>Không có giọng tiếng Việt</option>';
+  if (!list.length) {
+    warn.style.display = 'block';
+    warn.textContent = 'Máy này chưa có giọng đọc tiếng Việt: video vẫn chạy, phụ đề hiện theo thời gian ước tính. Mở bằng Microsoft Edge (giọng HoaiMy / NamMinh) hoặc cài gói ngôn ngữ tiếng Việt cho Windows.';
+  } else warn.style.display = 'none';
+};
+if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices; } else fillVoices();
+
+// Thời lượng ước tính khi không có giọng đọc, và thời gian tối thiểu để kịp đọc phụ đề
+const estimate = (text) => (text.length / 13 + 0.6) / S.rate;
+const minRead = (text) => text.length / 17 + 0.6;
+const GAP = 0.55; // nghỉ giữa 2 câu
+
+const speakLine = () => {
+  const line = SCENES[S.scene].lines[S.line];
+  const say = line.say || toSay(line.t);
+  S.subtitle = line.t;
+  S.lineT0 = S.clock;
+  const stok = ++S.speechTok;
+  const v = synth && currentVoice();
+  const done = () => {
+    if (stok !== S.speechTok) return;
+    S.speaking = false; duck(false);
+    // Giữ phụ đề đủ lâu để đọc hết chữ, rồi nghỉ ngắn trước câu sau
+    const left = minRead(line.t) - (S.clock - S.lineT0);
+    at(Math.max(GAP, left) + (line.hold || 0), nextLine);
+  };
+  if (!v) { at(estimate(say), done); return; }
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(say);
+  u.voice = v; u.lang = v.lang; u.rate = S.rate; u.pitch = 1; u.volume = 1;
+  u.onend = done;
+  u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') done(); };
+  S.utter = u; S.speaking = true; duck(true);
+  setTimeout(() => { if (stok === S.speechTok) synth.speak(u); }, 40);
+  // Phòng khi trình duyệt không gọi onend
+  at(estimate(say) * 2.2 + 4, () => { if (stok === S.speechTok && S.speaking) { synth.cancel(); done(); } });
+};
+
+const nextLine = () => {
+  const sc = SCENES[S.scene];
+  const j = S.line + 1;
+  if (j >= sc.lines.length) {
+    const wait = Math.max(sc.tail ?? 1.2, (sc.min ?? 0) - sceneT());
+    at(wait * 0.6, () => { S.subtitle = ''; });
+    at(wait, () => { if (S.scene + 1 < SCENES.length) startScene(S.scene + 1); else finish(); });
+    return;
+  }
+  S.line = j;
+  S.lineStarts[j] = sceneT();
+  speakLine();
+};
+
+const startScene = (i) => {
+  S.token++; S.speechTok++; S.tasks = []; S.speaking = false; S.needRespeak = false;
+  if (synth) synth.cancel();
+  duck(false);
+  S.scene = i; S.sceneStart = S.clock; S.lineStarts = []; S.line = -1; S.subtitle = ''; S.ended = false;
+  [...fired].forEach(k => { if (k.startsWith(i + ':')) fired.delete(k); });
+  if (S.playing) { sfx.whoosh(); at(0.7, nextLine); }
+  updateUi();
+};
+
+const finish = () => {
+  S.playing = false; S.ended = true; S.subtitle = '';
+  audio.pause();
+  updateUi();
+};
+
+const play = () => {
+  audio.ensure();
+  document.getElementById('start').style.display = 'none';
+  if (S.ended) { S.ended = false; S.playing = true; S.elapsed = 0; audio.resume(); startScene(0); return; }
+  S.playing = true;
+  audio.resume();
+  if (!S.started) { S.started = true; startScene(S.scene); return; }
+  if (S.needRespeak) { S.needRespeak = false; speakLine(); }
+  else if (S.line < 0 && !S.tasks.length) at(0.3, nextLine);
+  updateUi();
+};
+const pause = () => {
+  S.playing = false;
+  if (S.speaking) { S.speechTok++; S.speaking = false; S.needRespeak = true; synth && synth.cancel(); }
+  audio.pause();
+  updateUi();
+};
+const jump = (i) => {
+  i = Math.max(0, Math.min(SCENES.length - 1, i));
+  audio.ensure(); audio.resume();
+  document.getElementById('start').style.display = 'none';
+  S.started = true; S.playing = true; S.ended = false;
+  startScene(i);
+};
+
+// ==================================================================================
+//  Âm thanh: nhạc nền tự tạo + hiệu ứng (Web Audio API)
+// ==================================================================================
+const audio = {
+  ctx: null, master: null, musicBus: null, sfxBus: null, timer: null, next: 0, beat: 0,
+  ensure() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = this.ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 3;
+    this.master = ctx.createGain(); this.master.gain.value = 0.9;
+    this.master.connect(comp); comp.connect(ctx.destination);
+    this.musicBus = ctx.createGain(); this.musicBus.gain.value = S.music ? 0.5 : 0;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    this.musicBus.connect(lp); lp.connect(this.master);
+    this.delay = ctx.createDelay(1); this.delay.delayTime.value = 0.42;
+    const fb = ctx.createGain(); fb.gain.value = 0.3;
+    const wet = ctx.createGain(); wet.gain.value = 0.32;
+    this.delay.connect(fb); fb.connect(this.delay); this.delay.connect(wet); wet.connect(this.musicBus);
+    this.sfxBus = ctx.createGain(); this.sfxBus.gain.value = 0.45; this.sfxBus.connect(this.master);
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.next = ctx.currentTime + 0.15;
+    this.timer = setInterval(() => this.tick(), 90);
+  },
+  resume() { this.ctx && this.ctx.resume(); },
+  pause() { this.ctx && this.ctx.suspend(); },
+  // C – Am – F – G, mỗi hợp âm 8 phách (~107 BPM), nhẹ nhàng cho video hướng dẫn
+  chords: [[60, 64, 67], [57, 60, 64], [53, 57, 60, 64], [55, 59, 62]],
+  bass: [36, 45, 41, 43],
+  step: 0.56,
+  hz: (m) => 440 * Math.pow(2, (m - 69) / 12),
+  tick() {
+    const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+    while (this.next < ctx.currentTime + 0.6) { this.beatAt(this.beat, this.next); this.next += this.step; this.beat++; }
+  },
+  beatAt(b, t) {
+    const ci = Math.floor(b / 8) % 4, chord = this.chords[ci];
+    if (b % 8 === 0) {
+      chord.forEach(m => this.pad(this.hz(m), t, 8 * this.step + 0.3));
+      this.tone(this.hz(this.bass[ci]), t, 4, 0.1, 'sine', 0.4, 2.5);
+    }
+    if (b % 2 === 0) {
+      const arp = [0, 1, 2, 1];
+      const m = chord[arp[(b / 2) % 4] % chord.length] + 12;
+      this.tone(this.hz(m), t, 0.5, 0.03, 'sine', 0.005, 0.45, true);
+    }
+  },
+  pad(f, t, dur) {
+    const ctx = this.ctx;
+    [0, 7].forEach((det, k) => {
+      const o = ctx.createOscillator(); o.type = k ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = det;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.025, t + 1.2);
+      g.gain.setValueAtTime(0.025, t + dur - 1.4); g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(g); g.connect(this.musicBus); o.start(t); o.stop(t + dur + 0.05);
+    });
+  },
+  tone(f, t, dur, vol, type, att, rel, toDelay) {
+    const ctx = this.ctx;
+    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, att + rel));
+    o.connect(g); g.connect(this.musicBus); if (toDelay) g.connect(this.delay);
+    o.start(t); o.stop(t + Math.max(dur, att + rel) + 0.05);
+  }
+};
+const duck = (on) => {
+  if (!audio.ctx) return;
+  const target = !S.music ? 0 : (on ? 0.16 : 0.5);
+  audio.musicBus.gain.setTargetAtTime(target, audio.ctx.currentTime, 0.25);
+};
+const sfx = {
+  whoosh() {
+    const ctx = audio.ctx; if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = audio.noise;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.45);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.18); g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+    src.connect(bp); bp.connect(g); g.connect(audio.sfxBus); src.start(t); src.stop(t + 0.75);
+  },
+  ping(f = 1318) {
+    const ctx = audio.ctx; if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    [f, f * 1.5].forEach((fr, k) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = fr;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k ? 0.04 : 0.1, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      o.connect(g); g.connect(audio.sfxBus); o.start(t); o.stop(t + 0.65);
+    });
+  }
+};
+const fired = new Set();
+const cue = (key, cond, f) => { const k = S.scene + ':' + key; if (cond && !fired.has(k)) { fired.add(k); if (S.playing) sfx.ping(f); } };
+
+// ==================================================================================
+//  Vẽ: công cụ chung
+// ==================================================================================
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = 1920, H = 1080;
+const FONT = 'Inter, "Segoe UI", Arial, sans-serif';
+const MONO = '"Cascadia Mono", Consolas, "Courier New", monospace';
+const C = { bg: '#0b1220', panel: '#111a2e', panel2: '#16213a', line: '#26345a', ink: '#e7edf7', muted: '#94a3b8',
+  blue: '#3b82f6', sky: '#7fb0ff', green: '#10b981', lgreen: '#4ade80', amber: '#fbbf24', red: '#f87171', cyan: '#22d3ee' };
+// Màu mang nghĩa trong mọi hình: Y xanh dương, X hồng, M.-E. xanh lá, con kê cyan, U/C và thép bẻ vàng
+const COL = { Y: '#60a5fa', X: '#f472b6', ME: '#4ade80', SP: '#22d3ee', U: '#fbbf24', R: '#fb923c', AK: '#a78bfa' };
+
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ramp = (t, start, dur = 0.6) => (start === Infinity ? 0 : clamp01((t - start) / dur));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+const font = (size, weight = 600, fam = FONT) => `${weight} ${size}px ${fam}`;
+const txt = (s, x, y, o = {}) => {
+  ctx.save();
+  ctx.globalAlpha *= (o.alpha ?? 1);
+  ctx.font = font(o.size || 32, o.weight || 600, o.mono ? MONO : FONT);
+  ctx.fillStyle = o.color || C.ink;
+  ctx.textAlign = o.align || 'left';
+  ctx.textBaseline = o.base || 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = (o.ls || 0) + 'px';
+  ctx.fillText(s, x, y);
+  ctx.restore();
+};
+const measure = (s, size, weight = 600, mono = false) => { ctx.save(); ctx.font = font(size, weight, mono ? MONO : FONT); const w = ctx.measureText(s).width; ctx.restore(); return w; };
+const wrap = (s, maxW, size, weight = 600) => {
+  ctx.save(); ctx.font = font(size, weight);
+  const words = s.split(' '), out = []; let cur = '';
+  words.forEach(w => { const test = cur ? cur + ' ' + w : w; if (ctx.measureText(test).width > maxW && cur) { out.push(cur); cur = w; } else cur = test; });
+  if (cur) out.push(cur);
+  ctx.restore(); return out;
+};
+const para = (s, x, y, maxW, o = {}) => {
+  const size = o.size || 26, lh = o.lh || size * 1.35;
+  const lines = wrap(s, maxW, size, o.weight || 500);
+  lines.forEach((ln, i) => txt(ln, x, y + i * lh, { size, weight: o.weight || 500, color: o.color || '#c9d4e6', alpha: o.alpha, align: o.align }));
+  return lines.length * lh;
+};
+const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
+const card = (x, y, w, h, o = {}) => {
+  ctx.save(); ctx.globalAlpha *= (o.alpha ?? 1);
+  if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = 36; }
+  else { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; }
+  rr(x, y, w, h, o.r ?? 22);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, o.top || C.panel2); g.addColorStop(1, o.bottom || C.panel);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = o.lw || 1.5; ctx.strokeStyle = o.stroke || C.line; ctx.stroke();
+  ctx.restore();
+};
+// Hiện dần một khối: trả về hệ số 0..1, đồng thời dịch nhẹ lên
+const appear = (t, start, fn, dy = 30, dur = 0.6) => {
+  const q = ease(ramp(t, start, dur));
+  if (q <= 0) return 0;
+  ctx.save(); ctx.globalAlpha *= q; ctx.translate(0, (1 - q) * dy); fn(q); ctx.restore();
+  return q;
+};
+
+const drawBg = (t) => {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0d1630'); g.addColorStop(1, '#070b16');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r1 = ctx.createRadialGradient(1650, -60, 0, 1650, -60, 1100); r1.addColorStop(0, 'rgba(59,130,246,.18)'); r1.addColorStop(1, 'rgba(59,130,246,0)');
+  ctx.fillStyle = r1; ctx.fillRect(0, 0, W, H);
+  const r2 = ctx.createRadialGradient(80, 1150, 0, 80, 1150, 900); r2.addColorStop(0, 'rgba(16,185,129,.12)'); r2.addColorStop(1, 'rgba(16,185,129,0)');
+  ctx.fillStyle = r2; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.strokeStyle = 'rgba(120,150,210,.06)'; ctx.lineWidth = 1;
+  const off = (t * 10) % 60;
+  for (let x = -60 + off; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = -60 + off; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+};
+
+const heading = (eyebrow, title, t, x = 120, y = 92) => {
+  const p = ease(ramp(t, 0.1, 0.7));
+  txt(eyebrow, x, y, { size: 24, weight: 800, color: C.lgreen, ls: 5, alpha: p });
+  txt(title, x + (1 - p) * -30, y + 62, { size: 50, weight: 800, color: C.ink, alpha: p });
+};
+const brand = () => txt('S21 · QUY CÁCH LỚP THÉP', W - 120, 64, { size: 18, weight: 700, color: '#5b6b88', align: 'right', ls: 4 });
+
+const mark = (k, x, y, r = 20, a = 1) => {
+  ctx.save(); ctx.globalAlpha *= a; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const col = k === 'y' ? C.lgreen : C.red;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.stroke();
+  const s = r / 20;
+  if (k === 'y') { ctx.beginPath(); ctx.moveTo(x - 9 * s, y + 1 * s); ctx.lineTo(x - 3 * s, y + 7 * s); ctx.lineTo(x + 9 * s, y - 6 * s); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(x - 7 * s, y - 7 * s); ctx.lineTo(x + 7 * s, y + 7 * s); ctx.moveTo(x + 7 * s, y - 7 * s); ctx.lineTo(x - 7 * s, y + 7 * s); ctx.stroke(); }
+  ctx.restore();
+};
+
+// Nhãn Name kiểu code. o: color, size, strike (gạch đỏ), ok (dấu tích), align 'center', maxW (tự thu nhỏ chữ)
+const tag = (s, x, y, o = {}) => {
+  let size = o.size || 28;
+  if (o.maxW) while (size > 14 && measure(s, size, 600, true) + 40 + (o.ok || o.strike ? 50 : 0) > o.maxW) size--;
+  const extra = (o.ok || o.strike) ? 50 : 0;
+  const w = measure(s, size, 600, true) + 40 + extra, h = size + 26;
+  const col = o.strike ? C.red : (o.color || (o.ok ? C.lgreen : C.sky));
+  if (o.align === 'center') x -= w / 2;
+  ctx.save(); ctx.globalAlpha *= (o.alpha ?? 1);
+  rr(x, y - h / 2, w, h, 10); ctx.fillStyle = 'rgba(6,10,20,.88)'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
+  rr(x, y - h / 2, 6, h, 3); ctx.fillStyle = col; ctx.fill();
+  if (extra) mark(o.ok ? 'y' : 'n', x + 34, y, 15);
+  txt(s, x + 20 + extra, y + size * 0.36, { size, weight: 600, mono: true, color: o.strike ? '#fecaca' : '#f1f5f9' });
+  if (o.strike) {
+    ctx.strokeStyle = C.red; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x + 14 + extra, y + 2); ctx.lineTo(x + w - 14, y + 2); ctx.stroke();
+  }
+  ctx.restore();
+  return w;
+};
+// Viên tròn/nhãn nhỏ chứa số lớp
+const pill = (s, cx, cy, col, a = 1, size = 22, filled = true) => {
+  if (a <= 0) return;
+  const w = Math.max(measure(s, size, 800) + 22, size + 16), h = size + 14;
+  ctx.save(); ctx.globalAlpha *= a;
+  rr(cx - w / 2, cy - h / 2, w, h, h / 2);
+  if (filled) { ctx.fillStyle = col; ctx.fill(); }
+  else { ctx.fillStyle = 'rgba(11,18,32,.9)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke(); }
+  txt(s, cx, cy + size * 0.36, { size, weight: 800, color: filled ? '#0b1220' : col, align: 'center' });
+  ctx.restore();
+};
+const glowRing = (x, y, r, a, col = C.amber) => {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const ph = (S.clock * 0.9) % 1;
+  ctx.beginPath(); ctx.arc(x, y, r + ph * 30, 0, Math.PI * 2); ctx.lineWidth = 3 * (1 - ph); ctx.strokeStyle = col; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.lineWidth = 3.5; ctx.strokeStyle = col; ctx.stroke();
+  ctx.restore();
+};
+const arrow = (x1, y1, x2, y2, col = C.muted, w = 3, a = 1, head = 14) => {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+};
+
+// Bê tông (mặt cắt)
+const slabPath = (pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); };
+const slab = (pts, a = 1) => {
+  ctx.save(); ctx.globalAlpha *= a;
+  slabPath(pts);
+  const ys = pts.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#1d2842'); g.addColorStop(1, '#141d33');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = 'rgba(148,163,184,.06)'; ctx.lineWidth = 2;
+  for (let x = -1200; x < W; x += 26) { ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x + (y1 - y0), y0); ctx.stroke(); }
+  ctx.restore();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#3a4d78'; ctx.stroke();
+  ctx.restore();
+};
+const rectPts = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+
+// Thanh Y (thanh dài trên mặt cắt) và thanh X (chấm tròn); p = tỉ lệ đã vẽ
+const barY = (x1, x2, y, p = 1, col = COL.Y, w = 9, a = 1) => {
+  if (p <= 0 || a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(lerp(x1, x2, ease(p)), y); ctx.stroke(); ctx.restore();
+};
+const dotsX = (x1, x2, y, p = 1, col = COL.X, r = 7.5, sp = 44, a = 1) => {
+  if (p <= 0 || a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col;
+  for (let x = x1; x <= x2 + 0.1; x += sp) {
+    const k = (x - x1) / Math.max(1, x2 - x1);
+    if (k > p * 1.05) break;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+};
+// Một lớp: số chẵn vẽ thanh Y, số lẻ vẽ chấm X; nhãn số ở bên trái
+const layer = (n, x1, x2, y, p = 1, o = {}) => {
+  if (p <= 0) return;
+  const isY = n % 2 === 0, col = o.col || (isY ? COL.Y : COL.X);
+  if (isY) barY(x1, x2, y, p, col, o.w || 9, o.a ?? 1); else dotsX(x1 + 10, x2, y, p, col, o.r || 7.5, o.sp || 44, o.a ?? 1);
+  if (o.label !== false) pill(o.text ?? String(n), o.bx ?? x1 - 44, y, col, ease(clamp01(p * 2)) * (o.a ?? 1), o.ls || 20);
+};
+// Đường gấp khúc: vẽ một phần, và rải chấm dọc theo nó
+const polyLen = (pts) => { let s = 0; for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return s; };
+const polyAt = (pts, d) => {
+  for (let i = 1; i < pts.length; i++) {
+    const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (d <= l) { const k = d / l; return [lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k)]; }
+    d -= l;
+  }
+  return pts[pts.length - 1];
+};
+const strokePoly = (pts, col, w, p = 1, a = 1, glow = 0) => {
+  if (p <= 0 || a <= 0) return;
+  const total = polyLen(pts) * ease(p);
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (acc + l >= total) { const k = (total - acc) / l; ctx.lineTo(lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k)); break; }
+    ctx.lineTo(pts[i][0], pts[i][1]); acc += l;
+  }
+  ctx.stroke(); ctx.restore();
+};
+const dotsPoly = (pts, sp, col, r, p = 1, a = 1, glow = 0) => {
+  if (p <= 0 || a <= 0) return;
+  const total = polyLen(pts);
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col;
+  if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
+  for (let d = sp / 2; d <= total * p; d += sp) { const [x, y] = polyAt(pts, d); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+};
+
+// Lưới thép 3D (cảnh mở đầu / kết)
+const MAT = (() => {
+  const bars = [], n = 13, sp = 0.66, half = (n - 1) * sp / 2;
+  for (let i = 0; i < n; i++) {
+    const c = -half + i * sp;
+    bars.push({ a: [-half - 0.3, 0, c], b: [half + 0.3, 0, c], col: COL.Y, d: i * 0.06 });
+    bars.push({ a: [c, 0.2, -half - 0.3], b: [c, 0.2, half + 0.3], col: COL.X, d: 0.4 + i * 0.06 });
+    bars.push({ a: [-half - 0.3, 1.6, c], b: [half + 0.3, 1.6, c], col: COL.Y, d: 1.3 + i * 0.05 });
+    bars.push({ a: [c, 1.4, -half - 0.3], b: [c, 1.4, half + 0.3], col: COL.X, d: 1.7 + i * 0.05 });
+  }
+  for (let i = 1; i < n; i += 3) for (let j = 1; j < n; j += 3) {
+    const x = -half + i * sp, z = -half + j * sp;
+    bars.push({ a: [x, 0.2, z], b: [x, 1.4, z], col: COL.SP, d: 2.4 + (i + j) * 0.03, w: 0.8 });
+  }
+  return bars;
+})();
+const proj = (p, rot, tilt, cx, cy) => {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  const X = p[0] * c - p[2] * s, Z0 = p[0] * s + p[2] * c;
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  const Y = p[1] * ct - Z0 * st, Z = p[1] * st + Z0 * ct;
+  const f = 980 / (Z + 13);
+  return [cx + X * f, cy - Y * f, f];
+};
+const drawMat = (t, cx, cy, alpha = 1) => {
+  const rot = 0.7 + t * 0.04, tilt = 0.45;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.lineCap = 'round';
+  MAT.forEach(b => {
+    const g = ease(clamp01((t - b.d) / 1.1));
+    if (g <= 0) return;
+    const e = [lerp(b.a[0], b.b[0], g), lerp(b.a[1], b.b[1], g), lerp(b.a[2], b.b[2], g)];
+    const p1 = proj(b.a, rot, tilt, cx, cy), p2 = proj(e, rot, tilt, cx, cy);
+    ctx.strokeStyle = b.col; ctx.lineWidth = (p1[2] + p2[2]) / 2 * 0.06 * (b.w || 1);
+    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+  });
+  ctx.restore();
+};
+
+// Chú giải màu nhỏ góc phải dưới
+const legend = (a = 1, x = 1430, y = 830) => {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  barY(x, x + 40, y, 1, COL.Y, 8); txt('Y', x + 54, y + 8, { size: 22, weight: 700, color: COL.Y });
+  ctx.fillStyle = COL.X; ctx.beginPath(); ctx.arc(x + 110, y, 8, 0, Math.PI * 2); ctx.fill(); txt('X', x + 128, y + 8, { size: 22, weight: 700, color: COL.X });
+  ctx.fillStyle = COL.ME; ctx.beginPath(); ctx.arc(x + 180, y, 8, 0, Math.PI * 2); ctx.fill(); txt('M.-E.', x + 198, y + 8, { size: 22, weight: 700, color: COL.ME });
+  barY(x + 290, x + 290, y - 14, 1, COL.SP, 0.1); ctx.strokeStyle = COL.SP; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + 290, y - 14); ctx.lineTo(x + 290, y + 14); ctx.stroke();
+  txt('con kê', x + 306, y + 8, { size: 22, weight: 700, color: COL.SP });
+  ctx.restore();
+};
+
+// Thép hình U trên mặt cắt (theo detail "Nummerierung der Bewehrungslagen"): bụng đứng, hai cánh nằm ngang tì vào hai lớp → dạng "["
+const uShape = (x, yTop, yBot, a = 1, col = COL.U, w = 30) => {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(x + w, yTop); ctx.lineTo(x, yTop); ctx.lineTo(x, yBot); ctx.lineTo(x + w, yBot); ctx.stroke();
+  ctx.restore();
+};
+// Bo góc một đường gấp khúc (bán kính uốn thép), trả về dãy điểm để vẽ dần bằng strokePoly
+const roundPts = (pts, r = 16) => {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1], [vx, vy] = pts[i], [nx, ny] = pts[i + 1];
+    const l1 = Math.hypot(vx - px, vy - py), l2 = Math.hypot(nx - vx, ny - vy), k = Math.min(r, l1 / 2, l2 / 2);
+    const a = [vx - (vx - px) / l1 * k, vy - (vy - py) / l1 * k], b = [vx + (nx - vx) / l2 * k, vy + (ny - vy) / l2 * k];
+    for (let j = 0; j <= 8; j++) { const s = j / 8, m = 1 - s; out.push([m * m * a[0] + 2 * m * s * vx + s * s * b[0], m * m * a[1] + 2 * m * s * vy + s * s * b[1]]); }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+};
+const bentBar = (pts, col, w = 8, p = 1, a = 1, r = 18) => strokePoly(roundPts(pts, r), col, w, p, a);
+// Con kê "chân chó" (Abstandshalter): đỉnh ∩ bo góc đỡ M.-E. trên, hai chân đứng, chân dưới bẻ ngang đứng trên lớp dưới
+const chair = (cx, yTop, yBot, w, p = 1, a = 1, feet = true) => {
+  const x1 = cx - w / 2, x2 = cx + w / 2, f = 30;
+  const pts = feet ? [[x1 - f, yBot], [x1, yBot], [x1, yTop], [x2, yTop], [x2, yBot], [x2 + f, yBot]] : [[x1, yBot], [x1, yTop], [x2, yTop], [x2, yBot]];
+  bentBar(pts, COL.SP, 6, p, a, 20);
+};
+// Đầu nối ren (TTS / muffe) dạng hộp nhỏ dựng đứng
+const coupBox = (cx, cy, a = 1) => {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; rr(cx - 13, cy - 18, 26, 36, 5); ctx.fillStyle = '#94a3b8'; ctx.fill(); ctx.restore();
+};
+
+// ==================================================================================
+//  Các cảnh
+// ==================================================================================
+const DRAW = {
+  intro(t) {
+    drawMat(t, 1330, 560, 1);
+    const p = ease(ramp(t, 0.5, 0.9));
+    txt('DỰ ÁN S21 · ALLPLAN → IFC', 120, 330, { size: 26, weight: 800, color: C.lgreen, ls: 6, alpha: p });
+    txt('Quy cách lớp thép', 120 - (1 - p) * 40, 450, { size: 92, weight: 900, alpha: p, ls: -2 });
+    txt('Pos & tên thép', 120 - (1 - p) * 40, 556, { size: 92, weight: 900, alpha: p, ls: -2, color: C.sky });
+    txt('Lage · Pos · Name', 120, 626, { size: 32, weight: 600, color: C.muted, alpha: ease(ramp(t, 1.2, 0.8)) });
+    ['Bản lớp dưới', 'Bản lớp trên', 'Bản rand', 'Bản thép chờ'].forEach((s, i) => {
+      const q = ease(ramp(t, L(1) + 0.3 + i * 0.45, 0.5));
+      cue('c' + i, q >= 1, 1046 + i * 130);
+      if (q <= 0) return;
+      const w = measure(s, 26, 700) + 44, x = 120 + [0, 230, 460, 640][i];
+      ctx.save(); ctx.globalAlpha *= q; ctx.translate(0, (1 - q) * 20);
+      rr(x, 680, w, 54, 27); ctx.fillStyle = 'rgba(59,130,246,.16)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(96,165,250,.6)'; ctx.stroke();
+      txt(s, x + 22, 716, { size: 26, weight: 700, color: '#bfdbfe' });
+      ctx.restore();
+    });
+  },
+
+  terms(t) {
+    heading('THUẬT NGỮ', 'Vài từ tiếng Đức cần biết', t);
+    const items = [
+      ['Lage', 'Lớp thép (số thứ tự lớp)', 1, C.amber],
+      ['oben', 'Nhóm lớp mặt trên', 1, C.amber],
+      ['unten', 'Nhóm lớp mặt dưới', 1, C.amber],
+      ['X- / Y-Richtung', 'Thanh có trục theo phương X / Y của bản', 2, COL.X],
+      ['M.-E. (Montageeisen)', 'Thép lắp dựng, đỡ lớp trong cùng', 3, COL.ME],
+      ['Abstandshalter', 'Con kê nối mặt dưới với mặt trên', 3, COL.SP],
+      ['Schub', 'Thép chịu cắt (đai, thanh đứng, L/C)', 3, C.amber],
+      ['Höhensprung', 'Vùng bậc cao độ, có đoạn xiên', 4, C.amber]
+    ];
+    const per = {};
+    items.forEach(([de, vi, li, col], i) => {
+      const k = per[li] = (per[li] ?? -1) + 1;
+      const x = 120 + (i % 4) * 432, y = 240 + Math.floor(i / 4) * 300;
+      const q = appear(t, L(li) + 0.3 + k * 0.7, () => {
+        card(x, y, 400, 260, { stroke: col, lw: 1.5 });
+        rr(x, y + 30, 6, 60, 3); ctx.fillStyle = col; ctx.fill();
+        let size = 38; while (size > 24 && measure(de, size, 800) > 350) size--;
+        txt(de, x + 30, y + 76, { size, weight: 800, color: col });
+        para(vi, x + 30, y + 140, 340, { size: 27, color: '#dbe4f3' });
+      });
+      cue('i' + i, q >= 1, 1046 + i * 60);
+    });
+  },
+
+  faces(t) {
+    heading('MẶT TRÊN · MẶT DƯỚI', 'Mỗi mặt đếm riêng, từ ngoài vào trong', t);
+    const x0 = 230, w = 860, y0 = 200, h = 660;
+    slab(rectPts(x0, y0, w, h), ease(ramp(t, 0.3, 0.7)));
+    // lớp bê tông bảo vệ
+    const pc = ease(ramp(t, L(1), 0.6));
+    if (pc > 0) {
+      ctx.save(); ctx.globalAlpha *= pc; ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(251,191,36,.6)'; ctx.lineWidth = 2;
+      [y0 + 28, y0 + h - 28].forEach(y => { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); ctx.stroke(); });
+      ctx.restore();
+      txt('Cv', x0 + w - 16, y0 + 22, { size: 18, weight: 800, color: C.amber, align: 'right', alpha: pc });
+      txt('Cv', x0 + w - 16, y0 + h - 8, { size: 18, weight: 800, color: C.amber, align: 'right', alpha: pc });
+    }
+    const yTop = (i) => y0 + 50 + i * 30, yBot = (i) => y0 + h - 50 - i * 30;
+    for (let i = 0; i < 6; i++) {
+      const p = ramp(t, L(1) + 0.6 + i * 0.45, 0.6);
+      layer(i, x0 + 40, x0 + w - 30, yTop(i), p, { bx: x0 - 36 });
+      layer(i, x0 + 40, x0 + w - 30, yBot(i), p, { bx: x0 - 36 });
+      cue('l' + i, p >= 1, 880 + i * 90);
+    }
+    // vùng giữa: M.-E., con kê, giằng chéo
+    const pm = ease(ramp(t, L(2), 0.8));
+    if (pm > 0) {
+      const ya = yTop(6), yb = yBot(6);
+      barY(x0 + 40, x0 + w - 30, ya, pm, COL.ME, 9); barY(x0 + 40, x0 + w - 30, yb, pm, COL.ME, 9);
+      // chân chó đỡ M.-E. trên, chân bẻ ngang đứng trên M.-E. dưới; giằng chéo xiên chéo giữa hai chân chó
+      chair(x0 + 230, ya + 12, yb - 12, 150, pm);
+      chair(x0 + 630, ya + 12, yb - 12, 150, pm);
+      strokePoly([[x0 + 340, ya + 26], [x0 + 520, yb - 26]], COL.AK, 5, pm);
+      strokePoly([[x0 + 340, yb - 26], [x0 + 520, ya + 26]], COL.AK, 5, pm);
+      txt('chân chó', x0 + 230, (ya + yb) / 2 + 8, { size: 20, weight: 700, color: COL.SP, align: 'center', alpha: pm });
+      pill('giằng chéo', x0 + 430, (ya + yb) / 2, COL.AK, pm, 18, false);
+    }
+    // cột chú thích bên phải
+    const rx = 1160;
+    appear(t, L(0) + 0.3, () => {
+      txt('OBEN', rx, 270, { size: 40, weight: 900, color: C.amber });
+      txt('mặt trên', rx + 140, 270, { size: 28, weight: 600, color: C.muted });
+      txt('UNTEN', rx, 700, { size: 40, weight: 900, color: C.amber });
+      txt('mặt dưới', rx + 160, 700, { size: 28, weight: 600, color: C.muted });
+    });
+    appear(t, L(1) + 0.6, () => {
+      arrow(rx + 10, 300, rx + 10, 400, C.amber, 4);
+      txt('lớp 0 → 5, đếm đi xuống', rx + 40, 362, { size: 28, weight: 700 });
+      arrow(rx + 10, 850, rx + 10, 740, C.amber, 4);
+      txt('lớp 0 → 5, đếm đi lên', rx + 40, 805, { size: 28, weight: 700 });
+    });
+    appear(t, L(2) + 0.4, () => {
+      txt('Ở giữa:', rx, 490, { size: 26, weight: 700, color: C.muted });
+      txt('M.-E. · con kê · giằng chéo · Schub', rx, 530, { size: 28, weight: 700, color: COL.ME });
+    });
+    appear(t, L(3) + 0.3, () => {
+      barY(rx + 4, rx + 70, 606, 1, COL.Y, 9); txt('Y = thanh dài', rx + 90, 616, { size: 28, weight: 700, color: COL.Y });
+      dotsX(rx + 400, rx + 440, 606, 1, COL.X, 8, 40); txt('X = chấm tròn', rx + 470, 616, { size: 28, weight: 700, color: COL.X });
+    });
+  },
+
+  parity(t) {
+    heading('QUY LUẬT SỐ 1', 'Chẵn là Y · Lẻ là X (tuyệt đối)', t);
+    const cols = [[0, 'SỐ CHẴN', '= Y', COL.Y, [0, 2, 4, 6, 8, 10, 12]], [1, 'SỐ LẺ', '= X', COL.X, [1, 3, 5, 7, 9, 11, 13]]];
+    cols.forEach(([k, lab, eq, col, nums]) => {
+      const x = 120 + k * 860, y = 240;
+      appear(t, L(0) + 0.3 + k * 0.9, () => {
+        card(x, y, 820, 330, { stroke: col, lw: 2 });
+        txt(lab, x + 40, y + 80, { size: 40, weight: 900, color: '#e2e8f0', ls: 2 });
+        txt(eq, x + 40 + measure(lab, 40, 900) + 30, y + 80, { size: 56, weight: 900, color: col });
+        if (k === 0) barY(x + 560, x + 760, y + 64, 1, col, 12);
+        else dotsX(x + 560, x + 760, y + 64, 1, col, 10, 50);
+        nums.forEach((n, i) => pill(String(n), x + 80 + i * 108, y + 210, col, 1, 34));
+      });
+      cue('c' + k, ramp(t, L(0) + 0.3 + k * 0.9, 0.6) >= 1, 1175 + k * 220);
+    });
+    // lớp 0 ngoài cùng
+    const q1 = ease(ramp(t, L(1), 0.6));
+    glowRing(200, 450, 42, q1, C.amber);
+    appear(t, L(1) + 0.3, () => txt('Lớp 0 = Y, luôn ở ngoài cùng (sát Cv)', 120, 640, { size: 34, weight: 800, color: C.amber }));
+    // ví dụ sai
+    appear(t, L(2) + 0.3, () => {
+      const w = tag('12.Lage - X-Richtung', 120, 750, { strike: true, size: 32 });
+      arrow(120 + w + 30, 750, 120 + w + 120, 750, C.muted, 4);
+      tag('12.Lage - Y-Richtung', 120 + w + 150, 750, { ok: true, size: 32 });
+    });
+    cue('bad', ramp(t, L(2) + 0.3, 0.6) >= 1, 520);
+  },
+
+  band(t) {
+    heading('BẢN CÓ BẬC', 'Số lớp theo dải cao độ của cả bản', t);
+    const xa = 220, xm = 980, xb = 1700, yT1 = 250, yT2 = 390, yB = 830;
+    slab([[xa, yT1], [xm, yT1], [xm, yT2], [xb, yT2], [xb, yB], [xa, yB]], ease(ramp(t, 0.3, 0.7)));
+    const yL = (i) => yT1 + 34 + i * 34;
+    for (let i = 0; i < 8; i++) {
+      const thin = yL(i) > yT2 + 10;
+      const p = ramp(t, L(0) + 0.4 + i * 0.35, 0.8);
+      const hl = i === 4 ? ease(ramp(t, L(2), 0.6)) : 0;
+      if (hl > 0) { ctx.save(); ctx.shadowColor = C.amber; ctx.shadowBlur = 24 * hl; }
+      layer(i, xa + 30, thin ? xb - 30 : xm - 30, yL(i), p, { bx: xa - 40, col: hl > 0.5 ? C.amber : undefined });
+      if (hl > 0) ctx.restore();
+      if (thin) pill(String(i), xb + 40, yL(i), hl > 0.5 ? C.amber : (i % 2 ? COL.X : COL.Y), ease(clamp01(p * 2)), 20);
+    }
+    appear(t, L(0) + 0.3, () => {
+      txt('Vùng dày', (xa + xm) / 2, yT1 - 18, { size: 28, weight: 800, align: 'center', color: C.muted });
+      txt('Vùng mỏng', (xm + xb) / 2, yT2 - 18, { size: 28, weight: 800, align: 'center', color: C.muted });
+    });
+    const q = ease(ramp(t, L(1) + 0.3, 0.6));
+    if (q > 0) {
+      ctx.save(); ctx.globalAlpha *= q; ctx.shadowColor = C.amber; ctx.shadowBlur = 16;
+      rr(xa + 10, yL(0) - 22, xm - xa - 20, yL(3) - yL(0) + 44, 12); ctx.lineWidth = 3; ctx.strokeStyle = C.amber; ctx.stroke(); ctx.restore();
+      appear(t, L(1) + 0.6, () => {
+        card(1040, 565, 620, 140, { stroke: C.amber });
+        txt('Lớp 0 – 3: chỉ có ở vùng dày', 1070, 620, { size: 30, weight: 800, color: C.amber });
+        txt('Vùng mỏng bắt đầu từ lớp 4, không đánh lại từ 0', 1070, 668, { size: 25, weight: 500, color: '#c9d4e6' });
+      }, 0);
+    }
+    appear(t, L(2) + 0.6, () => {
+      card(1040, 720, 620, 96, { stroke: C.lgreen });
+      mark('y', 1085, 768, 20);
+      txt('Lớp 4 ở hai vùng = cùng một lớp 4', 1125, 778, { size: 30, weight: 800, color: C.lgreen });
+    }, 0);
+    cue('same', ramp(t, L(2) + 0.6, 0.6) >= 1, 1568);
+  },
+
+  between(t) {
+    heading('CÁC TRƯỜNG HỢP ĐẶC BIỆT', 'Lớp nằm giữa · bỏ số · nhiều đoạn · tì sát', t);
+    const P = (i) => [120 + (i % 2) * 860, 225 + Math.floor(i / 2) * 320, 820, 300];
+    const titles = ['Nằm giữa n−1 và n+1 → lớp n', 'Hai lớp Y sát nhau → bỏ qua một số', 'Nhiều thanh rời, nhiều vùng → một lớp', 'Tì sát lớp vuông góc → lớp kề bên'];
+    titles.forEach((ti, i) => {
+      appear(t, L(i), () => {
+        const [x, y, w, h] = P(i);
+        card(x, y, w, h, { stroke: i === S.line ? C.amber : C.line, lw: i === S.line ? 2.5 : 1.5 });
+        txt(ti, x + 30, y + 52, { size: 30, weight: 800 });
+        const a1 = x + 130, a2 = x + w - 60;
+        if (i === 0) {
+          layer(31, a1, a2, y + 130, 1); layer(32, a1, a2, y + 172, 1, { col: C.amber, w: 11 }); layer(33, a1, a2, y + 214, 1);
+          txt('thanh Y giữa 31 và 33 = lớp 32', x + 30, y + 274, { size: 24, weight: 600, color: '#c9d4e6' });
+        } else if (i === 1) {
+          layer(2, a1, a2, y + 135, 1); layer(4, a1, a2, y + 205, 1);
+          ctx.save(); ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(244,114,182,.6)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(a1, y + 170); ctx.lineTo(a2, y + 170); ctx.stroke(); ctx.restore();
+          pill('3', a1 - 44, y + 170, COL.X, 1, 20, false);
+          txt('không có lớp X → số 3 để trống', x + w - 30, y + 274, { size: 22, weight: 700, color: COL.X, align: 'right' });
+          txt('Y 2 rồi Y 4', x + 30, y + 274, { size: 24, weight: 600, color: '#c9d4e6' });
+        } else if (i === 2) {
+          [[a1, a1 + 160], [a1 + 210, a1 + 300], [a1 + 360, a2]].forEach(([u, v]) => { barY(u, v, y + 160, 1, COL.Y, 10); pill('6', (u + v) / 2, y + 120, COL.Y, 1, 20); });
+          pill('6', a1 - 44, y + 160, COL.Y, 1, 20);
+          txt('cùng một số lớp: 6', x + 30, y + 274, { size: 24, weight: 600, color: '#c9d4e6' });
+        } else {
+          barY(a1, a2, y + 165, 1, COL.Y, 10); pill('n', a1 - 44, y + 165, COL.Y, 1, 20);
+          const cx = x + 420;
+          ctx.save(); ctx.fillStyle = C.amber;
+          ctx.beginPath(); ctx.arc(cx, y + 165 - 17, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 200, y + 165 + 17, 10, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          pill('n−1', cx - 70, y + 140, C.amber, 1, 20); pill('n+1', cx + 130, y + 190, C.amber, 1, 20);
+          txt('phía ngoài ↑', x + w - 200, y + 125, { size: 22, weight: 700, color: C.muted });
+          txt('phía trong ↓', x + w - 200, y + 222, { size: 22, weight: 700, color: C.muted });
+          txt('mặt trên: ngoài là phía trên, trong là phía dưới', x + 30, y + 274, { size: 24, weight: 600, color: '#c9d4e6' });
+        }
+      });
+      cue('p' + i, ramp(t, L(i), 0.6) >= 1, 1046 + i * 130);
+    });
+  },
+
+  slope(t) {
+    heading('HÖHENSPRUNG', 'Vùng bậc cao độ: lớp đi theo mặt dốc', t);
+    const th = Math.atan2(150, 440), tn = Math.tan(th / 2);
+    const xA = 140, xB = 520, xC = 960, xD = 1220, yT = 290, drop = 150;
+    const top = [[xA, yT], [xB, yT], [xC, yT + drop], [xD, yT + drop]];
+    slab([...top, [xD, 860], [xA, 860]], ease(ramp(t, 0.3, 0.7)));
+    const lay = (k) => { const d = 42 + k * 36; return [[xA + 20, yT + d], [xB - d * tn, yT + d], [xC - d * tn, yT + drop + d], [xD - 20, yT + drop + d]]; };
+    const p0 = ramp(t, L(0) + 0.3, 1.6);
+    for (let k = 0; k < 6; k++) {
+      const n = 8 + k, pts = lay(k);
+      const hlY = n === 10 ? ease(ramp(t, L(1) + 0.3, 0.6)) * (1 - ease(ramp(t, L(3), 0.6))) : 0;
+      const hlX = n === 11 ? ease(ramp(t, L(3) + 0.3, 0.6)) : 0;
+      if (n % 2 === 0) strokePoly(pts, hlY > 0.5 ? C.amber : COL.Y, hlY > 0.5 ? 11 : 9, p0, 1, hlY * 22);
+      else dotsPoly(pts, 42, hlX > 0.5 ? C.amber : COL.X, hlX > 0.5 ? 9 : 7.5, p0, 1, hlX * 18);
+      const colN = (n === 10 && hlY > 0.5) || (n === 11 && hlX > 0.5) ? C.amber : (n % 2 ? COL.X : COL.Y);
+      pill(String(n), xA - 30 + 0, pts[0][1], colN, ease(clamp01(p0 * 3)), 20);
+      if ((n === 10 && hlY > 0) || (n === 11 && hlX > 0)) pill(String(n), xD + 40, pts[3][1], C.amber, n === 10 ? hlY : hlX, 20);
+    }
+    txt('(lớp 0 – 7 phía trên, lược bớt)', xA + 20, yT + 26, { size: 18, weight: 600, color: C.muted, alpha: ease(clamp01(p0 * 3)) });
+    // góc bẻ
+    appear(t, L(0) + 1.2, () => {
+      ctx.save(); ctx.strokeStyle = C.amber; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(xB, yT, 90, 0, th); ctx.stroke(); ctx.restore();
+      txt('15–20°', xB + 100, yT + 26, { size: 24, weight: 800, color: C.amber });
+    }, 0);
+    // đếm vuông góc mặt dốc
+    const qn = ease(ramp(t, L(2) + 0.3, 0.7));
+    if (qn > 0) {
+      const mx = (xB + xC) / 2, my = yT + drop / 2, nx = -Math.sin(th), ny = Math.cos(th);
+      arrow(mx + nx * 10, my + ny * 10, mx + nx * 330, my + ny * 330, C.lgreen, 4, qn);
+      txt('đếm ⟂ mặt dốc', mx + nx * 330 - 40, my + ny * 330 + 40, { size: 26, weight: 800, color: C.lgreen, alpha: qn });
+      ctx.save(); ctx.globalAlpha *= qn * 0.9; ctx.setLineDash([8, 8]);
+      arrow(mx + 150, my - 20, mx + 150, my + 220, C.red, 3, 1);
+      ctx.restore();
+      txt('không theo cao độ đứng', mx + 170, my + 10, { size: 22, weight: 700, color: C.red, alpha: qn });
+    }
+    // chuỗi đoạn nối
+    const cx = 1300, cw = 560;
+    appear(t, L(4) + 0.3, () => {
+      card(cx, 230, cw, 600, { stroke: C.amber });
+      txt('Một cây, nhiều đoạn nối', cx + 30, 285, { size: 30, weight: 800 });
+      para('Lớp của cả chuỗi lấy theo đoạn có móc ngang vào lớp', cx + 30, 330, cw - 60, { size: 24 });
+    });
+    const segs = [['1222', 'móc lớp 18', C.amber], ['1221', 'đoạn xiên', COL.Y], ['1224', 'đoạn phẳng', COL.Y]];
+    segs.forEach(([pos, note, col], i) => {
+      appear(t, L(5) + 0.3 + i * 0.6, () => {
+        const y = 420 + i * 110;
+        rr(cx + 30, y, 250, 80, 14); ctx.fillStyle = 'rgba(6,10,20,.8)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = col; ctx.stroke();
+        txt('Pos ' + pos, cx + 50, y + 52, { size: 30, weight: 800, mono: true, color: col });
+        txt(note, cx + 300, y + 50, { size: 24, weight: 600, color: '#c9d4e6' });
+        if (i) arrow(cx + 155, y - 28, cx + 155, y - 4, C.muted, 3, 1, 10);
+      }, 15);
+    });
+    appear(t, L(5) + 2.4, () => {
+      txt('⇒ cả chuỗi: lớp 18', cx + 30, 790, { size: 36, weight: 900, color: C.lgreen });
+    });
+    cue('chain', ramp(t, L(5) + 2.4, 0.6) >= 1, 1568);
+  },
+
+  me(t) {
+    heading('M.-E. (MONTAGEEISEN)', 'Thép lắp dựng mang số lớp kế tiếp', t);
+    const x0 = 200, w = 920, y0 = 200;
+    slab([[x0, y0], [x0 + w, y0], [x0 + w, 620], [x0, 620]], ease(ramp(t, 0.3, 0.7)));
+    const yL = (k) => y0 + 50 + k * 38;
+    [12, 13, 14, 15, 16].forEach((n, k) => layer(n, x0 + 70, x0 + w - 30, yL(k), ramp(t, L(0) + k * 0.25, 0.7), { bx: x0 + 30 }));
+    appear(t, L(0) + 0.3, () => txt('mặt trên (oben) · lớp trong cùng = 16 (Y)', x0 + 70, y0 + 30, { size: 20, weight: 700, color: C.muted }), 0);
+    const pm = ramp(t, L(0) + 1.4, 0.9);
+    layer(17, x0 + 70, x0 + w - 30, yL(5), pm, { bx: x0 + 30, col: COL.ME, r: 10, text: L(2) <= t ? '17' : '?' });
+    const ps = ease(ramp(t, L(1) + 0.2, 0.7));
+    if (ps > 0) {
+      chair(x0 + 300, yL(5) + 12, 612, 150, ps, 1, false);
+      chair(x0 + 640, yL(5) + 12, 612, 150, ps, 1, false);
+      txt('chân chó đỡ M.-E., M.-E. đỡ cả lớp 16', x0, 652, { size: 22, weight: 700, color: COL.SP, alpha: ps });
+    }
+    glowRing(x0 + 30, yL(5), 21, ease(ramp(t, L(2), 0.6)), C.amber);
+    appear(t, L(2) + 0.3, () => {
+      card(1180, 230, 600, 330, { stroke: COL.ME });
+      txt('Lớp trong cùng', 1210, 290, { size: 26, weight: 600, color: C.muted });
+      txt('16 · Y', 1210, 350, { size: 48, weight: 900, color: COL.Y });
+      arrow(1400, 333, 1500, 333, C.muted, 4);
+      txt('M.-E.', 1530, 290, { size: 26, weight: 600, color: C.muted });
+      txt('17 · X', 1530, 350, { size: 48, weight: 900, color: COL.ME });
+      para('Vuông góc với lớp trong cùng, đặt ngay bên trong nó. Số = lớp trong cùng + 1 (đúng chẵn/lẻ theo phương).', 1210, 410, 540, { size: 24 });
+    });
+    appear(t, L(3) + 0.2, () => {
+      tag('Montageeisen.oben 17.Lage - X-Richtung', 200, 700, { ok: true, size: 34 });
+      tag('Montageeisen.oben 15.Lage', 200, 790, { strike: true, size: 28 });
+      tag('M.E. / Montageeisen.oben', 820, 790, { strike: true, size: 28 });
+    });
+    cue('name', ramp(t, L(3) + 0.2, 0.6) >= 1, 1318);
+  },
+
+  uprofile(t) {
+    heading('THÉP HÌNH U / C', 'Kê giữa hai lớp vuông góc với nó', t);
+    const x0 = 160, w = 820, y0 = 200;
+    slab([[x0, y0], [x0 + w, y0], [x0 + w, 700], [x0, 700]], ease(ramp(t, 0.3, 0.7)));
+    // tỉ lệ 1 px = 1 mm: lớp 0, 2, 6, 10 (các lớp X ở giữa lược bớt)
+    const Y = { 0: 250, 2: 310, 6: 410, 10: 510 };
+    Object.entries(Y).forEach(([n, y], k) => layer(+n, x0 + 90, x0 + w - 30, y, ramp(t, L(0) + k * 0.3, 0.7), { bx: x0 + 46 }));
+    const Us = [[0, 2, 'U 60', x0 + 270], [2, 6, 'U 100', x0 + 470], [6, 10, 'U 100', x0 + 670]];
+    Us.forEach(([a, b, lab, x], i) => {
+      const q = ease(ramp(t, L(0) + 1.4 + i * 0.4, 0.6));
+      uShape(x, Y[a] + 8, Y[b] - 8, q);
+      const ql = ease(ramp(t, L(2) + i * 0.8, 0.6));
+      if (ql > 0) {
+        if (i === 0) txt(`${lab} (${a}–${b})`, x + 46, (Y[a] + Y[b]) / 2 + 9, { size: 24, weight: 800, color: C.amber, alpha: ql });
+        else {
+          txt(lab, x + 46, (Y[a] + Y[b]) / 2 + 9, { size: 24, weight: 800, color: C.amber, alpha: ql });
+          txt(`${a}–${b}`, x + 46, (Y[a] + Y[b]) / 2 + 36, { size: 20, weight: 700, color: C.muted, alpha: ql });
+        }
+      }
+      cue('u' + i, ql >= 1, 1175 + i * 120);
+    });
+    // chiều cao = khoảng hở
+    const qh = ease(ramp(t, L(1) + 0.3, 0.6));
+    if (qh > 0) {
+      const xd = x0 + w - 70;
+      ctx.save(); ctx.globalAlpha *= qh; ctx.strokeStyle = C.lgreen; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(xd, Y[2] + 6); ctx.lineTo(xd, Y[6] - 6); ctx.stroke();
+      [Y[2] + 6, Y[6] - 6].forEach(y => { ctx.beginPath(); ctx.moveTo(xd - 10, y); ctx.lineTo(xd + 10, y); ctx.stroke(); });
+      ctx.restore();
+      txt('100 mm', xd - 14, (Y[2] + Y[6]) / 2 + 8, { size: 22, weight: 800, color: C.lgreen, align: 'right', alpha: qh });
+    }
+    appear(t, L(0) + 0.6, () => {
+      card(x0, 730, w, 120, {});
+      para('Cây U phương X kê giữa hai lớp Y (số chẵn). Số trên tên U = chiều cao (mm) = khoảng hở giữa hai lớp.', x0 + 30, 778, w - 60, { size: 24 });
+    });
+    const rx = 1060, rw = 800;
+    appear(t, L(3) + 0.3, () => {
+      card(rx, 230, rw, 240, { stroke: C.amber });
+      txt('U 100*', rx + 30, 300, { size: 52, weight: 900, color: C.amber });
+      txt('= U 100 + thép lá 5 mm → 105 mm', rx + 250, 296, { size: 30, weight: 700 });
+      para('Dùng khi cần 105 mm mà không có loại U 105.', rx + 30, 360, rw - 60, { size: 26 });
+      para('Các cặp thường gặp: U 60 (0–2), U 100 (2–6, 6–10, 10–14), U 65 (18–22), U 40* (3–5, 7–9)', rx + 30, 410, rw - 60, { size: 22, color: C.muted });
+    });
+    appear(t, L(4) + 0.3, () => {
+      card(rx, 500, rw, 340, { stroke: C.lgreen });
+      txt('Name: luôn ghi hai lớp và mặt', rx + 30, 556, { size: 30, weight: 800 });
+      tag('zwischen Lagen 12.-14.oben Lage - X-Richtung', rx + 30, 630, { ok: true, maxW: rw - 60, size: 26 });
+      tag('Rundstahlbew.oben 13.Lage', rx + 30, 712, { strike: true, size: 26 });
+      para('Kể cả khi Allplan đặt tên Rundstahlbew. Phương = trục dài của cây. Cây C (C60, C65, C100) đặt tên như U.', rx + 30, 784, rw - 60, { size: 22, color: '#c9d4e6' });
+    });
+  },
+
+  spacer(t) {
+    heading('CON KÊ (ABSTANDSHALTER)', 'Mỗi đầu lấy lớp kế tiếp vào phía trong', t);
+    const x0 = 200, w = 860, y0 = 200, h = 660;
+    slab(rectPts(x0, y0, w, h), ease(ramp(t, 0.3, 0.7)));
+    const p = ramp(t, L(0) + 0.2, 0.9);
+    layer(33, x0 + 80, x0 + w - 30, y0 + 50, p, { bx: x0 + 40 });
+    layer(34, x0 + 80, x0 + w - 30, y0 + 88, p, { bx: x0 + 40 });
+    layer(35, x0 + 80, x0 + w - 30, y0 + 126, p, { bx: x0 + 40, col: COL.ME, r: 10 });
+    layer(9, x0 + 80, x0 + w - 30, y0 + h - 50, p, { bx: x0 + 40 });
+    layer(10, x0 + 80, x0 + w - 30, y0 + h - 88, p, { bx: x0 + 40 });
+    layer(11, x0 + 80, x0 + w - 30, y0 + h - 126, p, { bx: x0 + 40, col: COL.ME, r: 10 });
+    // con kê chân chó: đỉnh ∩ đỡ M.-E. trên (35), chân bẻ ngang đứng trên M.-E. dưới (11); giằng chéo nối hai con kê
+    const ya = y0 + 140, yb = y0 + h - 138;
+    const ps = ramp(t, L(0) + 0.9, 1.2);
+    chair(x0 + 270, ya, yb, 170, ps);
+    chair(x0 + 650, ya, yb, 170, ps);
+    const pk = ramp(t, L(0) + 1.8, 1.0);
+    strokePoly([[x0 + 380, ya + 20], [x0 + 540, yb - 20]], COL.AK, 5, pk);
+    strokePoly([[x0 + 380, yb - 20], [x0 + 540, ya + 20]], COL.AK, 5, pk);
+    appear(t, L(0) + 1.8, () => {
+      txt('chân chó', x0 + 270, (ya + yb) / 2 + 8, { size: 22, weight: 800, color: COL.SP, align: 'center' });
+      pill('giằng chéo', x0 + 460, (ya + yb) / 2, COL.AK, 1, 20, false);
+    }, 0);
+    const q1 = ease(ramp(t, L(1) + 0.3, 0.6));
+    glowRing(x0 + 270, ya - 14, 20, q1, C.amber);
+    glowRing(x0 + 270 - 85, yb + 12, 20, q1, C.amber);
+    const q2 = ease(ramp(t, L(2) + 0.3, 0.6));
+    pill('oben 36', x0 + 270, ya + 44, C.amber, q2, 26);
+    pill('unten 12', x0 + 270, yb - 44, C.amber, q2, 26);
+    cue('ends', q2 >= 1, 1318);
+    appear(t, L(1) + 0.4, () => {
+      card(1130, 230, 700, 300, { stroke: COL.SP });
+      txt('Quy tắc', 1160, 285, { size: 30, weight: 800 });
+      para('Đầu dưới tì lớp mặt dưới n → unten n+1', 1160, 335, 640, { size: 26 });
+      para('Đầu trên tì lớp mặt trên n → oben n+1', 1160, 385, 640, { size: 26 });
+      para('Tính cả M.-E.: ở đây M.-E. trên = 35, M.-E. dưới = 11.', 1160, 450, 640, { size: 24, color: C.muted });
+    });
+    appear(t, L(3) + 0.2, () => {
+      card(1130, 570, 700, 200, { stroke: C.lgreen });
+      txt('Name', 1160, 625, { size: 28, weight: 800 });
+      tag('Abstandshalter.unten 12.Lage-oben 36.Lage', 1160, 700, { ok: true, maxW: 640, size: 26 });
+    });
+  },
+
+  schub(t) {
+    heading('THÉP ĐỨNG & THÉP BẺ', 'Lớp theo đoạn bẻ ngang móc vào', t);
+    const cards = [['Chữ L', '1 lớp', 1], ['Chữ C · đai trọn vòng', '2 lớp', 2], ['Thẳng + coupler', 'chỉ ghi loại', 4]];
+    cards.forEach(([ti, sub, li], i) => {
+      const x = 120 + i * 572, y = 230, w = 540, h = 470;
+      appear(t, L(li) + 0.2, () => {
+        card(x, y, w, h, { stroke: S.line === li || (li === 2 && S.line === 3) ? C.amber : C.line, lw: 2 });
+        txt(ti, x + 30, y + 56, { size: 32, weight: 800 });
+        txt(sub, x + w - 30, y + 56, { size: 28, weight: 800, color: C.amber, align: 'right' });
+        // lớp trên / lớp dưới
+        const ya = y + 130, yb = y + 390, xa = x + 60, xb = x + w - 60;
+        barY(xa, xb, ya, 1, COL.Y, 7, 0.5); barY(xa, xb, yb, 1, COL.Y, 7, 0.5);
+        txt('oben', xb, ya - 16, { size: 20, weight: 700, color: C.muted, align: 'right' });
+        txt('unten', xb, yb + 34, { size: 20, weight: 700, color: C.muted, align: 'right' });
+        // Hình dạng theo bản vẽ uốn thép bản rand (Pos 502/506, 505, 1501/1507 + 1503)
+        const vx = x + 200, yt = ya + 12, ybt = yb - 12;
+        if (i === 0) {
+          // thanh đứng, đầu trên bẻ ngang móc vào lớp trên (Pos 502 / 506)
+          bentBar([[vx, ybt], [vx, yt], [vx + 150, yt]], C.amber, 8);
+          glowRing(vx + 100, yt, 22, 1, C.lgreen);
+          txt('Pos 502 / 506', vx + 30, yb - 60, { size: 20, weight: 700, color: C.muted });
+        } else if (i === 1) {
+          // chữ C: bẻ ngang cả hai đầu; đai kín có móc 135°
+          bentBar([[vx - 30, yt], [vx - 100, yt], [vx - 100, ybt], [vx - 30, ybt]], C.amber, 8);
+          bentBar([[vx + 110, yt], [vx + 250, yt], [vx + 250, ybt], [vx + 90, ybt], [vx + 90, yt], [vx + 140, yt], [vx + 168, yt + 26]], C.amber, 8, 1, 1, 16);
+          glowRing(vx - 60, yt, 20, 1, C.lgreen); glowRing(vx - 60, ybt, 20, 1, C.lgreen);
+        } else {
+          // đoạn U dưới (Pos 1501 / 1507) + đầu nối TTS + thanh thẳng (Pos 1503) đầu trên có bản neo L0
+          const xl = vx - 40, xr = vx + 110, yc = yb - 96;
+          bentBar([[xl, yc], [xl, ybt], [xr, ybt], [xr, yc]], C.amber, 8, 1, 0.45, 24);
+          [xl, xr].forEach(xx => {
+            bentBar([[xx, yc - 18], [xx, yt + 18]], C.amber, 8);
+            coupBox(xx, yc - 2);
+            rr(xx - 16, yt + 6, 32, 10, 3); ctx.fillStyle = '#94a3b8'; ctx.fill();
+          });
+          txt('TTS', xr + 26, yc + 6, { size: 20, weight: 700, color: C.muted });
+          txt('L0', xr + 26, yt + 20, { size: 20, weight: 700, color: C.muted });
+          txt('Pos 1503', xl + 22, (yt + yc) / 2, { size: 20, weight: 700, color: C.muted });
+          txt('đoạn U dưới', xr + 26, ybt - 16, { size: 18, weight: 600, color: C.muted, alpha: 0.8 });
+          txt('thanh thẳng: chỉ ghi loại', x + 30, y + h - 26, { size: 22, weight: 700, color: C.muted });
+        }
+        if (i < 2) txt('phương = phương đoạn bẻ ngang', x + 30, y + h - 26, { size: 22, weight: 700, color: C.muted });
+      });
+      cue('c' + i, ramp(t, L(li) + 0.2, 0.6) >= 1, 1046 + i * 160);
+    });
+    appear(t, L(0) + 0.4, () => txt('Ghi theo lớp thép chính mà đoạn bẻ ngang móc vào', 120, 210, { size: 24, weight: 600, color: C.muted }), 0);
+    const ex = S.line >= 4 ? ['Schub', 0] : S.line >= 3 ? ['Schub.unten 1.Lage-oben 1.Lage - X-Richtung', 0] : S.line >= 1 ? ['Schub.oben 1.Lage - X-Richtung', 0] : null;
+    if (ex) appear(t, L(Math.min(S.line, 4)) + 0.4, () => tag(ex[0], W / 2, 790, { ok: true, size: 34, align: 'center' }), 0);
+  },
+
+  rand(t) {
+    heading('THÉP RAND (RANDSTAHLBEW.)', 'Phân biệt bằng đường kính', t);
+    // bên phải: sơ đồ mép bản (ví dụ A4)
+    const sx = 1000, sw = 820, sy = 230, sh = 620, edge = sx + sw - 60;
+    slab(rectPts(sx, sy, sw, sh), ease(ramp(t, 0.3, 0.7)));
+    const pl = ramp(t, L(0) + 0.2, 0.8);
+    barY(sx + 40, edge - 20, sy + sh - 60, pl, COL.Y, 12);
+    pill('2', sx + 40, sy + sh - 60, COL.Y, ease(clamp01(pl * 2)), 20);
+    txt('lớp dưới 2 · Y', sx + 70, sy + sh - 82, { size: 20, weight: 700, color: COL.Y, alpha: pl });
+    const yh = sy + sh - 78, yc = sy + 330;
+    strokePoly([[sx + 330, yh], [edge, yh], [edge, yc + 40]], COL.R, 9, ramp(t, L(0) + 0.8, 1.0));
+    const pc = ease(ramp(t, L(0) + 1.8, 0.5));
+    if (pc > 0) { ctx.save(); ctx.globalAlpha *= pc; rr(edge - 17, yc, 34, 44, 6); ctx.fillStyle = '#94a3b8'; ctx.fill(); ctx.restore(); }
+    strokePoly([[edge, yc], [edge, sy + 30]], COL.R, 9, ramp(t, L(0) + 2.1, 0.8));
+    const q4 = ease(ramp(t, L(4) + 0.3, 0.6));
+    glowRing(sx + 520, yh, 24, q4, C.lgreen);
+    if (q4 > 0) {
+      txt('Pos 1006 · Ø16', sx + 360, yh - 30, { size: 24, weight: 800, color: COL.R, alpha: q4 });
+      tag('Randstahlbew.unten 2.Lage - Y-Richtung', sx + 30, sy + 420, { ok: true, maxW: sw - 140, size: 22, alpha: q4 });
+    }
+    const q5 = ease(ramp(t, L(5) + 0.3, 0.6));
+    if (q5 > 0) {
+      txt('Pos 1109', edge - 30, sy + 110, { size: 24, weight: 800, color: COL.R, align: 'right', alpha: q5 });
+      tag('Randstahlbew.unten', sx + 30, sy + 180, { ok: true, size: 26, alpha: q5 });
+      txt('coupler', edge - 30, yc + 30, { size: 20, weight: 700, color: C.muted, align: 'right', alpha: q5 });
+    }
+    // bên trái: hai trường hợp
+    appear(t, L(1) + 0.3, () => {
+      card(120, 230, 820, 290, { stroke: COL.Y });
+      txt('Cùng Ø → đoạn bẻ của thép lớp đó', 150, 285, { size: 30, weight: 800, color: COL.Y });
+      para('Cây bẻ cùng đường kính với lớp nó móc vào là thép chính (Rundstahlbew).', 150, 330, 760, { size: 24 });
+    });
+    appear(t, L(2) + 0.2, () => {
+      txt('Pos 1219 Ø14 móc lớp 0 Ø14', 150, 420, { size: 24, weight: 700, color: C.muted });
+      tag('Rundstahlbew.oben 0.Lage - Y-Richtung', 150, 474, { ok: true, maxW: 760, size: 24 });
+    }, 0);
+    appear(t, L(3) + 0.3, () => {
+      card(120, 550, 820, 300, { stroke: COL.R });
+      txt('Khác Ø → thép rand', 150, 605, { size: 30, weight: 800, color: COL.R });
+      para('Ø16 móc vào lớp Ø14 hoặc Ø28. Đi thành một bộ:', 150, 650, 760, { size: 24 });
+      para('• phần có đoạn bẻ ngang: ghi lớp + phương theo đoạn bẻ', 150, 700, 760, { size: 24 });
+      para('• đoạn đứng nối qua coupler: chỉ ghi Randstahlbew.oben / .unten (nối vào phần neo ở lớp trên hay lớp dưới)', 150, 745, 760, { size: 24 });
+    });
+    cue('a', q4 >= 1, 1318); cue('b', q5 >= 1, 1568);
+  },
+
+  others(t) {
+    heading('CÁC LOẠI THÉP KHÁC', 'Tên riêng, không ghi lớp hoặc giữ nguyên', t);
+    const items = [
+      ['Thép lưới mạ kẽm', [['N94']], 'Ngoài lớp 0, giữ bằng con kê xi măng sợi. Không ghi lớp.', 0],
+      ['Thép chờ đứng', [['Anschlussbewehrung']], 'Đầu dưới có muffen, nằm sâu hơn lớp 0 và lớp lưới. Không lớp, không phương.', 1],
+      ['Thép chờ nằm ngang / có đoạn bẻ', [['Anschlussbewehrung.oben 2.Lage - Y-Richtung']], 'Nằm trong một lớp: ghi thêm lớp và phương của lớp đó.', 2],
+      ['Thanh hàn vào thép hiện hữu', [['angeschweißt']], 'Thanh đứng trong bản thép chờ, không có đầu nối.', 3],
+      ['Giằng chéo · thép rand mép bản', [['Auskreuzungsbewehrung'], ['Randbewehrung']], 'Chỉ ghi tên loại, không lớp.', 4],
+      ['Tên riêng: giữ nguyên', [['oberste Lage, X-Richtung'], ['Konsolbewehrung']], 'Cả Konstruktionbewehrung, Übergreifungsstoß Bewehrung.', 5]
+    ];
+    items.forEach(([ti, tags, note, li], i) => {
+      const x = 120 + (i % 3) * 572, y = 215 + Math.floor(i / 3) * 300, w = 540, h = 285;
+      appear(t, L(li) + 0.2, () => {
+        card(x, y, w, h, { stroke: S.line === li ? C.amber : C.line, lw: S.line === li ? 2.5 : 1.5 });
+        txt(ti, x + 28, y + 50, { size: 27, weight: 800 });
+        tags.forEach(([s], k) => tag(s, x + 28, y + 110 + k * 62, { maxW: w - 56, size: 26, color: C.lgreen }));
+        para(note, x + 28, y + (tags.length > 1 ? 238 : 195), w - 56, { size: 22, color: '#c9d4e6' });
+      });
+      cue('c' + i, ramp(t, L(li) + 0.2, 0.6) >= 1, 1046 + i * 90);
+    });
+    // dòng cuối: Rundstahlbew.oberste
+    appear(t, L(6) + 0.2, () => {
+      rr(120, 850, 1680, 2, 1); ctx.fillStyle = 'transparent';
+      tag('Rundstahlbew.oberste', 120, 845, { ok: true, size: 24 });
+      txt('thanh ngang rải theo Z ở mép chéo mặt trên + đầu nối của nó', 560, 853, { size: 24, weight: 600, color: '#c9d4e6' });
+    }, 10);
+  },
+
+  coupler(t) {
+    heading('ĐẦU NỐI (COUPLER, MUFFEN)', 'Mang cùng Name với thanh được nối', t);
+    const y = 430, x1 = 200, xc = 900, x2 = 1720;
+    const p = ramp(t, L(0) + 0.2, 1.0);
+    barY(x1, xc, y, p, COL.Y, 22);
+    const pc = ease(ramp(t, L(0) + 0.9, 0.5));
+    if (pc > 0) {
+      ctx.save(); ctx.globalAlpha *= pc;
+      rr(xc - 10, y - 30, 120, 60, 10); ctx.fillStyle = '#94a3b8'; ctx.fill();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      for (let xx = xc + 4; xx < xc + 100; xx += 12) { ctx.beginPath(); ctx.moveTo(xx, y - 30); ctx.lineTo(xx + 8, y + 30); ctx.stroke(); }
+      ctx.restore();
+    }
+    barY(xc + 120, x2, y, ramp(t, L(0) + 1.1, 1.0), COL.Y, 22);
+    appear(t, L(0) + 0.6, () => tag('Rundstahlbew.oben 2.Lage - Y-Richtung', x1, y - 90, { size: 30 }), 0);
+    appear(t, L(0) + 1.6, () => {
+      arrow(xc + 50, y + 100, xc + 50, y + 40, C.lgreen, 3);
+      tag('Rundstahlbew.oben 2.Lage - Y-Richtung', xc + 50, y + 140, { ok: true, size: 30, align: 'center' });
+      txt('đầu nối', xc + 50, y + 200, { size: 22, weight: 700, color: C.muted, align: 'center' });
+    }, 0);
+    appear(t, L(1) + 0.3, () => {
+      card(200, 660, 700, 150, { stroke: C.sky });
+      txt('Lọc theo lớp 2 →', 230, 722, { size: 28, weight: 800 });
+      txt('thanh + đầu nối cùng hiện', 230, 770, { size: 26, weight: 600, color: '#c9d4e6' });
+    });
+    appear(t, L(2) + 0.3, () => {
+      card(960, 665, 860, 200, { stroke: C.red });
+      txt('Tên mặc định của Allplan: luôn phải đổi', 990, 715, { size: 28, weight: 800, color: C.red });
+      tag('TTS28', 990, 775, { strike: true, size: 28 });
+      tag('28 mm', 1220, 775, { strike: true, size: 28 });
+      tag('MBT ET', 1450, 775, { strike: true, size: 28 });
+      txt('→ đổi thành Name của thanh được nối', 990, 840, { size: 24, weight: 700, color: C.lgreen });
+    });
+    appear(t, L(3) + 0.3, () => {
+      card(200, 830, 700, 0.1, {});
+      tag('Anschlussbewehrung', 200, 860, { ok: true, size: 24 });
+      txt('muffen ở đầu thép chờ', 560, 868, { size: 24, weight: 600, color: '#c9d4e6' });
+    }, 10);
+  },
+
+  pos(t) {
+    heading('SỐ POS', 'Pos mã hóa mặt, phương và đầu ren', t);
+    const x0 = 120, y0 = 220, cw = [200, 200, 300, 300], rh = 76;
+    const colX = (i) => x0 + cw.slice(0, i).reduce((a, b) => a + b, 0);
+    const tw = cw.reduce((a, b) => a + b, 0);
+    appear(t, L(0) + 0.3, () => {
+      rr(x0, y0, tw, 64, 12); ctx.fillStyle = 'rgba(59,130,246,.16)'; ctx.fill();
+      ['Mặt', 'Phương', 'Không đầu ren', 'Có đầu ren'].forEach((s, i) => txt(s, colX(i) + 24, y0 + 42, { size: 26, weight: 800, color: '#bfdbfe' }));
+    }, 0);
+    const rows = [['Dưới', 'Y', '1 – 99', '10XX'], ['Dưới', 'X', '1XX', '11XX'], ['Trên', 'Y', '2XX', '12XX'], ['Trên', 'X', '3XX', '13XX']];
+    rows.forEach((r, k) => {
+      const q = appear(t, L(1) + 0.4 + k * 1.2, () => {
+        const y = y0 + 64 + k * rh;
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y + rh); ctx.lineTo(x0 + tw, y + rh); ctx.stroke();
+        txt(r[0], colX(0) + 24, y + 50, { size: 30, weight: 700 });
+        txt(r[1], colX(1) + 24, y + 50, { size: 30, weight: 900, color: r[1] === 'Y' ? COL.Y : COL.X });
+        txt(r[2], colX(2) + 24, y + 50, { size: 32, weight: 800, mono: true, color: C.amber });
+        txt(r[3], colX(3) + 24, y + 50, { size: 32, weight: 800, mono: true, color: C.lgreen });
+        txt(String(k), colX(2) + 250, y + 48, { size: 20, weight: 800, color: C.muted });
+      }, 10);
+      cue('r' + k, q >= 1, 1046 + k * 120);
+    });
+    // làm nổi ô 12XX
+    const hl = ease(ramp(t, L(2) + 0.3, 0.6)) * (1 - ease(ramp(t, L(3), 0.5)));
+    if (hl > 0) { ctx.save(); ctx.globalAlpha *= hl; ctx.shadowColor = C.amber; ctx.shadowBlur = 18; rr(colX(3) + 8, y0 + 64 + 2 * rh + 8, 280, rh - 16, 12); ctx.lineWidth = 3; ctx.strokeStyle = C.amber; ctx.stroke(); ctx.restore(); }
+    appear(t, L(1) + 0.2, () => txt('chữ số hàng trăm', colX(2) + 210, y0 + 64 + 4 * rh + 34, { size: 18, weight: 700, color: C.muted }), 0);
+    // chú thích bên phải
+    const rx = 1180, rw = 680;
+    appear(t, L(2) + 0.3, () => {
+      card(rx, 220, rw, 210, { stroke: C.lgreen });
+      txt('1', rx + 40, 320, { size: 72, weight: 900, mono: true, color: C.lgreen });
+      txt('2', rx + 90, 320, { size: 72, weight: 900, mono: true, color: COL.Y });
+      txt('01', rx + 140, 320, { size: 72, weight: 900, mono: true, color: '#cbd5e1' });
+      txt('nghìn = 1: có đầu ren', rx + 300, 285, { size: 24, weight: 700, color: C.lgreen });
+      txt('trăm = 2: mặt trên, Y', rx + 300, 325, { size: 24, weight: 700, color: COL.Y });
+      txt('Pos 1201', rx + 40, 395, { size: 24, weight: 700, color: C.muted });
+    });
+    appear(t, L(3) + 0.3, () => {
+      card(rx, 450, rw, 150, { stroke: C.red });
+      tag('Pos 100 cho Y mặt trên', rx + 30, 505, { strike: true, size: 24 });
+      txt('→ phải là 2XX hoặc 12XX', rx + 30, 572, { size: 26, weight: 800, color: C.lgreen });
+    });
+    appear(t, L(4) + 0.3, () => {
+      [['5XX / 15XX', 'thép bản rand (Schub, M.-E. ...)'], ['16XX', 'thép chờ']].forEach(([a, b], i) => {
+        const x = x0 + i * 600;
+        rr(x, 640, 560, 64, 32); ctx.fillStyle = 'rgba(251,191,36,.12)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(251,191,36,.5)'; ctx.stroke();
+        txt(a, x + 26, 682, { size: 26, weight: 800, mono: true, color: C.amber });
+        txt(b, x + 30 + measure(a, 26, 800, true) + 16, 682, { size: 24, weight: 600, color: '#e2e8f0' });
+      });
+    });
+    appear(t, L(5) + 0.3, () => {
+      card(x0, 730, 1740, 130, { stroke: C.sky });
+      txt('Nhãn mặt bằng:', x0 + 30, 808, { size: 26, weight: 700, color: C.muted });
+      const lx = x0 + 250, s1 = '2x 11 ø 28 /12.5 ', s2 = '-5+9.L';
+      txt(s1, lx, 810, { size: 36, weight: 800, mono: true });
+      const w1 = measure(s1, 36, 800, true);
+      txt(s2, lx + w1, 810, { size: 36, weight: 900, mono: true, color: C.amber });
+      txt('→ rải ở lớp 5 và lớp 9, nhưng mỗi thanh chỉ thuộc một lớp', lx + w1 + measure(s2, 36, 900, true) + 30, 806, { size: 26, weight: 700, color: '#e2e8f0' });
+    });
+  },
+
+  name(t) {
+    heading('MẪU NAME', 'Loại · mặt · số lớp · phương', t);
+    const parts = [['Rundstahlbew', C.sky, 'loại'], ['.', '#64748b'], ['oben', C.amber, 'mặt'], [' ', null], ['15', COL.X, 'số lớp'], ['.Lage', '#cbd5e1'], [' - ', C.lgreen, 'khoảng trắng'], ['X-Richtung', COL.X, 'phương']];
+    const size = 60, full = parts.map(p => p[0]).join(''), tw = measure(full, size, 700, true);
+    let x = (W - tw) / 2; const y = 390;
+    const q0 = ease(ramp(t, L(0) + 0.2, 0.7));
+    if (q0 > 0) {
+      ctx.save(); ctx.globalAlpha *= q0;
+      rr(x - 40, y - 80, tw + 80, 120, 18); ctx.fillStyle = 'rgba(6,10,20,.85)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.line; ctx.stroke();
+      let k = 0;
+      parts.forEach(([s, col, lab]) => {
+        const w = measure(s, size, 700, true);
+        txt(s, x, y, { size, weight: 700, mono: true, color: col || '#fff' });
+        if (lab) {
+          const ql = ease(ramp(t, L(0) + 0.8 + k * 0.6, 0.5)); k++;
+          if (ql > 0) {
+            ctx.save(); ctx.globalAlpha *= ql; ctx.strokeStyle = col; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(x + 4, y + 30); ctx.lineTo(x + w - 4, y + 30); ctx.stroke(); ctx.restore();
+            txt(lab, x + w / 2, y + 74, { size: 24, weight: 800, color: col, align: 'center', alpha: ql });
+          }
+        }
+        x += w;
+      });
+      ctx.restore();
+    }
+    appear(t, L(1) + 1.0, () => {
+      txt('15 lẻ → X', W / 2, 540, { size: 36, weight: 900, color: COL.X, align: 'center' });
+    });
+    appear(t, L(2) + 0.3, () => {
+      tag('... 15.Lage - X-Richtung', 360, 620, { ok: true, size: 32 });
+      tag('... 15.Lage - Richtung X', 1000, 620, { strike: true, size: 32 });
+    });
+    const ex = [['Montageeisen.oben 17.Lage - X-Richtung', 'M.-E.'], ['Schub.unten 1.Lage-oben 1.Lage - X-Richtung', 'thép bẻ 2 lớp'],
+      ['zwischen Lagen 12.-14.oben Lage - X-Richtung', 'thép U / C'], ['Abstandshalter.unten 12.Lage-oben 36.Lage', 'con kê']];
+    ex.forEach(([s, lab], i) => {
+      appear(t, L(3) + 0.3 + i * 0.6, () => {
+        const xx = 120 + (i % 2) * 860, yy = 720 + Math.floor(i / 2) * 76;
+        txt(lab, xx, yy + 9, { size: 22, weight: 700, color: C.muted });
+        tag(s, xx + 170, yy, { maxW: 660, size: 22, color: C.lgreen });
+      }, 10);
+    });
+  },
+
+  errors(t) {
+    heading('LỖI HAY GẶP', 'Cần tránh khi đặt Name', t);
+    const rows = [
+      ['Phương kiểu cũ', '15.Lage - Richtung X', '15.Lage - X-Richtung', 1],
+      ['Sai chẵn / lẻ', 'oben 2.Lage - X-Richtung', 'lớp chẵn phải là Y', 1],
+      ['Thiếu phương, sai chính tả', 'obere 1.Lage · Schubb · M.E.', 'theo mẫu Name', 2],
+      ['M.-E. sai lớp', 'Montageeisen.oben 15.Lage', '17.Lage (trong cùng 16)', 3],
+      ['U / C ghi như thép chính', 'Rundstahlbew.oben 13.Lage', 'zwischen Lagen 12.-14.', 3],
+      ['Đầu nối giữ tên mặc định', 'TTS28 · 28 mm', 'Name của thanh được nối', 4],
+      ['Một đối tượng nhiều lớp', 'lớp 13 + lớp 15 chung', 'tách riêng theo lớp', 4]
+    ];
+    const per = {};
+    rows.forEach(([lab, bad, good, li], i) => {
+      const k = per[li] = (per[li] ?? -1) + 1;
+      const y = 250 + i * 88;
+      const q = appear(t, L(li) + 0.3 + k * 1.0, () => {
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(120, y + 44); ctx.lineTo(1800, y + 44); ctx.stroke();
+        txt(lab, 120, y + 10, { size: 26, weight: 700 });
+        tag(bad, 560, y, { strike: true, size: 24, maxW: 640 });
+        arrow(1230, y, 1290, y, C.muted, 3, 1, 10);
+        txt(good, 1310, y + 9, { size: 26, weight: 800, color: C.lgreen });
+      }, 0);
+      cue('r' + i, q >= 1, 600 + i * 60);
+    });
+  },
+
+  outro(t) {
+    drawMat(t + 6, 1500, 760, 0.3);
+    const p = ease(ramp(t, 0.2, 0.9));
+    txt('TÓM TẮT', 120, 160, { size: 26, weight: 800, color: C.lgreen, ls: 6, alpha: p });
+    txt('Nhớ 6 điều', 120, 230, { size: 64, weight: 900, alpha: p });
+    const items = [
+      ['Mỗi mặt đánh số riêng, lớp 0 ở ngoài cùng', 0], ['Chẵn = Y · Lẻ = X (tuyệt đối)', 0], ['Số lớp theo dải cao độ của cả bản', 0],
+      ['Thanh bẻ: lớp theo đoạn bẻ ngang', 1], ['M.-E. và con kê: lớp kế tiếp', 1], ['Đầu nối mang Name của thanh', 1]
+    ];
+    const per = {};
+    items.forEach(([s, li], i) => {
+      const k = per[li] = (per[li] ?? -1) + 1;
+      const q = appear(t, L(li) + 0.4 + k * 0.9, () => {
+        const y = 300 + i * 82;
+        card(120, y, 980, 66, { r: 16 });
+        mark('y', 160, y + 33, 18);
+        txt(s, 200, y + 44, { size: 30, weight: 700 });
+      }, 0);
+      cue('o' + i, q >= 1, 1046 + i * 100);
+    });
+    appear(t, L(2) + 0.3, () => {
+      const s = 'quycach-lage.md · Quy cách lớp thép dự án S21', w = measure(s, 30, 700) + 70;
+      rr(120, 810, w, 64, 16); ctx.fillStyle = 'rgba(59,130,246,.16)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(59,130,246,.6)'; ctx.stroke();
+      txt(s, 155, 852, { size: 30, weight: 700, color: '#bfdbfe' });
+    }, 10);
+  }
+};
+
+// Phụ đề: đổi câu thì mờ dần câu cũ
+let subShown = '', subPrev = '', subChange = 0;
+const drawSubtitle = () => {
+  if (S.subtitle !== subShown) { subPrev = subShown; subShown = S.subtitle; subChange = S.clock; }
+  if (!S.cc) return;
+  const k = clamp01((S.clock - subChange) / 0.25);
+  const draw = (s, a) => {
+    if (!s || a <= 0) return;
+    const lines = wrap(s, 1560, 38, 600), lh = 50, bh = lines.length * lh + 28;
+    const bw = Math.max(...lines.map(l => measure(l, 38, 600))) + 70, by = H - 34 - bh;
+    ctx.save(); ctx.globalAlpha = a;
+    rr(W / 2 - bw / 2, by, bw, bh, 16); ctx.fillStyle = 'rgba(3,6,12,.84)'; ctx.fill();
+    lines.forEach((l, i) => txt(l, W / 2, by + 14 + 38 + i * lh, { size: 38, weight: 600, align: 'center', color: '#fff' }));
+    ctx.restore();
+  };
+  draw(subPrev, 1 - k); draw(subShown, k);
+};
+
+// ==================================================================================
+//  Vòng lặp
+// ==================================================================================
+let last = performance.now();
+const frame = (now) => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (S.playing) { S.clock += dt; S.elapsed += dt; runTasks(); }
+  const t = sceneT();
+  drawBg(S.clock);
+  const sc = SCENES[S.scene];
+  const fadeIn = clamp01(t / 0.5);
+  ctx.save(); ctx.globalAlpha = S.started ? fadeIn : 1;
+  DRAW[sc.id](S.started ? t : 3.5);
+  ctx.restore();
+  if (S.scene > 0 && S.scene < SCENES.length - 1) brand();
+  txt(String(S.scene + 1).padStart(2, '0'), 40, 58, { size: 28, weight: 800, color: '#ffffff', alpha: 0.22, ls: 2 });
+  drawSubtitle();
+  updateProgress();
+  requestAnimationFrame(frame);
+};
+
+// ==================================================================================
+//  Giao diện điều khiển
+// ==================================================================================
+const $ = (id) => document.getElementById(id);
+const seg = $('seg');
+seg.innerHTML = SCENES.map((_, i) => `<div title="${i + 1}"><i></i><b>${i + 1}</b></div>`).join('');
+[...seg.children].forEach((d, i) => d.onclick = () => jump(i));
+
+const updateProgress = () => {
+  const sc = SCENES[S.scene];
+  const frac = S.ended ? 1 : clamp01(((S.line < 0 ? 0 : S.line) + (S.line >= 0 ? 0.5 : 0)) / sc.lines.length);
+  [...seg.children].forEach((d, i) => {
+    d.firstChild.style.width = (i < S.scene ? 100 : i > S.scene ? 0 : frac * 100) + '%';
+    d.classList.toggle('cur', i === S.scene); d.classList.toggle('done', i < S.scene);
+  });
+  const e = Math.floor(S.elapsed);
+  $('tm').textContent = Math.floor(e / 60) + ':' + String(e % 60).padStart(2, '0');
+};
+const updateUi = () => {
+  $('play').textContent = S.playing ? '❚❚ Dừng' : '▶ Phát';
+  $('sc').textContent = `${S.scene + 1} / ${SCENES.length}`;
+  $('cc').classList.toggle('on', S.cc);
+  $('mus').classList.toggle('on', S.music);
+};
+
+$('play').onclick = () => S.playing ? pause() : play();
+$('start').onclick = play;
+$('prev').onclick = () => jump(S.scene - 1);
+$('next').onclick = () => jump(S.scene + 1);
+$('voice').onchange = (e) => {
+  chosenVoice = e.target.value;
+  try { localStorage.setItem('s21VideoVoice', chosenVoice); } catch (er) {}
+  if (S.playing && S.speaking) { S.speechTok++; S.speaking = false; speakLine(); }
+};
+$('rate').onchange = (e) => { S.rate = parseFloat(e.target.value) || 1; };
+$('cc').onclick = () => { S.cc = !S.cc; updateUi(); };
+$('mus').onclick = () => { S.music = !S.music; duck(S.speaking); updateUi(); };
+const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen().catch(() => {});
+$('fs').onclick = toggleFs;
+document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fs', !!document.fullscreenElement));
+let mouseTimer = 0;
+addEventListener('mousemove', () => { document.body.classList.add('mouse'); clearTimeout(mouseTimer); mouseTimer = setTimeout(() => document.body.classList.remove('mouse'), 2000); });
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ') { e.preventDefault(); S.playing ? pause() : play(); }
+  else if (e.key === 'ArrowRight') $('next').click();
+  else if (e.key === 'ArrowLeft') $('prev').click();
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+  else if (e.key === 'c' || e.key === 'C') $('cc').click();
+});
+
+const fit = () => {
+  const v = $('view'), k = Math.min(v.clientWidth / W, v.clientHeight / H);
+  cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px';
+};
+addEventListener('resize', fit);
+new ResizeObserver(fit).observe($('view'));
+addEventListener('beforeunload', () => synth && synth.cancel());
+
+// Xem trước khung hình tĩnh (kiểm tra): __preview(cảnh, câu, giây sau khi câu bắt đầu) hoặc ?p=cảnh.câu.giây
+window.__preview = (scene, line, sec) => {
+  S.started = true; S.playing = false; $('start').style.display = 'none';
+  S.scene = scene; S.lineStarts = []; S.line = line;
+  for (let i = 0; i <= line; i++) S.lineStarts[i] = 0.6 + i * 4;
+  S.sceneStart = 0; S.clock = (S.lineStarts[line] ?? 0.6) + sec;
+  S.subtitle = line >= 0 ? SCENES[scene].lines[line].t : '';
+  subShown = S.subtitle; subPrev = ''; subChange = -10;
+  updateUi();
+};
+const qp = new URLSearchParams(location.search).get('p');
+if (qp) { const [a, b, c] = qp.split('.').map(Number); window.__preview(a, b, c || 5); }
+
+updateUi(); fit();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>

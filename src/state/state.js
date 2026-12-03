@@ -30,6 +30,10 @@ export const groupListContainer = ref(null);
 export const wasmReady = ref(false);
 export const isLoading = ref(false);
 export const loadingText = ref('');
+// Timeline lúc nạp IFC: [{ key, file, label, state: pending|active|done|error, detail, progress }]
+export const loadTimeline = ref([]);
+// Tiêu đề khung timeline và có nút Hủy không (chỉ nạp file hủy được)
+export const loadTimelineMeta = ref({ title: '', cancellable: false });
 export const toastMessage = ref('');
 export const toastTitle = ref('');
 export const toastType = ref('error');
@@ -482,6 +486,7 @@ export const rt = {
     selectionOutline: null,
     meshesByKey: new Map(),
     sourceFileSequence: 0,
+    loadCancel: false,
     pointerDownPos: { x: 0, y: 0 },
     isMiddleMouseDown: false,
     isOrbiting: false,

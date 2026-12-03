@@ -3,31 +3,63 @@ import { getMeshKey, visibleExportItems } from '../core/helpers.js';
 import { applyIfcTransportToModel, getSourceTransportMatrix } from './transport.js';
 import { applyHeaderOverrides } from './project-info.js';
 import { pruneIfcText } from './ifc-prune.js';
-import { deletedItems, fileName, isLoading, isSampleModel, loadingText, pendingDeletedExpressIDs, rt, sourceFiles } from '../state/state.js';
+import { finishLoadSteps, queueTimeline, startLoadStep, takePendingNode, yieldToUi } from './loader.js';
+import { deletedItems, fileName, isLoading, isSampleModel, loadTimeline, loadingText, pendingDeletedExpressIDs, rt, sourceFiles } from '../state/state.js';
 import { showToast } from '../ui/panels.js';
 import { t } from '../i18n/index.js';
 
-export const exportModifiedIFC = () => {
+export const exportModifiedIFC = async () => {
     if (isSampleModel.value || rt.currentModelID === null) {
         showToast(t('Chưa có IFC để lưu'), t('Mở ít nhất một file IFC thật trước khi lưu file mới.'), 'error');
         return;
     }
 
+    const sources = sourceFiles.value.slice();
     try {
         isLoading.value = true;
-        loadingText.value = t('Đang tạo IFC kết hợp và áp dụng danh sách xóa...');
-        const data = createFilteredIfcData('edited');
-        downloadIfcData(data, sourceFiles.value.length > 1 ? '_combined_edited' : '_edited');
+        queueTimeline(t('Đang lưu IFC'), sources.map(source => source.name), t('Chờ lưu'));
+        // Mỗi file đang mở lưu thành một file riêng với chỉnh sửa của nó; muốn gộp thì dùng nút gộp ở tab File.
+        // Tạo hết dữ liệu trước rồi mới tải, để một file lỗi thì không file nào bị tải dở.
+        const files = [];
+        for (const source of sources) {
+            const key = `save-${source.id}`;
+            takePendingNode(source.name);
+            startLoadStep(key, source.name, t('Xuất IFC đã sửa (dịch chuyển, bỏ cấu kiện đã xóa)'));
+            await yieldToUi(30);
+            try {
+                const data = createFilteredSourceData(source, 'edited');
+                files.push({ source, data });
+                const deleted = deletedItems.value.filter(item => item.sourceId === source.id).length;
+                finishLoadSteps(key, source.name, 'done', t('{0} MB · {1} cấu kiện đã xóa', [formatMb(data.length), deleted]));
+            } catch (error) {
+                finishLoadSteps(key, source.name, 'error', error.message);
+                throw error;
+            }
+        }
+        const downloadLabel = t('Tải xuống {0} file', [files.length]);
+        const downloadStep = startLoadStep('save-download', downloadLabel, downloadLabel);
+        for (const [index, { source, data }] of files.entries()) {
+            // Trình duyệt chặn nhiều lượt tải dồn cùng lúc: giãn nhẹ giữa các file
+            if (index) await yieldToUi(400);
+            downloadIfcData(data, '_edited', source);
+            downloadStep.progress = (index + 1) / files.length;
+            downloadStep.detail = source.name;
+        }
         markHistorySaved();
-        showToast(t('Xuất tệp thành công!'), t('Đã lưu IFC với {0} cấu kiện đã xóa.', [pendingDeletedExpressIDs.size]), 'success');
+        showToast(t('Xuất tệp thành công!'), files.length > 1
+            ? t('Đã lưu {0} file IFC riêng, {1} cấu kiện đã xóa.', [files.length, pendingDeletedExpressIDs.size])
+            : t('Đã lưu IFC với {0} cấu kiện đã xóa.', [pendingDeletedExpressIDs.size]), 'success');
 
     } catch (err) {
         console.error('Lỗi lưu file IFC:', err);
         showToast(t('Lỗi xuất tệp'), err.message || t('Không thể lưu file IFC.'));
     } finally {
         isLoading.value = false;
+        loadTimeline.value = [];
     }
 };
+
+const formatMb = (bytes) => (bytes / 1048576).toFixed(1);
 
 export const exportVisibleIFC = () => {
     if (isSampleModel.value || rt.currentModelID === null) {
@@ -48,16 +80,36 @@ export const exportVisibleIFC = () => {
     }
 };
 
-export const exportCombineIFC = () => {
+export const exportCombineIFC = async () => {
     if (sourceFiles.value.length === 0) {
         showToast(t('Chưa có file IFC'), t('Mở hoặc thêm ít nhất một file IFC trước khi xuất.'));
         return;
     }
     try {
         isLoading.value = true;
-        loadingText.value = t('Đang kết hợp {0} file IFC...', [sourceFiles.value.length]);
-        const buffers = sourceFiles.value.map(createTransportedSourceData);
+        const sources = sourceFiles.value.slice();
+        const outputName = `${fileName.value.replace(/\.[^/.]+$/, '')}_combined.ifc`;
+        queueTimeline(t('Đang gộp IFC'), [...sources.map(source => source.name), outputName], t('Chờ gộp'));
+        const buffers = [];
+        for (const source of sources) {
+            const key = `combine-${source.id}`;
+            takePendingNode(source.name);
+            startLoadStep(key, source.name, t('Xuất dữ liệu IFC (đã dịch chuyển)'));
+            await yieldToUi(30);
+            try {
+                buffers.push(createTransportedSourceData(source));
+                finishLoadSteps(key, source.name, 'done', t('{0} MB', [formatMb(buffers[buffers.length - 1].length)]));
+            } catch (error) {
+                finishLoadSteps(key, source.name, 'error', error.message);
+                throw error;
+            }
+        }
+        takePendingNode(outputName);
+        startLoadStep('combine-out', outputName, t('Gộp {0} file (đánh lại số #id, GlobalId trùng)', [buffers.length]));
+        await yieldToUi(30);
         const combinedData = mergeIfcData(buffers);
+        startLoadStep('combine-out', outputName, t('Tải xuống')).detail = t('{0} MB', [formatMb(combinedData.length)]);
+        await yieldToUi(30);
         downloadIfcData(combinedData, '_combined');
         showToast(t('Xuất gộp thành công'), t('Đã gộp {0} file IFC vào một file duy nhất.', [sourceFiles.value.length]));
     } catch (error) {
@@ -65,6 +117,7 @@ export const exportCombineIFC = () => {
         showToast(t('Lỗi xuất gộp'), error.message || t('Không thể kết hợp các file IFC.'));
     } finally {
         isLoading.value = false;
+        loadTimeline.value = [];
     }
 };
 
@@ -85,52 +138,54 @@ export const createTransportedSourceData = (source) => {
 
 export const createFilteredIfcData = (mode) => {
     if (sourceFiles.value.length === 0) throw new Error(t('Chưa có file IFC để xuất.'));
-    const results = sourceFiles.value.map(source => {
-        const sourceData = rt.ifcAPI.SaveModel(source.modelID);
-        if (!sourceData || sourceData.length === 0) throw new Error(t('Dữ liệu IFC "{0}" rỗng.', [source.name]));
+    return mergeIfcData(sourceFiles.value.map(source => createFilteredSourceData(source, mode)));
+};
 
-        const tempModelID = rt.ifcAPI.OpenModel(new Uint8Array(sourceData));
-        if (tempModelID < 0) throw new Error(t('Không thể mở bản IFC tạm của "{0}".', [source.name]));
-        try {
-            applyIfcTransportToModel(tempModelID, source.unitMeters || 1, getSourceTransportMatrix(source.id));
-            const allMeshIds = new Set();
-            const visibleMeshIds = new Set();
-            // Liên kết thép bị xuất trùng: bản sao không nạp vào scene (loader.js), đi theo bản giữ lại khi xóa / lọc
-            const duplicateIdsById = new Map();
-            const sourceMeshes = rt.modelGroup.children.filter(mesh => mesh.isMesh && mesh.userData.sourceId === source.id);
-            sourceMeshes.forEach(mesh => {
-                const id = mesh.userData.expressID;
-                allMeshIds.add(id);
-                if (mesh.userData.duplicateExpressIDs?.length) duplicateIdsById.set(id, mesh.userData.duplicateExpressIDs);
-                if (mesh.visible && !pendingDeletedExpressIDs.has(getMeshKey(mesh))) visibleMeshIds.add(id);
-            });
+// IFC của một file đang mở: đã dịch chuyển, bỏ cấu kiện đã xóa (mode 'edited') hoặc đang ẩn (mode 'visible')
+export const createFilteredSourceData = (source, mode) => {
+    const sourceData = rt.ifcAPI.SaveModel(source.modelID);
+    if (!sourceData || sourceData.length === 0) throw new Error(t('Dữ liệu IFC "{0}" rỗng.', [source.name]));
 
-            const idsToDelete = new Set();
-            const deleteWithDuplicates = (id) => {
-                idsToDelete.add(id);
-                (duplicateIdsById.get(id) || []).forEach(duplicateId => idsToDelete.add(duplicateId));
-            };
-            if (mode === 'edited' || mode === 'visible') {
-                deletedItems.value.filter(item => item.sourceId === source.id).forEach(item => deleteWithDuplicates(item.expressID));
-            }
-            if (mode === 'visible') {
-                allMeshIds.forEach(id => {
-                    if (!visibleMeshIds.has(id)) deleteWithDuplicates(id);
-                });
-            }
+    const tempModelID = rt.ifcAPI.OpenModel(new Uint8Array(sourceData));
+    if (tempModelID < 0) throw new Error(t('Không thể mở bản IFC tạm của "{0}".', [source.name]));
+    try {
+        applyIfcTransportToModel(tempModelID, source.unitMeters || 1, getSourceTransportMatrix(source.id));
+        const allMeshIds = new Set();
+        const visibleMeshIds = new Set();
+        // Liên kết thép bị xuất trùng: bản sao không nạp vào scene (loader.js), đi theo bản giữ lại khi xóa / lọc
+        const duplicateIdsById = new Map();
+        const sourceMeshes = rt.modelGroup.children.filter(mesh => mesh.isMesh && mesh.userData.sourceId === source.id);
+        sourceMeshes.forEach(mesh => {
+            const id = mesh.userData.expressID;
+            allMeshIds.add(id);
+            if (mesh.userData.duplicateExpressIDs?.length) duplicateIdsById.set(id, mesh.userData.duplicateExpressIDs);
+            if (mesh.visible && !pendingDeletedExpressIDs.has(getMeshKey(mesh))) visibleMeshIds.add(id);
+        });
 
-            const result = rt.ifcAPI.SaveModel(tempModelID);
-            if (!result || result.length === 0) throw new Error(t('Dữ liệu IFC xuất ra từ "{0}" rỗng.', [source.name]));
-            if (idsToDelete.size === 0) return result;
-            // Xóa cấu kiện kèm hình học, placement, Pset... chỉ thuộc về chúng (trước đây chỉ xóa dòng cấu kiện,
-            // phần còn lại thành rác mồ côi nên file chia tách gần như không nhỏ đi)
-            const pruned = pruneIfcText(new TextDecoder('utf-8').decode(result), idsToDelete);
-            return new TextEncoder().encode(pruned.text);
-        } finally {
-            rt.ifcAPI.CloseModel(tempModelID);
+        const idsToDelete = new Set();
+        const deleteWithDuplicates = (id) => {
+            idsToDelete.add(id);
+            (duplicateIdsById.get(id) || []).forEach(duplicateId => idsToDelete.add(duplicateId));
+        };
+        if (mode === 'edited' || mode === 'visible') {
+            deletedItems.value.filter(item => item.sourceId === source.id).forEach(item => deleteWithDuplicates(item.expressID));
         }
-    });
-    return mergeIfcData(results);
+        if (mode === 'visible') {
+            allMeshIds.forEach(id => {
+                if (!visibleMeshIds.has(id)) deleteWithDuplicates(id);
+            });
+        }
+
+        const result = rt.ifcAPI.SaveModel(tempModelID);
+        if (!result || result.length === 0) throw new Error(t('Dữ liệu IFC xuất ra từ "{0}" rỗng.', [source.name]));
+        if (idsToDelete.size === 0) return result;
+        // Xóa cấu kiện kèm hình học, placement, Pset... chỉ thuộc về chúng (trước đây chỉ xóa dòng cấu kiện,
+        // phần còn lại thành rác mồ côi nên file chia tách gần như không nhỏ đi)
+        const pruned = pruneIfcText(new TextDecoder('utf-8').decode(result), idsToDelete);
+        return new TextEncoder().encode(pruned.text);
+    } finally {
+        rt.ifcAPI.CloseModel(tempModelID);
+    }
 };
 
 export const mergeIfcData = (buffers) => {
@@ -204,11 +259,12 @@ export const mergeIfcData = (buffers) => {
     return encoder.encode(combinedText);
 };
 
-export const downloadIfcData = (data, suffix) => {
-    const blob = new Blob([applyHeaderOverrides(data)], { type: 'application/octet-stream' });
+// source: lưu riêng một file (tên và header theo file đó); bỏ trống khi là file gộp
+export const downloadIfcData = (data, suffix, source = null) => {
+    const blob = new Blob([applyHeaderOverrides(data, source?.id)], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    const originalBase = fileName.value.replace(/\.[^/.]+$/, '');
+    const originalBase = (source?.name || fileName.value).replace(/\.[^/.]+$/, '');
     link.download = `${originalBase}${suffix}.ifc`;
     link.href = url;
     document.body.appendChild(link);

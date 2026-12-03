@@ -260,7 +260,7 @@
             <!-- Nút Lưu / Xuất IFC mới -->
             <button @click="exportModifiedIFC" :disabled="isLoading || !wasmReady || !hasUnsavedChanges"
                 class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-slate-700 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition shadow-sm"
-                :title="t('Lưu lại toàn bộ thuộc tính đã chỉnh sửa thành file IFC mới')">
+                :title="t('Lưu chỉnh sửa thành file IFC mới; mở nhiều file thì mỗi file lưu riêng (gộp dùng nút Gộp ở tab File)')">
                 <i class="ph-bold ph-floppy-disk text-base"></i>
                 <span class="hidden md:inline">{{ t('Lưu file IFC') }}</span>
                 <span v-if="editHistoryCount > 0" class="text-[11px] px-1.5 py-px rounded-full bg-emerald-950 text-emerald-200 font-bold ml-0.5">{{ editHistoryCount }}</span>
@@ -1032,7 +1032,8 @@
 
             <!-- TAB GÁN LỚP THÉP (dự án S21, file "32R...", quycach-lage.md, src/ifc/rebar-layer-run.js) -->
             <div v-if="showLayerTab" v-show="leftActiveTab === 'layers'" class="flex-1 flex flex-col overflow-hidden">
-                <div class="p-3 border-b border-slate-800 bg-slate-950/40 space-y-2">
+                <!-- Phần cố định: thiết lập, kiểu bản vẽ, tổng hợp và nút Gán; chỉ danh sách bên dưới cuộn -->
+                <div class="shrink-0 p-3 border-b border-slate-800 bg-slate-950/40 space-y-2">
                     <div>
                         <h2 class="text-xs font-bold text-slate-200 flex items-center gap-2"><i class="ph-bold ph-stack"></i> {{ t('Gán lớp thép tự động') }}</h2>
                         <p class="mt-1 text-[11px] leading-relaxed text-slate-400">{{ t('Chọn kiểu bản vẽ cho từng file rồi bấm Phân tích. Lớp tính từ hình học, đếm từ mặt ngoài vào: số chẵn là Y, số lẻ là X.') }}</p>
@@ -1046,41 +1047,44 @@
                         <i class="ph-bold" :class="layerBusy ? 'ph-spinner animate-spin' : 'ph-magnifying-glass'"></i>
                         {{ layerBusy ? t('Đang phân tích {0}%', [layerProgress]) : t('Phân tích') }}
                     </button>
-                </div>
-                <div class="flex-1 overflow-y-auto p-2 space-y-1.5">
-                    <div class="text-[11px] font-semibold text-slate-400 px-1 pt-1">{{ t('Kiểu bản vẽ') }}</div>
-                    <div v-for="source in sourceFiles" :key="source.id" class="rounded-lg border border-slate-700/80 bg-slate-800/80 p-2 text-xs space-y-1.5">
-                        <div class="truncate text-slate-200" :title="source.name">{{ source.name }}</div>
-                        <select v-model="layerFileKinds[source.id]" :disabled="layerBusy"
-                            class="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-[11px] text-slate-200 outline-none focus:border-blue-500">
-                            <option :value="undefined">{{ t('Bỏ qua file này') }}</option>
-                            <option v-for="option in layerKindOptions" :key="option.value" :value="option.value">{{ t(option.label) }}</option>
-                        </select>
+                    <div class="text-[11px] font-semibold text-slate-400 px-1">{{ t('Kiểu bản vẽ') }}</div>
+                    <div class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto">
+                        <div v-for="source in sourceFiles" :key="source.id" class="min-w-0 rounded-lg border border-slate-700/80 bg-slate-800/80 p-1.5 text-xs space-y-1">
+                            <div class="truncate text-[11px] text-slate-200" :title="source.name">{{ source.name }}</div>
+                            <select v-model="layerFileKinds[source.id]" :disabled="layerBusy" :aria-label="t('Kiểu bản vẽ') + ' ' + source.name"
+                                class="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-1.5 py-1.5 text-[11px] text-slate-200 outline-none focus:border-blue-500">
+                                <option :value="undefined">{{ t('Bỏ qua file này') }}</option>
+                                <option v-for="option in layerKindOptions" :key="option.value" :value="option.value">{{ t(option.label) }}</option>
+                            </select>
+                        </div>
                     </div>
                     <template v-if="layerResult">
-                        <div class="text-[11px] font-semibold text-slate-400 px-1 pt-2">{{ t('Kết quả ({0} đối tượng)', [layerResult.rows.length]) }}</div>
+                        <div class="text-[11px] font-semibold text-slate-400 px-1">{{ t('Kết quả ({0} đối tượng)', [layerResult.rows.length]) }}</div>
                         <div class="grid grid-cols-2 gap-1">
                             <button v-for="item in layerSummary" :key="item.tab" @click="layerLogTab = item.tab" :aria-pressed="layerLogTab === item.tab"
-                                :class="layerLogTab === item.tab ? 'border-sky-400/70 bg-sky-500/15 text-sky-100' : 'border-slate-700/80 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200'"
+                                :class="[layerLogTab === item.tab ? 'border-sky-400/70 bg-sky-500/15 text-sky-100' : 'border-slate-700/80 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200', item.tab === 'pos' ? 'col-span-2' : '']"
                                 class="flex items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-[11px]">
                                 <span class="flex items-center gap-1.5 truncate"><i class="ph-bold" :class="item.icon"></i>{{ t(item.label) }}</span>
-                                <span class="ui-count" :class="item.tab === 'unknown' && item.count ? 'ui-count-danger' : ''">{{ item.count }}</span>
+                                <span class="ui-count" :class="(item.tab === 'unknown' || item.tab === 'pos') && item.count ? 'ui-count-danger' : ''">{{ item.count }}</span>
                             </button>
                         </div>
                         <button @click="applyLayerAssignment" :disabled="layerBusy || !layerWriteCount"
                             class="w-full p-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center justify-center gap-1.5">
                             <i class="ph-bold ph-pencil-simple"></i> {{ t('Gán {0} đối tượng vào IFC', [layerWriteCount]) }}
                         </button>
-                        <div v-for="row in layerLogList.slice(0, layerLogLimit)" :key="row.key" @click="selectLayerRow(row, $event)"
-                            :class="row.meshes.length && isMeshSelected(row.meshes[0]) ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-500/60' : 'border-slate-700/80 bg-slate-800/80 hover:bg-slate-700/80'"
-                            class="cursor-pointer rounded-lg border p-2 text-[11px] space-y-0.5" :title="t('Click để chọn và zoom, Ctrl+click để thêm vào vùng chọn')">
-                            <div class="truncate text-slate-400">{{ row.file }} · #{{ row.expressID }}</div>
-                            <div class="break-all" :class="row.oldName ? 'text-slate-300' : 'text-slate-400 italic'">{{ row.oldName || t('(trống)') }}</div>
-                            <div v-if="row.status !== 'same'" class="break-all" :class="row.status === 'unknown' ? 'text-rose-300' : 'text-sky-200'">→ {{ row.newName || row.description }}</div>
-                        </div>
-                        <p v-if="layerLogList.length > layerLogLimit" class="px-1 text-[11px] text-slate-400">{{ t('Chỉ hiện {0} dòng đầu trong {1} dòng.', [layerLogLimit, layerLogList.length]) }}</p>
-                        <p v-if="!layerLogList.length" class="p-3 text-center text-[11px] text-slate-400">{{ t('Không có dòng nào.') }}</p>
                     </template>
+                </div>
+                <div v-if="layerResult" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+                    <div v-for="row in layerLogList.slice(0, layerLogLimit)" :key="row.key" @click="selectLayerRow(row, $event)"
+                        :class="row.meshes.length && isMeshSelected(row.meshes[0]) ? 'border-amber-400 bg-amber-950/40 ring-1 ring-amber-500/60' : 'border-slate-700/80 bg-slate-800/80 hover:bg-slate-700/80'"
+                        class="cursor-pointer rounded-lg border p-2 text-[11px] space-y-0.5" :title="t('Click để chọn và zoom, Ctrl+click để thêm vào vùng chọn')">
+                        <div class="truncate text-slate-400">{{ row.file }} · #{{ row.expressID }}<template v-if="row.pos"> · Pos {{ row.pos }}</template></div>
+                        <div class="break-all" :class="row.oldName ? 'text-slate-300' : 'text-slate-400 italic'">{{ row.oldName || t('(trống)') }}</div>
+                        <div v-if="row.status !== 'same'" class="break-all" :class="row.status === 'unknown' ? 'text-rose-300' : 'text-sky-200'">→ {{ row.newName || row.description }}</div>
+                        <div v-if="row.posExpect" class="text-rose-300">{{ t('Pos {0} lệch quy tắc, nên là {1}', [row.pos, row.posExpect]) }}</div>
+                    </div>
+                    <p v-if="layerLogList.length > layerLogLimit" class="px-1 text-[11px] text-slate-400">{{ t('Chỉ hiện {0} dòng đầu trong {1} dòng.', [layerLogLimit, layerLogList.length]) }}</p>
+                    <p v-if="!layerLogList.length" class="p-3 text-center text-[11px] text-slate-400">{{ t('Không có dòng nào.') }}</p>
                 </div>
             </div>
 
@@ -1222,7 +1226,30 @@
             </div>
 
             <!-- Overlay Loading Spinner -->
-            <div v-if="isLoading" class="absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+            <div v-if="isLoading && loadTimeline.length" class="absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <!-- Timeline nạp file: node xám = xong, xanh = đang làm, rỗng = chờ, đỏ = lỗi/hủy -->
+                <div class="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-2xl">
+                    <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2 mb-3"><i class="ph-bold ph-file-arrow-up text-sky-400"></i> {{ loadTimelineMeta.title }}</h3>
+                    <ol class="max-h-[60vh] overflow-y-auto pr-1">
+                        <li v-for="(node, index) in loadTimeline" :key="index" class="relative pl-6 pb-3 last:pb-0">
+                            <span v-if="index < loadTimeline.length - 1" class="absolute left-[5px] top-3 -bottom-0 w-px bg-slate-700"></span>
+                            <span class="absolute left-0 top-1 w-[11px] h-[11px] rounded-full"
+                                :class="{ 'bg-slate-500': node.state === 'done', 'bg-emerald-400 ring-4 ring-emerald-400/20 animate-pulse': node.state === 'active', 'border border-slate-600 bg-slate-900': node.state === 'pending', 'bg-rose-500': node.state === 'error' }"></span>
+                            <p v-if="node.key && node.label !== node.file && (index === 0 || loadTimeline[index - 1].key !== node.key)" class="text-[11px] text-slate-400 truncate mb-0.5" :title="node.file">{{ node.file }}</p>
+                            <p class="text-xs truncate" :title="node.label"
+                                :class="{ 'text-slate-400': node.state === 'done', 'text-white font-semibold': node.state === 'active', 'text-slate-500': node.state === 'pending', 'text-rose-300': node.state === 'error' }">{{ node.label }}</p>
+                            <p v-if="node.detail" class="text-[11px] text-slate-400 truncate" :title="node.detail">{{ node.detail }}</p>
+                            <div v-if="node.state === 'active' && node.progress != null" class="mt-1 h-1 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full bg-emerald-400 transition-[width]" :style="{ width: `${Math.round(node.progress * 100)}%` }"></div>
+                            </div>
+                        </li>
+                    </ol>
+                    <div v-if="loadTimelineMeta.cancellable" class="flex justify-end mt-3">
+                        <button type="button" @click="cancelIfcLoading" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs">{{ t('Hủy nạp') }}</button>
+                    </div>
+                </div>
+            </div>
+            <div v-else-if="isLoading" class="absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4">
                 <div class="w-14 h-14 border-4 border-slate-700 border-t-amber-500 rounded-full animate-spin mb-4"></div>
                 <p class="text-base font-semibold text-white">{{ loadingText }}</p>
                 <p class="text-xs text-slate-400 mt-1">{{ t('Đang tối ưu dựng hình & cấu trúc dữ liệu...') }}</p>

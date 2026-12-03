@@ -372,9 +372,9 @@ const stepString = (text) => `'${encodeStepString(text ?? '')}'`;
 const stepList = (text) => `(${splitLines(text ?? '').map(stepString).join(',')})`;
 
 // Thay FILE_NAME / FILE_DESCRIPTION trong phần HEADER bằng giá trị đã sửa của file đầu tiên
-export const applyHeaderOverrides = (data) => {
-    const firstSource = sourceFiles.value[0];
-    const override = firstSource ? projectHeaderOverrides[firstSource.id] : null;
+// sourceId: file được lưu riêng; bỏ trống (file gộp) thì lấy header của file đầu
+export const applyHeaderOverrides = (data, sourceId = sourceFiles.value[0]?.id) => {
+    const override = sourceId != null ? projectHeaderOverrides[sourceId] : null;
     if (!override) return data;
     const text = new TextDecoder('utf-8').decode(data);
     const dataStart = text.search(/\n\s*DATA\s*;/i);

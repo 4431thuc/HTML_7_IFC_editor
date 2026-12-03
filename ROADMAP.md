@@ -52,7 +52,7 @@ Danh sách việc cần làm rút ra từ buổi rà soát code. Đánh dấu `[
 - [ ] **Panel thuộc tính**: ô tìm thuộc tính, ghim thuộc tính hay dùng, copy giá trị; chọn nhiều cấu kiện thì hiện "giá trị chung / *nhiều giá trị*".
 - [ ] **Bảng dữ liệu dock ở đáy** (thu gọn được) cho bar schedule, kết quả clash, kết quả kiểm tra; click dòng thì zoom tới cấu kiện.
 - [ ] **Phím tắt mới**: `H` ẩn, `I` cô lập, `Shift+H` hiện tất cả, `F` zoom tới vùng chọn, ~~`Ctrl+Z/Y`~~ (đã có), `?` mở bảng phím tắt.
-- [ ] **Tiến trình**: thanh % và nút Hủy khi nạp file lớn hoặc chạy clash.
+- [x] **Tiến trình**: thanh % và nút Hủy khi nạp file lớn (timeline từng công đoạn theo file) hoặc chạy clash.
 
 ---
 

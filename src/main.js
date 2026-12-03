@@ -8,7 +8,7 @@ import { canRedo, canUndo, redo, redoLabel, undo, undoLabel } from './core/histo
 import { lang, t, toggleLanguage } from './i18n/index.js';
 import { exportCombineIFC, exportModifiedIFC, exportVisibleIFC } from './ifc/export.js';
 import { clashTypeOptions, filteredGroups, queueSelectedForRemoval, restoreRemovedItem, setAllActiveGroupsVisibility, toggleSelectedVisibility, toggleSingleGroupVisibility } from './ifc/groups.js';
-import { answerDuplicateFilePrompt, handleAddIfcFiles, handleFileUpload, handleIfcDragEnter, handleIfcDragLeave, handleIfcDragOver, handleIfcDrop, removeSourceFile, toggleSourceVisibility } from './ifc/loader.js';
+import { answerDuplicateFilePrompt, cancelIfcLoading, handleAddIfcFiles, handleFileUpload, handleIfcDragEnter, handleIfcDragLeave, handleIfcDragOver, handleIfcDrop, removeSourceFile, toggleSourceVisibility } from './ifc/loader.js';
 import { applyTransport, deleteTransportProfile, exportTransportProfiles, importTransportProfiles, loadTransportProfiles, openTransportProfileDialog, saveTransportProfile, undoTransport, useTransportProfile } from './ifc/transport.js';
 import { cropToSelectedObjects, resetCropBoxToModel, toggleCropBox, toggleOutsideCropEdges } from './scene/cropbox.js';
 import { applyXRayMaterialEffect, recalculateAllNormals, toggleEdges, toggleFilterFaultyBars, toggleFlatShading, toggleGrid, toggleRebarOnly, toggleWireframe, toggleXRayMode } from './scene/display.js';
@@ -16,7 +16,7 @@ import { redrawSampleInfoLabel } from './scene/sample-model.js';
 import { fitCameraToModel, fitCameraToTarget, initThreeJS, initWebIFC, onWindowResize, setBackgroundTheme, setLightAngle, setViewDirection, toggleCameraProjection, updateLighting } from './scene/scene.js';
 import { handleKeyDown, handleKeyUp, onPointerLeave } from './selection/input.js';
 import { clearSelection, isMeshManuallyHidden, isMeshPendingRemoval, isMeshSelected, onGroupMouseEnter, onGroupMouseLeave, onItemClick, onItemDblClick, onItemMouseEnter, onItemMouseLeave, selectGroupMeshes, zoomToGroup } from './selection/selection.js';
-import { duplicateFilePrompt, currentProjectInfo, projectInfoDirty, projectInfoSourceId, allGroups, axisGizmoXLabel, axisGizmoXLine, axisGizmoXPoint, axisGizmoYLabel, axisGizmoYLine, axisGizmoYPoint, axisGizmoZLabel, axisGizmoZLine, axisGizmoZPoint, canvasContainer, clashBusy, clashCount, clashError, clashItems, clashModeActive, clashProgress, clashToleranceMm, clashTypeA, clashTypeB, clashVolume, contextMenu, deletedItems, dimItems, dimModeActive, deletedObjectCount, dontShowIntroAgain, editHistoryCount, editableAttributes, faultyCount, fileName, filterFaultyBars, groupCriterion, groupListContainer, groupSearchQuery, hasAttributeChanges, hasLoadedIfc, hasUnsavedChanges, hiddenObjectCount, hoveredType, introPanelContent, introPanelStorageKey, isBoxSelecting, isCropBoxActive, isEditingAttributes, isFlatShading, isIfcDragOver, isLightBackground, isLoading, isOrthographic, isRebarOnly, isSampleModel, isWireframe, isXRayMode, leftActiveTab, leftPanelWidth, lightExposure, lightPreset, loadingText, modelOpacityPercent, openFileCount, rightPanelWidth, rt, selectedClashId, selectedDimId, selectedMeshes, statusIndicator, selectedObject, selectionOutlineMaterial, selectionOutlines, showClashPairObjects, showEdges, showGrid, showIntroPanel, showLeftPanel, showOutsideCropEdges, showRightPanel, showTransportProfileModal, sourceFiles, stats, toastMessage, toastTitle, toastType, transportHistory, transportInnerTab, transportInputs, transportProfileName, transportProfileNameInput, transportProfiles, wasmReady, xrayOpacity } from './state/state.js';
+import { duplicateFilePrompt, currentProjectInfo, projectInfoDirty, projectInfoSourceId, allGroups, axisGizmoXLabel, axisGizmoXLine, axisGizmoXPoint, axisGizmoYLabel, axisGizmoYLine, axisGizmoYPoint, axisGizmoZLabel, axisGizmoZLine, axisGizmoZPoint, canvasContainer, clashBusy, clashCount, clashError, clashItems, clashModeActive, clashProgress, clashToleranceMm, clashTypeA, clashTypeB, clashVolume, contextMenu, deletedItems, dimItems, dimModeActive, deletedObjectCount, dontShowIntroAgain, editHistoryCount, editableAttributes, faultyCount, fileName, filterFaultyBars, groupCriterion, groupListContainer, groupSearchQuery, hasAttributeChanges, hasLoadedIfc, hasUnsavedChanges, hiddenObjectCount, hoveredType, introPanelContent, introPanelStorageKey, isBoxSelecting, isCropBoxActive, isEditingAttributes, isFlatShading, isIfcDragOver, isLightBackground, isLoading, isOrthographic, isRebarOnly, isSampleModel, isWireframe, isXRayMode, leftActiveTab, leftPanelWidth, lightExposure, lightPreset, loadTimeline, loadTimelineMeta, loadingText, modelOpacityPercent, openFileCount, rightPanelWidth, rt, selectedClashId, selectedDimId, selectedMeshes, statusIndicator, selectedObject, selectionOutlineMaterial, selectionOutlines, showClashPairObjects, showEdges, showGrid, showIntroPanel, showLeftPanel, showOutsideCropEdges, showRightPanel, showTransportProfileModal, sourceFiles, stats, toastMessage, toastTitle, toastType, transportHistory, transportInnerTab, transportInputs, transportProfileName, transportProfileNameInput, transportProfiles, wasmReady, xrayOpacity } from './state/state.js';
 import { hoverViewDir, viewCubeEl } from './state/state.js';
 import { APP_VERSION, SHOW_BAR_SCHEDULE_TAB, VIEW_CUBE_FACES } from './state/constants.js';
 import { clashCancelPrompt, clashConnectorCount, clashDuplicateCount, clashHideOtherRebar, clashResultsReady, clashSkippedConnectionPairs } from './state/state.js';
@@ -39,7 +39,7 @@ import { groupColorScheme, groupTabMenu, modelEdgeAngleDeg, snapEdgeAngleDeg } f
 import { applyModelEdgeAngle } from './scene/display.js';
 import { applySnapEdgeAngle } from './dimension/dimension.js';
 import { layerBusy, layerFileKinds, layerLogTab, layerOverwrite, layerProgress, layerResult, showLayerTab } from './state/state.js';
-import { applyLayerAssignment, layerKindOptions, layerLogLimit, layerLogList, layerSummary, layerWriteCount, runLayerAnalysis, selectLayerRow } from './ifc/rebar-layer-run.js';
+import { applyLayerAssignment, autoDetectLayerKinds, layerKindOptions, layerLogLimit, layerLogList, layerSummary, layerWriteCount, runLayerAnalysis, selectLayerRow } from './ifc/rebar-layer-run.js';
 
 // Kích hoạt raycast/bounds tree tăng tốc bằng three-mesh-bvh
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -55,7 +55,11 @@ createApp({
             if (tab === 'schedule' && stale) scheduleBarScheduleRefresh();
         });
         // Gán lớp: mở/đóng file thì kết quả cũ trỏ tới mesh không còn, bỏ đi
-        watch(() => sourceFiles.value.length, () => { layerResult.value = null; });
+        // và tự đoán kiểu bản vẽ cho file mới mở (dự án S21)
+        watch(() => sourceFiles.value.length, () => {
+            layerResult.value = null;
+            if (showLayerTab.value) nextTick(autoDetectLayerKinds);
+        });
 
         // --- LIFECYCLE HOOKS ---
         onMounted(async () => {
@@ -121,6 +125,9 @@ createApp({
             statusIndicator,
             isLoading,
             loadingText,
+            loadTimeline,
+            loadTimelineMeta,
+            cancelIfcLoading,
             toastMessage,
             toastTitle,
             toastType,

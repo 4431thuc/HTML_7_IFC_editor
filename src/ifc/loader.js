@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import * as WebIFC from 'web-ifc';
 import { clearClashResults } from '../clash/clash.js';
 import { clearAllDimensions, syncDimensionsToModelFrame } from '../dimension/dimension.js';
 import { countLogicalObjects, createMeshKey, getMeshKey, getPsetCacheKey } from '../core/helpers.js';
@@ -11,7 +12,7 @@ import { getRebarColorByDiameter } from '../scene/sample-model.js';
 import { fitCameraToModel } from '../scene/scene.js';
 import { clearSelection, updateSelectionDimmingEffect } from '../selection/selection.js';
 import { ENTITY_DEFAULT_COLORS, REBAR_ENTITY_TYPES, parseDiameterMm } from '../state/constants.js';
-import { duplicateFilePrompt, groupColorScheme, clashResultsReady, allGroups, batchGroup, clippingPlanes, deletedItems, edgesGroup, exportListVersion, faultyCount, fileName, hasLoadedIfc, hoveredType, isCropBoxActive, isEditingAttributes, isIfcDragOver, isLoading, isSampleModel, isWireframe, loadingText, manuallyHiddenExpressIDs, materialCache, overlayGroup, pendingDeletedExpressIDs, psetCache, rt, selectedMeshes, selectedObject, showEdges, sourceFiles, stats, toastMessage } from '../state/state.js';
+import { duplicateFilePrompt, groupColorScheme, clashResultsReady, allGroups, batchGroup, clippingPlanes, deletedItems, edgesGroup, exportListVersion, faultyCount, fileName, hasLoadedIfc, hoveredType, isCropBoxActive, isEditingAttributes, isIfcDragOver, isLoading, isSampleModel, isWireframe, loadTimeline, loadTimelineMeta, manuallyHiddenExpressIDs, materialCache, overlayGroup, pendingDeletedExpressIDs, psetCache, rt, selectedMeshes, selectedObject, showEdges, sourceFiles, stats, toastMessage } from '../state/state.js';
 import { applyModelOpacityToMaterial, showToast } from '../ui/panels.js';
 import { showPropertiesForMesh } from '../ui/properties.js';
 import { removeProjectInfo, showProjectInfoForSource } from './project-info.js';
@@ -23,13 +24,13 @@ import { t } from '../i18n/index.js';
 export const handleFileUpload = async (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
-    for (let index = 0; index < files.length; index++) await loadIfcFile(files[index], index === 0);
+    await loadIfcFiles(files, index => index === 0);
 };
 
 export const handleAddIfcFiles = async (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
-    for (const file of files) await loadIfcFile(file, false);
+    await loadIfcFiles(files, () => false);
 };
 
 export const handleIfcDragEnter = (event) => {
@@ -50,11 +51,53 @@ export const handleIfcDrop = async (event) => {
     if (files.length === 0) return;
     const ifcFiles = files.filter(file => file.name.toLowerCase().endsWith('.ifc'));
     if (ifcFiles.length !== files.length) showToast(t('Bỏ qua tệp không hợp lệ'), t('Chỉ nhận tệp có định dạng .ifc.'));
-    for (let index = 0; index < ifcFiles.length; index++) {
-        const replaceCurrent = index === 0 && isSampleModel.value;
-        await loadIfcFile(ifcFiles[index], replaceCurrent);
+    const replaceSample = isSampleModel.value;
+    await loadIfcFiles(ifcFiles, index => index === 0 && replaceSample);
+};
+
+// Timeline (overlay giữa view) dùng cho nạp / lưu / gộp: mỗi node là một công đoạn của một file, file xong thu
+// lại thành một node tóm tắt, các file còn trong hàng đợi là node chờ. Chỉ sống trong một lượt thao tác.
+export const queueTimeline = (title, names, waitingText, cancellable = false) => {
+    loadTimelineMeta.value = { title, cancellable };
+    loadTimeline.value = names.map(name => ({ key: '', file: name, label: name, state: 'pending', detail: waitingText, progress: null }));
+};
+
+const loadIfcFiles = async (files, replaceAt) => {
+    rt.loadCancel = false;
+    queueTimeline(t('Đang nạp IFC'), files.map(file => file.name), t('Chờ nạp'), true);
+    try {
+        for (let index = 0; index < files.length && !rt.loadCancel; index++) await loadIfcFile(files[index], replaceAt(index));
+    } finally {
+        loadTimeline.value = [];
     }
 };
+
+export const cancelIfcLoading = () => { rt.loadCancel = true; };
+
+export const takePendingNode = (name) => {
+    const index = loadTimeline.value.findIndex(node => node.state === 'pending' && node.file === name);
+    if (index >= 0) loadTimeline.value.splice(index, 1);
+};
+
+// Node mới chen trước các file đang chờ; trả về proxy để cập nhật detail/progress
+export const startLoadStep = (key, name, label) => {
+    const timeline = loadTimeline.value;
+    timeline.forEach(node => { if (node.key === key && node.state === 'active') node.state = 'done'; });
+    let index = timeline.findIndex(node => node.state === 'pending');
+    if (index < 0) index = timeline.length;
+    timeline.splice(index, 0, { key, file: name, label, state: 'active', detail: '', progress: null });
+    return timeline[index];
+};
+
+export const finishLoadSteps = (key, name, state, detail) => {
+    const timeline = loadTimeline.value;
+    const index = timeline.findIndex(node => node.key === key);
+    if (index < 0) return;
+    const count = timeline.filter(node => node.key === key).length;
+    timeline.splice(index, count, { key, file: name, label: name, state, detail, progress: null });
+};
+
+export const yieldToUi = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Hỏi người dùng có mở tiếp không khi file thêm vào trùng tên với file đang mở / đang trong danh sách gộp
 const confirmDuplicateFile = (name) => new Promise(resolve => {
@@ -74,19 +117,32 @@ export const loadIfcFile = async (file, replaceCurrent) => {
     if (!replaceCurrent) {
         const lowerName = file.name.toLowerCase();
         if (sourceFiles.value.some(source => source.name.toLowerCase() === lowerName)) {
-            if (!await confirmDuplicateFile(file.name)) return false;
+            if (!await confirmDuplicateFile(file.name)) {
+                takePendingNode(file.name);
+                return false;
+            }
         }
     }
 
-    toastMessage.value = '';
-    isLoading.value = true;
-    loadingText.value = t('Đang đọc "{0}"...', [file.name]);
-    if (replaceCurrent || !fileName.value) fileName.value = file.name;
-    await new Promise(resolve => setTimeout(resolve, 60));
-
+    takePendingNode(file.name);
     let openedModelID = null;
     let sourceId = `ifc-${++rt.sourceFileSequence}`;
+    const step = (label) => startLoadStep(sourceId, file.name, label);
+    const checkCancel = () => {
+        if (!rt.loadCancel) return;
+        const error = new Error(t('Đã hủy nạp "{0}".', [file.name]));
+        error.cancelled = true;
+        throw error;
+    };
+
+    toastMessage.value = '';
+    isLoading.value = true;
+    step(t('Đọc file'));
+    await yieldToUi(60);
+
     try {
+        checkCancel();
+        if (replaceCurrent || !fileName.value) fileName.value = file.name;
         if (replaceCurrent) {
             const modelIDs = new Set(sourceFiles.value.map(source => source.modelID));
             if (rt.currentModelID !== null) modelIDs.add(rt.currentModelID);
@@ -104,8 +160,9 @@ export const loadIfcFile = async (file, replaceCurrent) => {
         const schemaHeader = new TextDecoder('utf-8').decode(uint8Array.subarray(0, Math.min(uint8Array.length, 8192)));
         const schemaMatch = /FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'/i.exec(schemaHeader);
         const schemaName = schemaMatch ? schemaMatch[1] : t('Không xác định');
-        loadingText.value = t('Cấu hình tham số hình học cốt thép...');
-        await new Promise(resolve => setTimeout(resolve, 40));
+        step(t('Mở model IFC')).detail = `${schemaName} · ${(file.size / 1048576).toFixed(1)} MB`;
+        await yieldToUi(40);
+        checkCancel();
 
         const modelSettings = {
             COORDINATE_TO_ORIGIN: false,
@@ -119,12 +176,23 @@ export const loadIfcFile = async (file, replaceCurrent) => {
         if (rt.currentModelID === null) rt.currentModelID = openedModelID;
         const unitMeters = getIfcLengthUnitInMeters(openedModelID);
 
-        loadingText.value = t('Lập chỉ mục quan hệ thuộc tính Psets...');
-        await new Promise(resolve => setTimeout(resolve, 30));
+        step(t('Lập chỉ mục Psets'));
+        await yieldToUi(30);
+        checkCancel();
         indexAllPropertySets(openedModelID, sourceId);
 
-        loadingText.value = t('Đang nạp hình học từ "{0}"...', [file.name]);
-        await new Promise(resolve => setTimeout(resolve, 30));
+        // Hình học nạp theo lô cấu kiện (StreamMeshes) thay cho StreamAllMeshes để nhả UI: có % và nút Hủy.
+        // Danh sách = mọi IfcProduct trừ lỗ mở/không gian, đúng tập StreamAllMeshes duyệt (đã so trên file A5).
+        const geometryStep = step(t('Dựng hình học'));
+        await yieldToUi(30);
+        checkCancel();
+        const skipTypes = new Set([WebIFC.IFCOPENINGELEMENT, WebIFC.IFCSPACE, WebIFC.IFCOPENINGSTANDARDCASE]);
+        const productIDs = rt.ifcAPI.GetLineIDsWithType(openedModelID, WebIFC.IFCPRODUCT, true);
+        const elementIDs = [];
+        for (let i = 0; i < productIDs.size(); i++) {
+            const id = productIDs.get(i);
+            if (!skipTypes.has(rt.ifcAPI.GetLineType(openedModelID, id))) elementIDs.push(id);
+        }
 
         let meshCount = 0;
         const loadedObjectKeys = new Set();
@@ -133,7 +201,7 @@ export const loadIfcFile = async (file, replaceCurrent) => {
         const schemaCounts = new Map();
         const sourceMeshes = [];
 
-        rt.ifcAPI.StreamAllMeshes(openedModelID, (flatMesh) => {
+        const handleFlatMesh = (flatMesh) => {
             const expressID = flatMesh.expressID;
             const placedGeometries = flatMesh.geometries;
             let typeName = 'IFCELEMENT';
@@ -208,15 +276,29 @@ export const loadIfcFile = async (file, replaceCurrent) => {
                     }
                 }
             }
-        });
+        };
+        let lastYield = performance.now();
+        for (let i = 0; i < elementIDs.length; i += 200) {
+            rt.ifcAPI.StreamMeshes(openedModelID, elementIDs.slice(i, i + 200), handleFlatMesh);
+            if (performance.now() - lastYield < 60) continue;
+            const done = Math.min(i + 200, elementIDs.length);
+            geometryStep.progress = done / elementIDs.length;
+            geometryStep.detail = t('{0} / {1} cấu kiện', [done, elementIDs.length]);
+            await yieldToUi();
+            checkCancel();
+            lastYield = performance.now();
+        }
+        geometryStep.progress = 1;
+        geometryStep.detail = t('{0} hình học, {1} cốt thép', [meshCount, rebarCount]);
 
         if (meshCount === 0) throw new Error(t('Không tìm thấy hình học 3D trong file "{0}".', [file.name]));
 
         // Liên kết thép (coupler, đầu ren, TTP...): nhận dạng hình học, rồi gỡ bản xuất trùng (Allplan xuất mỗi
         // liên kết hai lần, trùng khít). Bản sao không có mặt trong scene nên mọi view / danh sách / tab chỉ còn
         // một; expressID của bản sao ghi ở userData.duplicateExpressIDs của bản giữ lại để xuất IFC xử lý theo.
-        loadingText.value = t('Nhận diện liên kết thép (coupler, đầu ren)...');
-        await new Promise(resolve => setTimeout(resolve, 20));
+        step(t('Nhận diện liên kết thép'));
+        await yieldToUi(20);
+        checkCancel();
         tagConnectorShapes(sourceMeshes);
         let duplicateConnectorCount = 0;
         findDuplicateConnectors(sourceMeshes).forEach(group => {
@@ -238,6 +320,9 @@ export const loadIfcFile = async (file, replaceCurrent) => {
             });
         });
         rebuildBatches();
+        step(t('Dựng scene, nhóm & camera'));
+        await yieldToUi(20);
+        checkCancel();
 
         sourceFiles.value.push({
             id: sourceId,
@@ -273,9 +358,10 @@ export const loadIfcFile = async (file, replaceCurrent) => {
         showToast(t('Tải thành công'), duplicateConnectorCount > 0
             ? `${loadedMessage} ${t('Đã gộp {0} liên kết thép bị xuất trùng (chỉ hiện một).', [duplicateConnectorCount])}`
             : loadedMessage, 'success');
+        finishLoadSteps(sourceId, file.name, 'done', t('{0} cấu kiện ({1} cốt thép)', [loadedObjectKeys.size, rebarCount]));
         return true;
     } catch (error) {
-        console.error(`Lỗi phân tích IFC "${file.name}":`, error);
+        if (!error.cancelled) console.error(`Lỗi phân tích IFC "${file.name}":`, error);
         rt.modelGroup.children.slice().forEach(mesh => {
             if (!mesh.isMesh || mesh.userData.sourceId !== sourceId) return;
             const edge = edgesGroup.children.find(line => line.userData.parentMesh === mesh);
@@ -295,7 +381,9 @@ export const loadIfcFile = async (file, replaceCurrent) => {
             catch (closeError) { console.warn('Không thể đóng model IFC lỗi:', closeError); }
         }
         if (rt.currentModelID === openedModelID) rt.currentModelID = sourceFiles.value[0]?.modelID ?? null;
-        showToast(t('Lỗi mở tệp'), error.message || t('Tệp "{0}" không hợp lệ.', [file.name]));
+        if (error.cancelled) showToast(t('Đã hủy'), error.message);
+        else showToast(t('Lỗi mở tệp'), error.message || t('Tệp "{0}" không hợp lệ.', [file.name]));
+        finishLoadSteps(sourceId, file.name, 'error', error.message);
         return false;
     } finally {
         isLoading.value = false;

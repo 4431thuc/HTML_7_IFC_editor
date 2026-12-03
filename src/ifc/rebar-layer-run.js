@@ -8,7 +8,7 @@ import { layerBusy, layerFileKinds, layerLogTab, layerOverwrite, layerProgress, 
 import { showPropertiesForMesh } from '../ui/properties.js';
 import { showToast } from '../ui/panels.js';
 import { t } from '../i18n/index.js';
-import { analyzeBar, assignLayers, isDefaultName } from './rebar-layers.js';
+import { analyzeBar, assignLayers, guessDrawingKinds, isDefaultName } from './rebar-layers.js';
 
 const KINDS = { IFCREINFORCINGBAR: 'bar', IFCREINFORCINGMESH: 'mesh', IFCBUILDINGELEMENTPROXY: 'proxy' };
 const kindOf = (ud) => KINDS[String(ud.schemaType || ud.type || '').toUpperCase()] || null;
@@ -27,12 +27,41 @@ const meshPoints = (mesh) => {
     return pts;
 };
 
-// Name gốc trong IFC (userData.name đã thay tên trống bằng "Cấu kiện #id")
-const ifcName = (ud) => {
-    try { return rt.ifcAPI.GetLine(ud.sourceModelID, ud.expressID, false)?.Name?.value ?? ''; } catch { return ud.name || ''; }
+// Name gốc trong IFC (userData.name đã thay tên trống bằng "Cấu kiện #id") và đường kính danh nghĩa của thanh (m)
+const ifcLine = (ud) => {
+    try {
+        const line = rt.ifcAPI.GetLine(ud.sourceModelID, ud.expressID, false);
+        return { name: line?.Name?.value ?? '', d: line?.NominalDiameter?.value };
+    } catch { return { name: ud.name || '' }; }
 };
 
 const nextSlice = () => new Promise(resolve => setTimeout(resolve));
+
+// Hộp bao world của mesh theo trục IFC (Z = trục y của scene), từ 8 góc boundingBox: đủ để đoán kiểu bản vẽ, không duyệt đỉnh
+const ifcBox = (mesh) => {
+    const g = mesh.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    mesh.updateWorldMatrix(true, false);
+    const { min, max } = g.boundingBox, e = mesh.matrixWorld.elements, b = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
+    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+        const w = [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]];
+        for (let i = 0; i < 3; i++) { b[2 * i] = Math.min(b[2 * i], w[i]); b[2 * i + 1] = Math.max(b[2 * i + 1], w[i]); }
+    }
+    return { dz: b[3] - b[2], h: Math.hypot(b[1] - b[0], b[5] - b[4]), zmid: (b[2] + b[3]) / 2, zmin: b[2] };
+};
+
+// Tự điền kiểu bản vẽ cho file chưa chọn (đoán theo hình học các thanh), không ghi đè lựa chọn của người dùng
+export const autoDetectLayerKinds = () => {
+    const ids = sourceFiles.value.map(f => f.id);
+    if (!ids.some(id => layerFileKinds[id] === undefined)) return;
+    const bars = new Map(ids.map(id => [id, []]));
+    rt.modelGroup.children.forEach(mesh => {
+        const ud = mesh.userData;
+        if (mesh.isMesh && kindOf(ud) === 'bar' && bars.has(ud.sourceId)) bars.get(ud.sourceId).push({ ...ifcBox(mesh), name: ud.name });
+    });
+    const guess = guessDrawingKinds([...bars].map(([id, list]) => ({ id, bars: list })));
+    ids.forEach(id => { if (layerFileKinds[id] === undefined && guess[id]) layerFileKinds[id] = guess[id]; });
+};
 
 export const layerKindOptions = [
     { value: 'unten', label: 'Lớp dưới' },
@@ -59,9 +88,9 @@ export const runLayerAnalysis = async () => {
         for (let i = 0; i < meshes.length; i++) {
             const mesh = meshes[i], ud = mesh.userData, kind = kindOf(ud);
             const key = `${ud.sourceId}:${ud.expressID}`;
-            if (!names.has(key)) { names.set(key, ifcName(ud)); meshesOf.set(key, []); }
+            if (!names.has(key)) { names.set(key, ifcLine(ud)); meshesOf.set(key, []); }
             meshesOf.get(key).push(mesh);
-            items.push({ key: mesh.uuid, sourceId: ud.sourceId, expressID: ud.expressID, kind, name: names.get(key),
+            items.push({ key: mesh.uuid, sourceId: ud.sourceId, expressID: ud.expressID, kind, name: names.get(key).name, d: names.get(key).d, pos: ud.tag,
                 f: kind === 'mesh' ? null : analyzeBar(meshPoints(mesh)) });
             if (performance.now() - sliceStart > 8) {
                 layerProgress.value = Math.round(i * 90 / meshes.length);
@@ -92,7 +121,8 @@ export const layerLogLimit = 300;
 const willWrite = (r) => r.status === 'set' || r.status === 'over' && layerOverwrite.value;
 export const layerLogList = computed(() => {
     const rows = layerResult.value?.rows || [];
-    return rows.filter(layerLogTab.value === 'set' ? willWrite : r => r.status === layerLogTab.value);
+    const tab = layerLogTab.value;
+    return rows.filter(tab === 'set' ? willWrite : tab === 'pos' ? r => r.posExpect : r => r.status === tab);
 });
 export const layerSummary = computed(() => {
     const rows = layerResult.value?.rows || [], c = layerResult.value?.counts || {};
@@ -100,7 +130,8 @@ export const layerSummary = computed(() => {
         { tab: 'set', label: 'Sẽ gán', icon: 'ph-pencil-simple', count: rows.filter(willWrite).length },
         { tab: 'over', label: 'Ghi đè sai', icon: 'ph-warning', count: c.over || 0 },
         { tab: 'unknown', label: 'Không xác định', icon: 'ph-question', count: c.unknown || 0 },
-        { tab: 'same', label: 'Giữ nguyên', icon: 'ph-check', count: c.same || 0 }
+        { tab: 'same', label: 'Giữ nguyên', icon: 'ph-check', count: c.same || 0 },
+        { tab: 'pos', label: 'Lệch Pos', icon: 'ph-hash', count: rows.filter(r => r.posExpect).length }
     ];
 });
 

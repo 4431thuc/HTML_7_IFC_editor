@@ -1,27 +1,32 @@
-## 02.12.2026 - V1.5.0
-- Gán lớp thép: tính lớp vùng bậc cao độ (thép bẻ xiên) theo chồng thanh dọc pháp tuyến mặt dốc, neo số theo điểm tiếp xúc với lớp phẳng; C-West C1 BW03 hết thanh "Bereich mit Höhensprung".
-- Gán lớp thép: nhận thêm thép U dạng cũ tên "C60", "C65", "C100" (gán "zwischen Lagen a.-b.L"); vùng bậc: các đoạn cùng phương nối đầu đường tim (≤ 5 mm) hoặc cùng thực thể thành một chuỗi, lấy lớp theo cây bẻ có thân xiên móc vào lớp (C-West: 1222 → 1221 → 1224 lớp 18; 1226 → 1221 → 1229 lớp 22).
-- Gán lớp thép: thanh phương X trên mặt dốc lấy lớp theo các lớp Y đã chốt (tì lớp Y n từ phía trong là n+1, phía ngoài là n-1); thanh phẳng chạm cây xiên hoặc cây bẻ thân xiên đều tính là thanh mặt dốc. C-West: 63/63 thanh X nằm đúng giữa hai lớp Y.
-- Gán lớp thép: thép hình C/U nhận theo hình học (proxy dài nằm ngang, cao 30-120 mm) kể cả khi Allplan đặt tên thép (C-West BW03 #308447, #310431), ghi `zwischen Lagen a.-b.L`; lớp a, b lấy theo thanh thật sự tì vào mặt trên/dưới (đúng cả ở mặt dốc, kê dưới `oberste Lage` thì lớp trên = lớp dưới - 2), không có mới lấy theo cao độ Z.
-- Gán lớp thép: thanh bẻ (L/C) tên trống có đầu bẻ móc vào lớp được gán `Rundstahlbew` theo lớp của đoạn bẻ (C-West BW03 Pos 1209-1211, 1238), như thanh phẳng tên trống.
-- Gán lớp thép (Platte B1): thép chính bẻ theo bậc (đoạn ngang ≥ 1,5 m rồi bẻ xiên) được dùng để lập bảng lớp theo đoạn ngang, đoạn xiên làm mặt dốc để đánh số thanh X trên dốc; tên `Rundstahlbew.oberste Lage, …` được giữ nguyên như `oberste Lage`.
-- Nút Mở IFC chọn được nhiều file một lần: file đầu thay mô hình hiện tại, các file còn lại mở chung.
-- Gán lớp thép (bước 2): tab "Gán lớp" trong nhóm Kiểm tra, chỉ hiện khi mở file "32R..." (dự án S21): chọn kiểu bản vẽ từng file, công tắc ghi đè, Phân tích theo lát thời gian, danh sách kết quả ngay trong tab (Sẽ gán / Ghi đè sai / Không xác định / Giữ nguyên), click dòng để chọn và zoom trên 3D. Module tự nhận hệ trục bản (lớp 0 là Y).
-- Gán lớp thép: thanh phẳng không trùng cao độ lớp nào nhưng nằm giữa hai lớp vuông góc n-1 và n+1 được nhận là lớp n (Pos 511 ở BW33); thanh tì sát một lớp vuông góc n nhận lớp n+1 (phía trong) hoặc n-1 (phía ngoài) (Pos 1509 ở C-West BW02, lớp 32 vùng dày); thanh phẳng Schub giữ tiền tố Schub.
-- Gán lớp thép (bước 3): nút "Gán N đối tượng vào IFC" ghi Name mới và Description "Lage unbekannt - ..." cho thanh không xác định, một mục hoàn tác (Ctrl+Z/Y), bật nút lưu IFC.
-- Gán lớp thép (bước 1): thêm module src/ifc/rebar-layers.js (tính lớp, phương, thép U, con kê, M.-E., thép chờ, proxy theo thanh chủ, đồng bộ tên gán tay) và scripts/check-rebar-layers.mjs; chưa có giao diện.
-- Logo: xuất bản SVG tĩnh public/app-logo.svg (cùng hình với component <app-logo>), dùng được ngoài app.
-- Tài liệu: thêm quycach-lage.md, tổng hợp quy cách nhận diện số lớp thép, Pos và thép U từ 4 bản vẽ detail (bản nháp; đã cập nhật theo giải đáp: M.-E., chiều cao U, số lớp theo dải cao độ, thép lưới N94; thêm mục format Name khảo sát từ 4 file IFC mẫu; viết lại gọn thành tài liệu đầy đủ: quy luật lớp, Pos, U, lưới N94, bản rand, format Name đích, giao diện tab gán lớp tự động, nhận diện loại thép bằng hình học; thêm mục 12 kết quả phân tích IFC BW31-BW34 và PDF: hệ trục bản xoay ≈ 24,5°, bảng Z các lớp, M.-E. = lớp kế tiếp, quy tắc thép chờ; thêm mục 12.6 trường hợp C-West C1 có vùng bậc cao độ và thanh xiên, chốt thép chờ chỉ ghi Anschlussbewehrung, M.-E. là lớp 17; thêm mục 7.1/7.2: thép đứng ghi lớp theo đầu bẻ ngang, bản rand là BW33, thép rand vẽ cả trong BW31; thêm mục 13: kiểm chứng logic hình dạng thanh, xử lý theo thực thể, dung sai đoạn bẻ, yêu cầu hiệu năng; chốt khuôn Name hai lớp, thanh đứng nối coupler không ghi lớp, tab chỉ hiện với file tên bắt đầu 32R/dự án S21; thống nhất phần phương mọi loại là " - X-Richtung", thanh nối coupler chỉ ghi tiền tố loại; chốt combobox có "Cả trên và dưới", khuôn Name hai lớp theo loại, Auskreuzungsbewehrung chỉ cần tự nhận diện; thêm mục 14: proxy lấy Name của thanh chủ, tên gán tay học bằng hình học để đồng bộ, TTS/N mm bắt buộc đổi, con kê lấy lớp kế hai đầu và ghi đè số cũ, lưới N94).
-- ROADMAP: mở rộng mục tour hướng dẫn ban đầu (chọn người mới bắt đầu / hướng dẫn từng chức năng / bỏ qua hết).
+## 03.12.2026 - V1.5.0
+- Gán lớp thép tự động cho S21 (file "32R..."): tab "Gán lớp", ghi IFC có Ctrl+Z.
+- Gán lớp: tự đoán kiểu bản vẽ khi mở file; chọn kiểu 2 cột, cố định phần trên nút Gán.
+- Gán lớp: danh sách Lệch Pos theo quy tắc Pos.
+- Gán lớp: vùng bậc cao độ và vùng xiên (thép xiên, cây bẻ theo bậc, thanh X trên dốc).
+- Gán lớp: thép U/C ghi "zwischen Lagen a.-b.oben Lage" theo thanh tì vào.
+- Gán lớp: con kê lấy lớp kế tiếp của thanh nó tì, tính cả M.-E.
+- Gán lớp: bản rand nhận loại theo hình dạng + đường kính, không theo tên Allplan.
+- Gán lớp: cây rand ghi Randstahlbew; cùng đường kính với lớp nó móc thì là Rundstahlbew.
+- Gán lớp: thanh ngang rải đứng ở mép chéo mặt trên ghi Rundstahlbew.oberste.
+- Gán lớp: thép chờ vẽ chung bản rand được nhận ra; thép chờ không đầu nối ghi angeschweißt.
+- Gán lớp: thép chờ nằm ngang trong lớp ghi thêm lớp + phương.
+- Gán lớp: coupler/muffen/MBT luôn lấy tên thanh chủ.
+- Gán lớp: tên lạ coi như tên trống; học tên gán tay không đổi thanh đã có lớp.
+- Nạp IFC: timeline công đoạn theo từng file, có % và nút Hủy.
+- Lưu và Gộp IFC: cùng timeline; Lưu với nhiều file thì lưu mỗi file riêng.
+- Nút Mở IFC chọn được nhiều file một lần.
+- Tài liệu: quycach-lage.md (nguyên lý lớp, Pos cho member) và logic-gan-lop.md (logic app).
+- Video hướng dẫn quy cách lớp thép S21: public/video-S21-tenlopthep/ (lồng tiếng, phụ đề, 18 cảnh; chân chó, giằng chéo, thép U, thép chịu cắt vẽ theo detail).
+- Logo: thêm bản SVG tĩnh public/app-logo.svg.
+- ROADMAP: mở rộng mục tour hướng dẫn ban đầu.
 
 ## 01.12.2026 - V1.4.0
-- Tab Nhóm: nhóm theo Pos / ObjType / IFC Type sắp theo tên tự nhiên (Segmente 08, 09, 10, 11) thay vì theo số lượng; nhóm thép vẫn lên trước, nhóm "Chưa có ObjectType" xuống cuối.
-- Logo: tách thành component dùng chung `<app-logo>` (src/ui/app-logo.js), panel giới thiệu dùng cùng logo với header; rê chuột vào logo hiện mã phiên bản mới nhất, đọc từ tiêu đề history-log.md lúc build (APP_VERSION trong constants.js).
-- history-log: gắn mã phiên bản semver cạnh ngày (quy tắc mới trong ~/.claude/skills/RULES.md), tính lùi từ V1.0.0 ngày 18.11.2026.
-- Tab Nhóm: tiêu đề nhóm dính ở đầu danh sách (sticky) khi cuộn giữa nhóm dài, sang nhóm dưới thì tiêu đề nhóm dưới thay chỗ; tự cuộn tới cấu kiện đang chọn tính cả chiều cao tiêu đề dính.
-- Giao diện (theo đánh giá impeccable, 3 nhóm P1 + polish: panel trái/phải nền đặc, nút Persp/Ortho ở thanh trạng thái màu trung tính, viền focus bàn phím cho điều khiển mới, màn hẹp ẩn chữ tiêu đề và nhãn Mở IFC; thẻ nhóm và thẻ danh sách các tab nền slate-800 viền slate-700 để không chìm vào nền panel): chữ tối thiểu 11px, chữ phụ slate-400, nút Lưu emerald-700, bỏ ép chữ hoa ở nút 3D, tiêu đề mục panel h3 -> h2; panel trái gom 9 tab thành 3 nhóm Xem / Kiểm tra / File (tab con bên dưới); tab Hiển thị thành các mục gập được (Viền nếp gấp, Ánh sáng đóng sẵn), bỏ hộp quảng cáo/mẹo; công tắc, nút chọn dùng chung `.ui-toggle`/`.ui-seg`, màu theo nghĩa (bỏ #90EE90 và màu riêng từng tab); nút nền sáng/tối dùng icon thay emoji; sửa gợi ý chuột "Dịch: Phải" -> "Pan: Phải".
-- Logo app (header): thay icon cube trên nền cam-xanh bằng SVG khối hộp isometric, 3 mặt phối màu theo logo công ty (trắng/xanh nhạt/xanh đậm); mặt trái + phải chia dải cung tròn đồng tâm ở góc dưới, đậm dần về góc.
-- trang giới thiệu: ẩn nút chuyển qua lại slide ↔ video (link đã trỏ thẳng tới index.html; CloudFront trên AWS không tự nối index.html cho thư mục con)
+- Tab Nhóm: sắp nhóm theo tên tự nhiên; tiêu đề nhóm dính khi cuộn.
+- Logo: component dùng chung `<app-logo>`, rê chuột hiện mã phiên bản.
+- Giao diện: gom tab panel trái thành 3 nhóm, điều khiển dùng chung, màu theo nghĩa, chữ tối thiểu 11px.
+- Logo app mới (khối hộp isometric theo màu công ty).
+- history-log: gắn mã phiên bản semver cạnh ngày.
+- Trang giới thiệu: ẩn nút chuyển slide ↔ video.
 
 ## 26.11.2026 - V1.3.1
 - tài liệu giới thiệu lãnh đạo (public/slide-gioithieu, public/video-gioithieu): slide 9 trang VI/EN/DE; video ~3 phút, 12 cảnh, lồng tiếng + phụ đề, nút VI/EN/DE; ảnh chụp app tự động bằng puppeteer-core
